@@ -1,0 +1,44 @@
+<style id="noor-v20-style">
+/* ===== NOOR v20: phones as a moving 3D icon — noticeably smaller/medium,
+   centred with breathing room (Habib: current picture is too big) ===== */
+.stage{height:268px}
+@media(min-width:860px){.stage{height:380px}}
+@media(max-width:859px){.stage{height:262px}}
+.duo-brand{transform:translateX(-50%) scale(.88);transform-origin:top center}
+.duo-wrap{width:min(62%,300px);height:186px;top:55%}
+@media(min-width:860px){.duo-wrap{width:min(46%,380px);height:258px}}
+.show-slide img{max-height:172px;max-width:min(100%,232px)}
+@media(min-width:860px){.show-slide img{max-height:244px;max-width:360px}}
+.duo-glow{width:58%;bottom:9%}
+.duo-shadow{width:52%;bottom:7.5%}
+@media(max-width:859px){
+  .hotspot.acc-hot{width:62px}
+  .acc-ring{width:50px;height:50px}
+  .acc-label{font-size:9px;max-width:64px}
+}
+</style>
+<script>
+/* ===== NOOR v20 (2026-12-19): Habib clarified the hero phone picture is
+   too big — the 3 phones should sit in its place like a moving 3D icon,
+   medium/small with space around, accessory circles not covering it.
+   CSS above shrinks the showcase; below nudges accessory circles outward
+   and bumps the about version. Rotation/swipe/dots from v19 unchanged. ===== */
+(function(){
+  var stage=document.getElementById("stage");
+  if(stage){
+    var pos=["top:17%;left:0%","top:13%;right:0%","bottom:6%;left:1%"];
+    stage.querySelectorAll(".acc-hot").forEach(function(b,i){
+      if(pos[i])b.style.cssText=pos[i]+";animation-delay:"+(i*0.9)+"s";
+    });
+  }
+  function bumpVersion(){
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+    while((n=w.nextNode())){
+      if(/الإصدار 1[4-9]|Version 1[4-9]/.test(n.nodeValue))
+        n.nodeValue=n.nodeValue.replace(/الإصدار 1[4-9]/,"الإصدار 20").replace(/Version 1[4-9]/,"Version 20");
+    }
+  }
+  bumpVersion();
+  new MutationObserver(function(){bumpVersion()}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
