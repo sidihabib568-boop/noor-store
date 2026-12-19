@@ -1,0 +1,543 @@
+.classList.remove("show")})}
+function openCart(){updateCartUI();showSheet("#cartSheet")}
+$("#overlay").addEventListener("click",closeSheets);
+document.querySelectorAll("[data-close]").forEach(function(b){b.addEventListener("click",closeSheets)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheets()});
+
+/* ===== Bottom nav ===== */
+document.querySelectorAll("nav.bottom [data-nav]").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll("nav.bottom [data-nav]").forEach(function(x){x.classList.remove("on")});
+    b.classList.add("on");
+    if(b.dataset.nav==="cart"){openCart();return;}
+    var t=b.dataset.nav==="top"?document.body:document.getElementById(b.dataset.nav);
+    if(b.dataset.nav==="top")window.scrollTo({top:0,behavior:"smooth"});
+    else t.scrollIntoView({behavior:"smooth"});
+  });
+});
+
+/* ===== Checkout -> WhatsApp ===== */
+var shipMethod="توصيل";
+$("#shipSeg").addEventListener("click",function(e){
+  var b=e.target.closest("[data-ship]");if(!b)return;
+  this.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});
+  b.classList.add("on");shipMethod=b.dataset.ship;
+  $("#addrField").style.display = shipMethod==="توصيل" ? "" : "none";
+});
+$("#orderForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var name=$("#fName").value.trim(),phone=$("#fPhone").value.trim(),
+      addr=$("#fAddr").value.trim(),note=$("#fNote").value.trim(),err=$("#formErr");
+  if(!cart.length){err.textContent="سلتك فارغة، أضف منتجاً أولاً.";return;}
+  if(name.length<2){err.textContent="من فضلك أدخل اسمك الكامل.";$("#fName").focus();return;}
+  if(phone.replace(/\D/g,"").length<8){err.textContent="من فضلك أدخل رقم هاتف صحيحاً.";$("#fPhone").focus();return;}
+  if(shipMethod==="توصيل"&&addr.length<4){err.textContent="من فضلك أدخل عنوان التوصيل.";$("#fAddr").focus();return;}
+  err.textContent="";
+  var lines=["السلام عليكم، أريد الطلب من متجر نور NOOR:",""];
+  cart.forEach(function(i,idx){var p=byId(i.id);
+    lines.push((idx+1)+". "+p.name+
+      ([i.color,i.storage].filter(Boolean).length?" ("+[i.color,i.storage].filter(Boolean).join("، ")+")":"")+
+      " × "+i.qty);});
+  lines.push("","المجموع: يُؤكَّد السعر من المتجر",
+    "الدفع: عند الاستلام",
+    "طريقة الاستلام: "+shipMethod,
+    "الاسم: "+name,
+    "رقم الهاتف: "+phone);
+  if(shipMethod==="توصيل")lines.push("العنوان: "+addr);
+  if(note)lines.push("ملاحظات: "+note);
+  window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(lines.join("\n")),"_blank");
+  toast("يُفتح واتساب الآن لإرسال طلبك");
+});
+
+/* ===== Promo dots ===== */
+var promos=$("#promos");
+promos.addEventListener("scroll",function(){
+  var w=promos.children[0].offsetWidth+14;
+  var idx=Math.round(Math.abs(promos.scrollLeft)/w);
+  document.querySelectorAll("#promoDots i").forEach(function(d,i){d.classList.toggle("on",i===idx)});
+},{passive:true});
+
+/* ===== 3D hero phone ===== */
+var COLORS={
+  navy:{name:"كحلي",back:"linear-gradient(155deg,#2A4474,#101C35 65%,#0B1428)",side:"#1B2F57"},
+  burgundy:{name:"عنابي",back:"linear-gradient(155deg,#9A3A50,#571C2B 65%,#3E1220)",side:"#6E2739"},
+  silver:{name:"فضي",back:"linear-gradient(155deg,#EFF3FA,#B9C4D6 65%,#8E9DB4)",side:"#A9B7CC"}
+};
+function setColor(key){
+  $("#faceBack").style.background=COLORS[key].back;
+  $("#sideL").style.background=COLORS[key].side;
+  $("#colorName").textContent=COLORS[key].name;
+  document.querySelectorAll(".swatch").forEach(function(s){
+    s.classList.toggle("on",s.dataset.color===key)});
+}
+setColor("burgundy");
+document.querySelectorAll(".swatch").forEach(function(s){
+  s.addEventListener("click",function(){setColor(s.dataset.color)})});
+
+var rotY=-24,rotX=6,velY=0,dragging=false,lastX=0,lastY=0,idle=0;
+var phone=$("#phone3d"),stage=$("#stage");
+function applyRot(){phone.style.transform="rotateX("+rotX+"deg) rotateY("+rotY+"deg)"}
+applyRot();
+stage.addEventListener("pointerdown",function(e){
+  if(e.target.closest(".hotspot"))return;
+  dragging=true;lastX=e.clientX;lastY=e.clientY;velY=0;idle=0;
+  stage.setPointerCapture(e.pointerId);hideTip();});
+stage.addEventListener("pointermove",function(e){
+  if(!dragging)return;
+  var dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
+  rotY+=dx*.55;velY=dx*.55;
+  rotX=Math.max(-22,Math.min(26,rotX-dy*.3));applyRot();});
+function endDrag(){dragging=false}
+stage.addEventListener("pointerup",endDrag);
+stage.addEventListener("pointercancel",endDrag);
+var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+(function loop(){
+  if(!dragging&&!reduce){
+    idle++;
+    if(Math.abs(velY)>.05){rotY+=velY;velY*=.94;applyRot();}
+    else if(idle>140){rotY+=Math.sin(Date.now()/2400)*.14;applyRot();}
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* Hotspots */
+var tip=$("#hotTip");
+function hideTip(){tip.classList.remove("show")}
+document.querySelectorAll(".hotspot").forEach(function(h){
+  h.addEventListener("click",function(e){
+    e.stopPropagation();
+    tip.textContent=h.dataset.tip;
+    var sr=stage.getBoundingClientRect(),hr=h.getBoundingClientRect();
+    tip.style.top=(hr.top-sr.top-8)+"px";
+    tip.style.insetInlineStart=Math.max(6,Math.min(sr.width-216,hr.left-sr.left-40))+"px";
+    tip.classList.add("show");
+    clearTimeout(tip._h);tip._h=setTimeout(hideTip,3200);
+  });
+});
+
+/* Clock on phone screen */
+function tick(){
+  var d=new Date();
+  $("#clock").textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  try{$("#dateline").textContent=d.toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long"})}catch(e){}
+}
+tick();setInterval(tick,30000);
+</script>
+<script>
+/* ===== Install NOOR as an app (PWA) =====
+   The install offer itself is captured early in <head>
+   (window.__noorInstall) so it cannot be missed, and the service
+   worker is registered there too. This block wires the buttons,
+   reflects the offer state, and runs a live diagnostic so a
+   customer who cannot install sees the exact reason on their own
+   device (downloaded file, in-app browser, iPhone browser, already
+   installed, or Chrome simply has not offered it yet) with the
+   exact steps for that case. */
+(function(){
+  var state = window.__noorInstall || {prompt:null, installed:false};
+  var triggers = document.querySelectorAll(".install-trigger");
+  var nowBtn = document.getElementById("installNowBtn");
+  var notice = document.getElementById("installNotice");
+  var diagEl = document.getElementById("installDiag");
+  var verdictEl = document.getElementById("installVerdict");
+  var sheetEl = document.getElementById("installSheet");
+  if(!triggers.length) return;
+
+  var ua = navigator.userAgent || "";
+  var isFile = location.protocol === "file:" || location.protocol === "content:";
+  var isHttps = location.protocol === "https:" ||
+    (location.protocol === "http:" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
+  var inApp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Telegram|TikTok|musical_ly|Snapchat|Twitter|Line\/|MicroMessenger|; wv\)/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var isSafariIOS = isIOS && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+  var isSamsung = /SamsungBrowser/i.test(ua);
+  var isFirefox = /Firefox\//i.test(ua) && !/Seamonkey/i.test(ua);
+  var isEdge = /Edg(A|iOS)?\//i.test(ua);
+  var isOpera = /OPR\/|Opera/i.test(ua);
+  var isAndroid = /Android/i.test(ua);
+  var isChromeAndroid = isAndroid && /Chrome\//i.test(ua) &&
+    !isSamsung && !isEdge && !isOpera && !inApp;
+  var isDesktopChrome = !isAndroid && !isIOS && /Chrome\//i.test(ua) && !isEdge && !isOpera;
+
+  var promptTimedOut = false;
+  var promptDismissed = false;
+  var alreadyInstalled = false;
+  var lastCheck = null;
+
+  function isStandalone(){
+    return (window.matchMedia &&
+      window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true;
+  }
+  function sheetOpen(){ return sheetEl && sheetEl.classList.contains("show"); }
+  function escHtml(s){
+    return String(s).replace(/[&<>"]/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+    });
+  }
+
+  function setNotice(text){
+    if(!notice || !text) return;
+    notice.textContent = text;
+    notice.hidden = false;
+  }
+  if(isFile){
+    setNotice("تنبيه: أنت تفتح نسخة محمّلة من صفحة المتجر، وChrome لا يستطيع تثبيت الملفات المحمّلة أبداً. افتح رابط متجر نور الأصلي الذي وصلك في Chrome مباشرة دون تحميله، ثم اضغط زر التثبيت الذهبي.");
+  }else if(inApp){
+    setNotice("تنبيه: أنت داخل متصفح تطبيق آخر، والتثبيت لا يعمل منه. اضغط النقاط الثلاث ⋮ واختر «فتح في المتصفح» أو «فتح في Chrome»، ثم اضغط زر التثبيت الذهبي.");
+  }else if(isIOS && !isSafariIOS){
+    setNotice("تنبيه: على آيفون يعمل التثبيت من متصفح Safari فقط. افتح رابط المتجر في Safari، ثم اتبع خطوات آيفون بالأسفل.");
+  }
+
+  function updateTriggers(){
+    var installed = isStandalone() || state.installed || alreadyInstalled;
+    triggers.forEach(function(t){
+      t.style.display = installed ? "none" : "";
+      t.classList.toggle("ready", !!state.prompt && !installed);
+      var label = t.querySelector(".install-label");
+      if(label){
+        label.textContent = state.prompt
+          ? "ثبّت تطبيق نور الآن"
+          : (isFile || inApp || (isIOS && !isSafariIOS)
+              ? "كيف تثبّت تطبيق نور؟"
+              : "ثبّت تطبيق نور على هاتفك");
+      }
+    });
+    if(nowBtn) nowBtn.hidden = !(state.prompt && !installed);
+  }
+
+  function openInstallSheet(){
+    if(typeof showSheet === "function") showSheet("#installSheet");
+    runDiagnostics();
+  }
+
+  function onInstallClick(){
+    if(state.prompt){
+      var installEvent = state.prompt;
+      state.prompt = null;
+      promptDismissed = false;
+      updateTriggers();
+      try{
+        var showInstallPrompt = installEvent.prompt.bind(installEvent);
+        showInstallPrompt();
+      }catch(e){
+        openInstallSheet();
+        return;
+      }
+      if(installEvent.userChoice && installEvent.userChoice.then){
+        installEvent.userChoice.then(function(choice){
+          if(choice && choice.outcome === "accepted"){
+            if(typeof toast === "function") toast("جارٍ تثبيت تطبيق نور…");
+          }else{
+            promptDismissed = true;
+            openInstallSheet();
+          }
+          updateTriggers();
+        }).catch(function(){ openInstallSheet(); });
+      }
+    }else{
+      openInstallSheet();
+    }
+  }
+  triggers.forEach(function(t){ t.addEventListener("click", onInstallClick); });
+  if(nowBtn) nowBtn.addEventListener("click", onInstallClick);
+
+  document.addEventListener("noor-install-ready", function(){
+    promptTimedOut = false;
+    updateTriggers();
+    if(sheetOpen()) runDiagnostics();
+  });
+  document.addEventListener("noor-installed", function(){
+    updateTriggers();
+    if(typeof toast === "function") toast("تم تثبيت تطبيق نور على هاتفك");
+    if(sheetOpen()) runDiagnostics();
+  });
+  document.addEventListener("noor-sw-ready", function(){
+    if(sheetOpen()) runDiagnostics();
+  });
+  setTimeout(function(){
+    promptTimedOut = true;
+    if(sheetOpen() && !state.prompt) runDiagnostics();
+  }, 6000);
+
+  /* ----- Live diagnostic ----- */
+  function renderDiag(items){
+    if(!diagEl) return;
+    diagEl.innerHTML = items.map(function(it){
+      var mark = it.state === "ok" ? "✓" : (it.state === "bad" ? "!" : "…");
+      return '<li class="' + it.state + '"><span class="mark">' + mark +
+        '</span><span>' + escHtml(it.title) +
+        (it.detail ? '<small>' + escHtml(it.detail) + '</small>' : '') +
+        '</span></li>';
+    }).join("");
+  }
+
+  function verdict(check){
+    var lines = [];
+    if(isStandalone() || state.installed || alreadyInstalled){
+      lines.push("<b>تطبيق نور مثبّت على هذا الجهاز.</b>");
+      lines.push("ابحث عن أيقونة «نور» على شاشتك الرئيسية وافتح المتجر منها مباشرة.");
+    }else if(isFile){
+      lines.push("<b>سبب عدم التثبيت: هذه نسخة محمّلة كملف.</b>");
+      lines.push("1. ارجع إلى رابط متجر نور الأصلي الذي وصلك.");
+      lines.push("2. افتحه مباشرة في Chrome دون تحميله ودون فتحه من «التنزيلات».");
+      lines.push("3. اضغط الزر الذهبي «ثبّت تطبيق نور على هاتفك».");
+    }else if(inApp){
+      lines.push("<b>سبب عدم التثبيت: أنت داخل متصفح تطبيق آخر.</b>");
+      lines.push("1. اضغط النقاط الثلاث ⋮ في أعلى هذه الشاشة.");
+      lines.push("2. اختر «فتح في المتصفح» أو «فتح في Chrome».");
+      lines.push("3. في Chrome اضغط الزر الذهبي «ثبّت تطبيق نور على هاتفك».");
+    }else if(isIOS && !isSafariIOS){
+      lines.push("<b>سبب عدم التثبيت: على آيفون التثبيت من Safari فقط.</b>");
+      lines.push("1. انسخ رابط المتجر وافتحه في متصفح Safari.");
+      lines.push("2. اضغط زر المشاركة في أسفل الشاشة.");
+      lines.push("3. اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».");
+    }else if(isIOS){
+      lines.push("<b>التثبيت على آيفون من Safari:</b>");
+      lines.push("1. اضغط زر المشاركة في أسفل الشاشة.");
+      lines.push("2. اختر «إضافة إلى الشاشة الرئيسية».");
+      lines.push("3. اضغط «إضافة»، وستظهر أيقونة نور على شاشتك.");
+    }else if(state.prompt){
+      lines.push("<b>متصفحك جاهز للتثبيت المباشر الآن.</b>");
+      lines.push("اضغط زر «ثبّت تطبيق نور الآن» الذهبي بالأعلى، ثم «تثبيت» في نافذة Chrome.");
+    }else if(promptDismissed){
+      lines.push("<b>أغلقت نافذة التثبيت، ويمكنك التثبيت من قائمة Chrome:</b>");
+      lines.push("1. اضغط النقاط الثلاث ⋮ في أعلى Chrome بجانب شريط الرابط.");
+      lines.push("2. اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».");
+      lines.push("3. اضغط «تثبيت» أو «إضافة».");
+    }else if(check && (!check.manifestOk || !check.swOk)){
+      lines.push("<b>لم تكتمل شروط التثبيت على هذا الرابط بعد.</b>");
+      lines.push("حدّث الصفحة وانتظر ثواني ثم اضغط الزر الذهبي من جديد. إن بقي الفحص كما هو، فالمشكلة من رابط الاستضافة نفسه لا من هاتفك، وراسل المتجر على واتساب وسنرسل لك الرابط الصحيح.");
+    }else if(isSamsung){
+      lines.push("<b>التثبيت من متصفح Samsung:</b>");
+      lines.push("1. اضغط قائمة المتصفح في الأسفل.");
+      lines.push("2. اختر «إضافة الصفحة إلى» ثم «الشاشة الرئيسية».");
+      lines.push("أو افتح رابط المتجر في Chrome واضغط الزر الذهبي.");
+    }else if(isFirefox){
+      lines.push("<b>التثبيت من Firefox:</b>");
+      lines.push("1. اضغط النقاط الثلاث ⋮ في شريط العنوان.");
+      lines.push("2. اختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية».");
+      lines.push("أو افتح رابط المتجر في Chrome واضغط الزر الذهبي.");
+    }else if(isChromeAndroid){
+      lines.push(promptTimedOut
+        ? "<b>Chrome لم يعرض التثبيت المباشر بعد، جرّب من قائمته:</b>"
+        : "<b>انتظر ثواني، ثم جرّب:</b>");
+      lines.push("1. اضغط النقاط الثلاث ⋮ في أعلى Chrome بجانب شريط الرابط.");
+      lines.push("2. اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» ثم «تثبيت».");
+      lines.push("إن لم تجد الخيار: حدّث Chrome من متجر Play، وتصفّح المتجر قليلاً ثم حدّث الصفحة واضغط الزر الذهبي. وإن كنت رفضت التثبيت سابقاً على هذا الهاتف، فخيار القائمة هو الطريق المتاح.");
+    }else if(isDesktopChrome || isEdge || isOpera){
+      lines.push("<b>التثبيت من متصفح الكمبيوتر:</b>");
+      lines.push("1. ابحث عن أيقونة التثبيت في شريط العنوان واضغطها، أو افتح قائمة المتصفح ⋮.");
+      lines.push("2. اختر «تثبيت نور» ثم «تثبيت».");
+    }else{
+      lines.push("<b>للتثبيت على هاتفك:</b>");
+      lines.push("افتح رابط متجر نور في Chrome على أندرويد واضغط الزر الذهبي، أو في Safari على آيفون ثم «إضافة إلى الشاشة الرئيسية».");
+    }
+    if(verdictEl){
+      verdictEl.innerHTML = lines.join("<br>");
+      verdictEl.hidden = false;
+    }
+  }
+
+  var diagRunning = false;
+  function runDiagnostics(){
+    if(diagRunning) return;
+    diagRunning = true;
+    var items = [];
+    var check = {manifestOk:false, swOk:false};
+
+    if(isStandalone() || state.installed){
+      items.push({state:"ok", title:"التطبيق مثبّت ويعمل الآن كتطبيق",
+        detail:"أنت تفتح نور من أيقونته على الشاشة الرئيسية."});
+    }else if(isFile){
+      items.push({state:"bad", title:"الصفحة مفتوحة من ملف محمّل",
+        detail:"Chrome لا يثبّت الملفات المحمّلة، يلزم رابط المتجر الحي."});
+    }else if(!isHttps){
+      items.push({state:"bad", title:"الرابط غير آمن (ليس HTTPS)",
+        detail:"التثبيت يشترط رابطاً آمناً يبدأ بـ https."});
+    }else{
+      items.push({state:"ok", title:"رابط المتجر الحي الآمن (HTTPS)",
+        detail:location.hostname});
+    }
+
+    if(inApp){
+      items.push({state:"bad", title:"المتصفح الحالي: داخل تطبيق آخر",
+        detail:"متصفحات التطبيقات لا تعرض خيار التثبيت."});
+    }else if(isChromeAndroid){
+      items.push({state:"ok", title:"المتصفح الحالي: Chrome على أندرويد",
+        detail:"هذا هو المتصفح الذي يثبّت نور مباشرة."});
+    }else if(isSafariIOS){
+      items.push({state:"ok", title:"المتصفح الحالي: Safari على آيفون",
+        detail:"التثبيت منه بزر المشاركة ثم «إضافة إلى الشاشة الرئيسية»."});
+    }else if(isIOS){
+      items.push({state:"bad", title:"المتصفح الحالي على آيفون ليس Safari",
+        detail:"متصفحات آيفون الأخرى لا تستطيع إضافة التطبيق للشاشة."});
+    }else if(isSamsung){
+      items.push({state:"wait", title:"المتصفح الحالي: Samsung Internet",
+        detail:"يثبّت من قائمته، وChrome يعطي الزر المباشر."});
+    }else if(isFirefox){
+      items.push({state:"wait", title:"المتصفح الحالي: Firefox",
+        detail:"يثبّت من قائمته، وChrome يعطي الزر المباشر."});
+    }else if(isDesktopChrome || isEdge || isOpera){
+      items.push({state:"ok", title:"متصفح كمبيوتر يدعم التثبيت",
+        detail:"من أيقونة التثبيت في شريط العنوان أو قائمة المتصفح."});
+    }else{
+      items.push({state:"wait", title:"متصفح غير معروف",
+        detail:"الأضمن: Chrome على أندرويد أو Safari على آيفون."});
+    }
+    renderDiag(items.concat([{state:"wait",
+      title:"جارٍ فحص ملف التثبيت والأيقونات وعامل الخدمة…"}]));
+
+    var manifestUrl = new URL("data:application/json;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiIzEwMUMzNSIsImNhdGVnb3JpZXMiOlsic2hvcHBpbmciXSwiZGVzY3JpcHRpb24iOiLZhdiq2KzYsSDZhtmI2LEgTk9PUiDZhdmGINin2YTYrdmE2YrYszog2YfZiNin2KrZgSDZiNil2YTZg9iq2LHZiNmG2YrYp9iqINij2LXZhNmK2KnYjCDYr9mB2Lkg2LnZhtivINin2YTYp9iz2KrZhNin2YXYjCDZiNi32YTYqCDYs9ix2YrYuSDYudio2LEg2YjYp9iq2LPYp9ioLiIsImRpciI6InJ0bCIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiZGlzcGxheV9vdmVycmlkZSI6WyJzdGFuZGFsb25lIiwibWluaW1hbC11aSJdLCJpY29ucyI6W3sicHVycG9zZSI6ImFueSIsInNpemVzIjoiMTkyeDE5MiIsInNyYyI6Imljb24tMTkyLnBuZyIsInR5cGUiOiJpbWFnZS9wbmcifSx7InB1cnBvc2UiOiJhbnkiLCJzaXplcyI6IjUxMng1MTIiLCJzcmMiOiJpY29uLTUxMi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJwdXJwb3NlIjoibWFza2FibGUiLCJzaXplcyI6IjUxMng1MTIiLCJzcmMiOiJpY29uLW1hc2thYmxlLTUxMi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn1dLCJpZCI6Ii4uLyIsImxhbmciOiJhciIsIm5hbWUiOiLZhtmI2LEgTk9PUiDigJQg2YXYqtis2LEg2KfZhNit2YTZitizIiwib3JpZW50YXRpb24iOiJwb3J0cmFpdCIsInByZWZlcl9yZWxhdGVkX2FwcGxpY2F0aW9ucyI6ZmFsc2UsInJlbGF0ZWRfYXBwbGljYXRpb25zIjpbeyJwbGF0Zm9ybSI6IndlYmFwcCIsInVybCI6Im1hbmlmZXN0Lmpzb24ifV0sInNjb3BlIjoiLi4vIiwic2NyZWVuc2hvdHMiOlt7ImZvcm1fZmFjdG9yIjoibmFycm93IiwibGFiZWwiOiLZhdiq2KzYsSDZhtmI2LEgTk9PUiDZhNmE2YfZiNin2KrZgSDZiNin2YTYpdmE2YPYqtix2YjZhtmK2KfYqiIsInNpemVzIjoiNTQweDExNjkiLCJzcmMiOiJzY3JlZW5zaG90LW5hcnJvdy5qcGciLCJ0eXBlIjoiaW1hZ2UvanBlZyJ9LHsiZm9ybV9mYWN0b3IiOiJ3aWRlIiwibGFiZWwiOiLZhdiq2KzYsSDZhtmI2LEgTk9PUiDZhNmE2YfZiNin2KrZgSDZiNin2YTYpdmE2YPYqtix2YjZhtmK2KfYqiIsInNpemVzIjoiMTQ0MHg5MDAiLCJzcmMiOiJzY3JlZW5zaG90LXdpZGUuanBnIiwidHlwZSI6ImltYWdlL2pwZWcifV0sInNob3J0X25hbWUiOiLZhtmI2LEiLCJzaG9ydGN1dHMiOlt7ImRlc2NyaXB0aW9uIjoi2KrYtdmB2ZHYrSDZhdmG2KrYrNin2Kog2YXYqtis2LEg2YbZiNixIiwiaWNvbnMiOlt7InNpemVzIjoiMTkyeDE5MiIsInNyYyI6Imljb24tMTkyLnBuZyIsInR5cGUiOiJpbWFnZS9wbmcifV0sIm5hbWUiOiLYqtiz2YjZkdmCINin2YTYotmGIiwic2hvcnRfbmFtZSI6Itiq2LPZiNmR2YIiLCJ1cmwiOiIuLi8jcHJvZHVjdHMifV0sInN0YXJ0X3VybCI6ImFwcC5odG1sIiwidGhlbWVfY29sb3IiOiIjMTAxQzM1In0=", location.href);
+    var startUrl = null;
+
+    function finish(){
+      if(state.prompt){
+        items.push({state:"ok", title:"Chrome جاهز: عرض التثبيت المباشر وصل",
+          detail:"اضغط زر «ثبّت تطبيق نور الآن» الذهبي."});
+      }else if(isStandalone() || state.installed || alreadyInstalled){
+        items.push({state:"ok", title:"لا حاجة لعرض تثبيت جديد",
+          detail:"التطبيق مثبّت على هذا الجهاز بالفعل."});
+      }else if(isFile || inApp || isIOS){
+        items.push({state:"bad", title:"عرض التثبيت المباشر غير متاح هنا",
+          detail:"السبب في الأعلى، والخطوات البديلة بالأسفل."});
+      }else{
+        items.push({state:"wait",
+          title: promptTimedOut
+            ? "Chrome لم يرسل عرض التثبيت المباشر بعد"
+            : "بانتظار عرض التثبيت المباشر من Chrome…",
+          detail:"يبقى خيار «تثبيت التطبيق» في قائمة Chrome ⋮ متاحاً."});
+      }
+      lastCheck = check;
+      renderDiag(items);
+      verdict(check);
+      updateTriggers();
+      diagRunning = false;
+    }
+
+    var installedCheck = Promise.resolve();
+    if(navigator.getInstalledRelatedApps){
+      installedCheck = navigator.getInstalledRelatedApps().then(function(apps){
+        if(apps && apps.length){
+          alreadyInstalled = true;
+          items.push({state:"ok", title:"نور مثبّت على هذا الجهاز بالفعل",
+            detail:"افتحه من أيقونة «نور» على شاشتك الرئيسية."});
+        }
+      }).catch(function(){});
+    }
+
+    installedCheck.then(function(){
+      if(isFile){
+        items.push({state:"bad", title:"ملف التثبيت (Manifest) غير متاح من ملف محمّل",
+          detail:"يُقرأ فقط من رابط المتجر الحي."});
+        items.push({state:"bad", title:"عامل الخدمة (Service Worker) لا يعمل من ملف",
+          detail:"يشترط رابطاً حياً آمناً."});
+        finish();
+        return;
+      }
+      fetch(manifestUrl.href, {credentials:"same-origin", cache:"no-store"})
+        .then(function(res){
+          if(!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(function(m){
+          startUrl = new URL(m.start_url || ".", manifestUrl);
+          var scopeUrl = new URL(m.scope || ".", manifestUrl);
+          var sizes = (m.icons || []).map(function(i){ return i.sizes || ""; }).join(" ");
+          var maskable = (m.icons || []).some(function(i){
+            return /maskable/.test(i.purpose || "");
+          });
+          var problems = [];
+          if(!m.name && !m.short_name) problems.push("لا اسم");
+          if(["standalone","fullscreen","minimal-ui"].indexOf(m.display) === -1)
+            problems.push("وضع العرض ليس تطبيقاً");
+          if(startUrl.origin !== location.origin) problems.push("رابط البداية خارج الموقع");
+          if(startUrl.href.indexOf(scopeUrl.href) !== 0) problems.push("رابط البداية خارج النطاق");
+          if(sizes.indexOf("192x192") === -1) problems.push("لا أيقونة 192");
+          if(sizes.indexOf("512x512") === -1) problems.push("لا أيقونة 512");
+          check.manifestOk = !problems.length;
+          items.push({
+            state: check.manifestOk ? "ok" : "bad",
+            title: check.manifestOk
+              ? "ملف التثبيت (Manifest) سليم"
+              : "ملف التثبيت فيه نقص: " + problems.join("، "),
+            detail: "الاسم: " + (m.short_name || m.name || "") +
+              " · بداية التطبيق داخل نطاق المتجر" +
+              " · أيقونات 192 و512" + (maskable ? " وقابلة للقصّ" : "")
+          });
+          var iconUrls = (m.icons || []).filter(function(i){
+            return /192x192|512x512/.test(i.sizes || "");
+          }).map(function(i){ return new URL(i.src, manifestUrl).href; });
+          return Promise.all(iconUrls.map(function(u){
+            return fetch(u, {credentials:"same-origin"})
+              .then(function(r){ return r.ok; })
+              .catch(function(){ return false; });
+          })).then(function(results){
+            var iconsOk = results.length > 0 && results.every(Boolean);
+            items.push({
+              state: iconsOk ? "ok" : "bad",
+              title: iconsOk ? "أيقونات التطبيق تصل من الرابط"
+                             : "أيقونة أو أكثر لا تصل من الرابط",
+              detail: iconsOk ? "أيقونة الحليس ستظهر على الشاشة الرئيسية."
+                              : "حدّث الصفحة، وإن بقيت المشكلة فهي من الاستضافة."
+            });
+          });
+        })
+        .catch(function(err){
+          items.push({state:"bad", title:"تعذّرت قراءة ملف التثبيت من هذا الرابط",
+            detail:String((err && err.message) || err) +
+              " — افتح رابط المتجر الأصلي مباشرة في Chrome."});
+        })
+        .then(function(){
+          if(!("serviceWorker" in navigator)){
+            items.push({state: isIOS ? "wait" : "bad",
+              title:"المتصفح لا يدعم عامل الخدمة (Service Worker)",
+              detail: isIOS ? "لا يمنع التثبيت من Safari."
+                           : "جرّب Chrome المحدّث."});
+            finish();
+            return;
+          }
+          var regPromise = state.swRegistration
+            ? Promise.resolve(state.swRegistration)
+            : navigator.serviceWorker.getRegistrations()
+                .then(function(regs){
+                  return regs.filter(function(r){
+                    return /\/assets\/$/.test(r.scope);
+                  })[0] || regs[0] || null;
+                }).catch(function(){ return null; });
+          regPromise.then(function(reg){
+            if(reg){
+              var worker = reg.active || reg.waiting || reg.installing;
+              var controlsStart = startUrl
+                ? startUrl.href.indexOf(reg.scope) === 0 : false;
+              check.swOk = !!worker && controlsStart;
+              items.push({
+                state: check.swOk ? "ok" : "wait",
+                title: check.swOk
+                  ? "عامل الخدمة يعمل ويتحكم في بداية التطبيق"
+                  : "عامل الخدمة مسجّل ويستكمل التفعيل",
+                detail: "نطاقه: مجلد ملفات التطبيق" +
+                  (controlsStart
+                    ? " · بداية التطبيق داخله كما يشترط Chrome."
+                    : " · بداية التطبيق خارج نطاقه.")
+              });
+            }else{
+              items.push({state:"bad",
+                title:"عامل الخدمة غير مسجّل على هذا الرابط",
+                detail: state.swError
+                  ? "خطأ التسجيل: " + state.swError
+                  : "حدّث الصفحة وانتظر ثواني، وإن بقي فالمشكلة من الاستضافة."});
+            }
+            finish();
+          });
+        });
+    });
+  }
+
+  updateTriggers();
+  if(state.prompt) setNotice("متصفحك جاهز للتثبيت المباشر: اضغط زر «ثبّت تطبيق نور الآن» الذهبي وستظهر أيقونة نور على شاشتك.");
+})();
+</script>
+</body>
+</html>
