@@ -1,6 +1,38 @@
-const C='noor-v20';const A=['./','./index.html','./manifest.json','./icon.svg','./part1.txt?v=20','./part2.txt?v=20','./part3.txt?v=20','./part4.txt?v=20','./part5.txt?v=20','./part6.txt?v=20','./part7.txt?v=20','./part8.txt?v=20','./part9.txt?v=20','./part10.txt?v=20','./part11.txt?v=20','./part12.txt?v=20','./part13.txt?v=20','./part14.txt?v=20','./part15.txt?v=20','./part16.txt?v=20','./part17.txt?v=20','./part18.txt?v=20','./part19.txt?v=20','./part20.txt?v=20','./part21.txt?v=20','./part22.txt?v=20','./part23.txt?v=20','./part24.txt?v=20','./part25.txt?v=20','./part26.txt?v=20','./part27.txt?v=20','./part28.txt?v=20','./part29.txt?v=20','./part30.txt?v=20','./part31.txt?v=20','./part32.txt?v=20','./part33.txt?v=20'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+/* NOOR v21 service worker.
+   v21 fix: the old worker installed with cache.addAll(), which fails the
+   WHOLE install if any single part is still 404 while GitHub Pages is
+   deploying — so phones stayed on the old version. Now each asset is
+   cached individually (failures ignored), skipWaiting always runs, and
+   same-origin requests are network-first with HTTP revalidation
+   (cache:'no-cache') so a stale index/parts are never served while
+   online. Only successful (ok) responses are cached. */
+const C='noor-v21';
+const A=['./','./index.html','./manifest.json','./icon.svg',
+'./part1.txt?v=21','./part2.txt?v=21','./part3.txt?v=21','./part4.txt?v=21','./part5.txt?v=21','./part6.txt?v=21','./part7.txt?v=21','./part8.txt?v=21','./part9.txt?v=21','./part10.txt?v=21','./part11.txt?v=21','./part12.txt?v=21','./part13.txt?v=21','./part14.txt?v=21','./part15.txt?v=21','./part16.txt?v=21','./part17.txt?v=21','./part18.txt?v=21','./part19.txt?v=21','./part20.txt?v=21','./part21.txt?v=21','./part22.txt?v=21','./part23.txt?v=21','./part24.txt?v=21','./part25.txt?v=21','./part26.txt?v=21','./part27.txt?v=21','./part28.txt?v=21','./part29.txt?v=21','./part30.txt?v=21','./part31.txt?v=21','./part32.txt?v=21','./part33.txt?v=21','./part34.txt?v=21'];
+self.addEventListener('install',e=>e.waitUntil(
+  caches.open(C).then(c=>Promise.allSettled(A.map(u=>
+    fetch(u,{cache:'reload'}).then(r=>{if(r.ok)return c.put(u,r)}).catch(()=>{})
+  ))).then(()=>self.skipWaiting())
+));
+self.addEventListener('activate',e=>e.waitUntil(
+  caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x))))
+  .then(()=>self.clients.claim())
+));
 async function iconPng(size){try{const cv=new OffscreenCanvas(size,size),x=cv.getContext('2d');x.fillStyle='#101C35';x.fillRect(0,0,size,size);x.strokeStyle='#2878E5';x.lineWidth=size*0.045;x.beginPath();x.arc(size/2,size*0.42,size*0.23,0,7);x.stroke();x.fillStyle='#fff';x.textAlign='center';x.font='bold '+(size*0.23)+'px Arial';x.fillText('نور',size/2,size*0.51);x.fillStyle='#DCE3ED';x.font='bold '+(size*0.12)+'px Arial';x.fillText('NOOR',size/2,size*0.81);const b=await cv.convertToBlob({type:'image/png'});return new Response(b,{headers:{'Content-Type':'image/png'}})}catch(err){return fetch('./icon.svg')}}
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);const m=u.pathname.match(/icon-(192|512)\.png$|icon-maskable-512\.png$|apple-touch-icon\.png$/);if(m){e.respondWith(iconPng(u.pathname.includes('192')?192:u.pathname.includes('apple')?180:512));return}e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('./index.html'))))});
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET')return;
+  const u=new URL(e.request.url);
+  const m=u.pathname.match(/icon-(192|512)\.png$|icon-maskable-512\.png$|apple-touch-icon\.png$/);
+  if(m){e.respondWith(iconPng(u.pathname.includes('192')?192:u.pathname.includes('apple')?180:512));return}
+  if(u.origin!==self.location.origin)return; /* cross-origin: browser default */
+  e.respondWith(
+    fetch(e.request.url,{cache:'no-cache',credentials:'same-origin'})
+    .then(r=>{
+      if(r.ok){const c=r.clone();caches.open(C).then(x=>x.put(e.request,c)).catch(()=>{})}
+      return r;
+    })
+    .catch(()=>caches.match(e.request,{ignoreSearch:true})
+      .then(r=>r||caches.match('./index.html',{ignoreSearch:true})))
+  );
+});
 self.addEventListener('notificationclick',e=>{e.notification.close();const url=(e.notification.data&&e.notification.data.url)||'./';e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if('focus' in c)return c.focus()}return clients.openWindow(url)}))});
