@@ -1,0 +1,20 @@
+<script>
+/* ===== NOOR v21 (2026-12-19): update-delivery fix. Habib's phone stayed on
+   the old hero because the update chain was fragile (SW install failed if
+   any part was still 404 during Pages deploy lag, loader never checked
+   response status, HTTP cache served the old index, and an activated new
+   SW never reloaded the open page). Loader + sw.js were hardened in v21;
+   this part only bumps the about-page version to 21 so Habib can confirm
+   the update arrived: حسابي ← عن التطبيق ← الإصدار 21. Design unchanged. ===== */
+(function(){
+  function bumpVersion(){
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+    while((n=w.nextNode())){
+      if(/الإصدار (1[4-9]|20)|Version (1[4-9]|20)/.test(n.nodeValue))
+        n.nodeValue=n.nodeValue.replace(/الإصدار (1[4-9]|20)/,"الإصدار 21").replace(/Version (1[4-9]|20)/,"Version 21");
+    }
+  }
+  bumpVersion();
+  new MutationObserver(function(){bumpVersion()}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
