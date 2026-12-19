@@ -36,13 +36,13 @@ html[data-noor-theme="day"] #noorSvcPage .bar{background:rgba(255,255,255,.96)}
 #noorPayField .field-label{font-weight:800;display:block;margin-bottom:4px}
 </style>
 <script>
-/* ===== NOOR v23 (2026-12-19): Habib payment numbers per method:
-   Bankily بنكيلي 38633309, Sedad السداد 47362785, Masrvi مصرفي keeps
-   +222 47 36 27 85 (store WhatsApp) until Habib gives its number.
+/* ===== NOOR v24 (2026-12-19): Habib said the third prepaid method
+   does not exist — removed entirely. Prepaid: Bankily بنكيلي 38633309
+   and Sedad السداد 47362785 only; COD stays secondary.
    (v22: «بل تجعل هذا يعملون أيضا»)
    The four «لماذا نور؟» tiles are now real buttons:
-   1) دفع قبل الاستلام (recommended): Bankily بنكيلي / Sedad السداد /
-      Masrvi مصرفي prepaid page + checkout payment options; COD stays
+   1) دفع قبل الاستلام (recommended): Bankily بنكيلي / Sedad السداد
+      prepaid page + checkout payment options; COD stays
       as a secondary option. Pay to the chosen method's number above,
       send the receipt
       screenshot on WhatsApp, order confirmed after the receipt, then
@@ -51,11 +51,11 @@ html[data-noor-theme="day"] #noorSvcPage .bar{background:rgba(255,255,255,.96)}
    3) منتجات أصلية: guarantee / inspected-used page, go categories.
    4) دعم واتساب: opens WhatsApp chat prefilled.
    Checkout WhatsApp order message carries the chosen payment method.
-   ar/fr/en + day/night via theme vars. Version 23. ===== */
+   ar/fr/en + day/night via theme vars. Version 24. ===== */
 (function(){
 "use strict";
 var WA_NUM="22247362785";
-var PAY_NUMS={bankily:"38633309",sedad:"47362785",masrvi:"+222 47 36 27 85"};
+var PAY_NUMS={bankily:"38633309",sedad:"47362785"};
 function lang(){
   var l="ar";
   try{var v=localStorage.getItem("noorLang"); if(v){try{l=JSON.parse(v)}catch(e){l=v}}}catch(e){}
@@ -65,23 +65,22 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 var T={
 ar:{back:"‹ رجوع",go:"اضغط للتفاصيل ›",
- tilePay:["دفع قبل الاستلام","بنكيلي والسداد ومصرفي — ادفع وأرسل الإيصال"],
+ tilePay:["دفع قبل الاستلام","بنكيلي والسداد فقط — ادفع وأرسل الإيصال"],
  payTitle:"الدفع قبل الاستلام",
- payIntro:"الدفع قبل الاستلام هو الخيار الموصى به في نور: ادفع أولاً عبر بنكيلي أو السداد أو مصرفي، ثم أرسل صورة الإيصال على واتساب، فيُؤكَّد طلبك ويُجهَّز للتوصيل أو الاستلام.",
- payHow:["اختر وسيلة الدفع: بنكيلي، السداد، أو مصرفي.","حوّل مبلغ الطلب إلى رقم وسيلة الدفع التي اخترتها أدناه.","أرسل صورة إيصال الدفع على واتساب المتجر.","بعد وصول الإيصال نؤكد طلبك، ثم نرتب التوصيل إلى عنوانك أو الاستلام من المتجر."],
+ payIntro:"الدفع قبل الاستلام هو الخيار الموصى به في نور: ادفع أولاً عبر بنكيلي أو السداد، ثم أرسل صورة الإيصال على واتساب، فيُؤكَّد طلبك ويُجهَّز للتوصيل أو الاستلام.",
+ payHow:["اختر وسيلة الدفع: بنكيلي أو السداد.","حوّل مبلغ الطلب إلى رقم وسيلة الدفع التي اخترتها أدناه.","أرسل صورة إيصال الدفع على واتساب المتجر.","بعد وصول الإيصال نؤكد طلبك، ثم نرتب التوصيل إلى عنوانك أو الاستلام من المتجر."],
  payNumLabel:function(m){return "رقم الدفع عبر "+m+":"},
- payNumNote:"لكل وسيلة رقمها: بنكيلي 38633309، السداد 47362785، ومصرفي حالياً على رقم واتساب المتجر +222 47 36 27 85. تأكد من الاسم والمبلغ قبل التحويل، واحتفظ بصورة الإيصال.",
+ payNumNote:"لكل وسيلة رقمها: بنكيلي 38633309، السداد 47362785. تأكد من الاسم والمبلغ قبل التحويل، واحتفظ بصورة الإيصال.",
  recommended:"موصى به",prepaid:"دفع قبل الاستلام",
  bankily:["بنكيلي Bankily","حوّل من تطبيق بنكيلي إلى 38633309 ثم أرسل صورة الإيصال"],
  sedad:["السداد Sedad","حوّل من تطبيق السداد إلى 47362785 ثم أرسل صورة الإيصال"],
- masrvi:["مصرفي Masrvi","حوّل من تطبيق مصرفي إلى +222 47 36 27 85 (رقم واتساب المتجر حالياً) ثم أرسل صورة الإيصال"],
  cod:["الدفع عند الاستلام","خيار ثانٍ: ادفع نقداً عندما يصلك طلبك"],
  codNote:"الدفع عند الاستلام متاح كخيار ثانٍ، لكن الدفع قبل الاستلام أسرع لتأكيد طلبك وتجهيزه.",
  chooseGoCart:"اختر ومتابعة إلى السلة",sendReceipt:"إرسال الإيصال على واتساب",
  receiptMsg:"السلام عليكم، دفعت لطلب من متجر نور NOOR وأرسل صورة الإيصال هنا لتأكيد الطلب.",
  payMethod:"طريقة الدفع",
  payNotePre:function(m){return "حوّل عبر "+this[m][0]+" إلى <b dir=\"ltr\">"+PAY_NUMS[m]+"</b> ثم أرسل صورة الإيصال على واتساب. يُؤكَّد طلبك بعد وصول الإيصال، ثم يُرتب التوصيل أو الاستلام."},
- payNoteCod:"ستدفع نقداً عند استلام طلبك. الدفع قبل الاستلام عبر بنكيلي أو السداد أو مصرفي أسرع لتأكيد الطلب.",
+ payNoteCod:"ستدفع نقداً عند استلام طلبك. الدفع قبل الاستلام عبر بنكيلي أو السداد أسرع لتأكيد الطلب.",
  totalsPay:"قبل الاستلام (موصى به)",totalsCod:"عند الاستلام",
  formNote:"سيفتح واتساب برسالة طلب جاهزة — اضغط «إرسال» هناك لتأكيد طلبك.",
  delTitle:"توصيل أو استلام",
@@ -97,23 +96,22 @@ ar:{back:"‹ رجوع",go:"اضغط للتفاصيل ›",
  orderPayPre:function(m,num){return "الدفع: قبل الاستلام عبر "+m+" — سأحوّل إلى الرقم "+num+" وأرسل صورة الإيصال هنا، ويُؤكَّد الطلب بعد وصول الإيصال"},
  orderPayCod:"الدفع: عند الاستلام"},
 fr:{back:"← Retour",go:"Touchez pour les détails ›",
- tilePay:["Paiement avant livraison","Bankily, Sedad et Masrvi — payez et envoyez le reçu"],
+ tilePay:["Paiement avant livraison","Bankily et Sedad uniquement — payez et envoyez le reçu"],
  payTitle:"Paiement avant livraison",
- payIntro:"Le paiement avant livraison est l'option recommandée chez NOOR : payez d'abord via Bankily, Sedad ou Masrvi, puis envoyez la capture du reçu sur WhatsApp ; votre commande est confirmée et préparée pour la livraison ou le retrait.",
- payHow:["Choisissez le moyen de paiement : Bankily, Sedad ou Masrvi.","Transférez le montant de la commande au numéro du moyen choisi ci-dessous.","Envoyez la capture du reçu de paiement sur le WhatsApp du magasin.","Après réception du reçu, nous confirmons votre commande, puis organisons la livraison ou le retrait au magasin."],
+ payIntro:"Le paiement avant livraison est l'option recommandée chez NOOR : payez d'abord via Bankily ou Sedad, puis envoyez la capture du reçu sur WhatsApp ; votre commande est confirmée et préparée pour la livraison ou le retrait.",
+ payHow:["Choisissez le moyen de paiement : Bankily ou Sedad.","Transférez le montant de la commande au numéro du moyen choisi ci-dessous.","Envoyez la capture du reçu de paiement sur le WhatsApp du magasin.","Après réception du reçu, nous confirmons votre commande, puis organisons la livraison ou le retrait au magasin."],
  payNumLabel:function(m){return "Numéro de paiement via "+m+" :"},
- payNumNote:"Chaque moyen a son numéro : Bankily 38633309, Sedad 47362785, et Masrvi actuellement sur le WhatsApp du magasin +222 47 36 27 85. Vérifiez le nom et le montant avant le transfert, et gardez la capture du reçu.",
+ payNumNote:"Chaque moyen a son numéro : Bankily 38633309, Sedad 47362785. Vérifiez le nom et le montant avant le transfert, et gardez la capture du reçu.",
  recommended:"Recommandé",prepaid:"Paiement avant livraison",
  bankily:["Bankily بنكيلي","Transférez depuis l'application Bankily au 38633309 puis envoyez la capture du reçu"],
  sedad:["Sedad السداد","Transférez depuis l'application Sedad au 47362785 puis envoyez la capture du reçu"],
- masrvi:["Masrvi مصرفي","Transférez depuis l'application Masrvi au +222 47 36 27 85 (WhatsApp du magasin actuellement) puis envoyez la capture du reçu"],
  cod:["Paiement à la livraison","Option secondaire : payez en espèces à la réception"],
  codNote:"Le paiement à la livraison reste possible en option secondaire, mais payer avant livraison confirme et prépare votre commande plus vite.",
  chooseGoCart:"Choisir et aller au panier",sendReceipt:"Envoyer le reçu sur WhatsApp",
  receiptMsg:"Bonjour, j'ai payé une commande du magasin NOOR et je vous envoie ici la capture du reçu pour confirmer la commande.",
  payMethod:"Moyen de paiement",
  payNotePre:function(m){return "Transférez via "+this[m][0]+" au <b dir=\"ltr\">"+PAY_NUMS[m]+"</b> puis envoyez la capture du reçu sur WhatsApp. Votre commande est confirmée après réception du reçu, puis la livraison ou le retrait est organisé."},
- payNoteCod:"Vous paierez en espèces à la réception. Payer avant livraison via Bankily, Sedad ou Masrvi confirme la commande plus vite.",
+ payNoteCod:"Vous paierez en espèces à la réception. Payer avant livraison via Bankily ou Sedad confirme la commande plus vite.",
  totalsPay:"Avant livraison (recommandé)",totalsCod:"À la livraison",
  formNote:"WhatsApp s'ouvrira avec une commande prête : touchez « Envoyer » pour confirmer.",
  delTitle:"Livraison ou retrait",
@@ -129,23 +127,22 @@ fr:{back:"← Retour",go:"Touchez pour les détails ›",
  orderPayPre:function(m,num){return "Paiement : avant livraison via "+m+" — je transférerai au numéro "+num+" et j'enverrai ici la capture du reçu ; commande confirmée après réception du reçu"},
  orderPayCod:"Paiement : à la livraison"},
 en:{back:"← Back",go:"Tap for details ›",
- tilePay:["Pay before delivery","Bankily, Sedad & Masrvi — pay and send the receipt"],
+ tilePay:["Pay before delivery","Bankily & Sedad only — pay and send the receipt"],
  payTitle:"Pay before delivery",
- payIntro:"Paying before delivery is the recommended option at NOOR: pay first via Bankily, Sedad or Masrvi, then send the receipt screenshot on WhatsApp; your order is confirmed and prepared for delivery or pickup.",
- payHow:["Choose the payment method: Bankily, Sedad or Masrvi.","Transfer the order amount to the number of the method you choose below.","Send the payment receipt screenshot on the store WhatsApp.","Once the receipt arrives we confirm your order, then arrange delivery to your address or pickup from the store."],
+ payIntro:"Paying before delivery is the recommended option at NOOR: pay first via Bankily or Sedad, then send the receipt screenshot on WhatsApp; your order is confirmed and prepared for delivery or pickup.",
+ payHow:["Choose the payment method: Bankily or Sedad.","Transfer the order amount to the number of the method you choose below.","Send the payment receipt screenshot on the store WhatsApp.","Once the receipt arrives we confirm your order, then arrange delivery to your address or pickup from the store."],
  payNumLabel:function(m){return "Payment number via "+m+":"},
- payNumNote:"Each method has its own number: Bankily 38633309, Sedad 47362785, and Masrvi currently on the store WhatsApp +222 47 36 27 85. Check the name and amount before transferring, and keep the receipt screenshot.",
+ payNumNote:"Each method has its own number: Bankily 38633309, Sedad 47362785. Check the name and amount before transferring, and keep the receipt screenshot.",
  recommended:"Recommended",prepaid:"Pay before delivery",
  bankily:["Bankily بنكيلي","Transfer from the Bankily app to 38633309, then send the receipt screenshot"],
  sedad:["Sedad السداد","Transfer from the Sedad app to 47362785, then send the receipt screenshot"],
- masrvi:["Masrvi مصرفي","Transfer from the Masrvi app to +222 47 36 27 85 (store WhatsApp for now), then send the receipt screenshot"],
  cod:["Cash on delivery","Secondary option: pay cash when your order arrives"],
  codNote:"Cash on delivery stays available as a secondary option, but paying before delivery confirms and prepares your order faster.",
  chooseGoCart:"Choose and go to cart",sendReceipt:"Send the receipt on WhatsApp",
  receiptMsg:"Hello, I paid for an order from the NOOR store and I am sending the receipt screenshot here to confirm the order.",
  payMethod:"Payment method",
  payNotePre:function(m){return "Transfer via "+this[m][0]+" to <b dir=\"ltr\">"+PAY_NUMS[m]+"</b>, then send the receipt screenshot on WhatsApp. Your order is confirmed after the receipt arrives, then delivery or pickup is arranged."},
- payNoteCod:"You will pay cash when you receive your order. Paying before delivery via Bankily, Sedad or Masrvi confirms the order faster.",
+ payNoteCod:"You will pay cash when you receive your order. Paying before delivery via Bankily or Sedad confirms the order faster.",
  totalsPay:"Before delivery (recommended)",totalsCod:"On delivery",
  formNote:"WhatsApp opens with a ready order message — tap “Send” there to confirm your order.",
  delTitle:"Delivery or pickup",
@@ -162,7 +159,7 @@ en:{back:"← Back",go:"Tap for details ›",
  orderPayCod:"Payment: cash on delivery"}
 };
 function t(){return T[lang()]}
-var METHODS=["bankily","sedad","masrvi","cod"];
+var METHODS=["bankily","sedad","cod"];
 function payMethod(){
   var m=null; try{m=localStorage.getItem("noorPayMethod")}catch(e){}
   return METHODS.indexOf(m)>-1?m:"bankily";
@@ -369,13 +366,13 @@ if(!window.__noorPayOpenPatched){
   };
 }
 
-/* ---------- version 23 + language/theme repaints ---------- */
+/* ---------- version 24 + language/theme repaints ---------- */
 function bumpVersion(){
   var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
   while((n=w.nextNode())){
-    if(/الإصدار (1[4-9]|2[0-2])|Version (1[4-9]|2[0-2])/.test(n.nodeValue))
-      n.nodeValue=n.nodeValue.replace(/الإصدار (1[4-9]|2[0-2])/,"الإصدار 23")
-                             .replace(/Version (1[4-9]|2[0-2])/,"Version 23");
+    if(/الإصدار (1[4-9]|2[0-3])|Version (1[4-9]|2[0-3])/.test(n.nodeValue))
+      n.nodeValue=n.nodeValue.replace(/الإصدار (1[4-9]|2[0-3])/,"الإصدار 24")
+                             .replace(/Version (1[4-9]|2[0-3])/,"Version 24");
   }
 }
 function refresh(){wireTiles();injectCheckout();syncPayUI();paintTiles();
@@ -393,7 +390,8 @@ document.addEventListener("click",function(e){
 });
 /* tiles/checkout may render after us on some paths */
 setTimeout(refresh,600);setTimeout(refresh,1800);
-window.__noorV23={openPage:openPage,setPayMethod:setPayMethod,payMethod:payMethod,payNums:PAY_NUMS};
-window.__noorV22=window.__noorV23;
+window.__noorV24={openPage:openPage,setPayMethod:setPayMethod,payMethod:payMethod,payNums:PAY_NUMS};
+window.__noorV23=window.__noorV24;
+window.__noorV22=window.__noorV24;
 })();
 </script>

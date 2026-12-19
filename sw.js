@@ -1,4 +1,4 @@
-/* NOOR v23 service worker.
+/* NOOR v24 service worker.
    v21 fix: the old worker installed with cache.addAll(), which fails the
    WHOLE install if any single part is still 404 while GitHub Pages is
    deploying — so phones stayed on the old version. Now each asset is
@@ -6,9 +6,9 @@
    same-origin requests are network-first with HTTP revalidation
    (cache:'no-cache') so a stale index/parts are never served while
    online. Only successful (ok) responses are cached. */
-const C='noor-v23';
+const C='noor-v24';
 const A=['./','./index.html','./manifest.json','./icon.svg',
-'./part1.txt?v=23','./part2.txt?v=23','./part3.txt?v=23','./part4.txt?v=23','./part5.txt?v=23','./part6.txt?v=23','./part7.txt?v=23','./part8.txt?v=23','./part9.txt?v=23','./part10.txt?v=23','./part11.txt?v=23','./part12.txt?v=23','./part13.txt?v=23','./part14.txt?v=23','./part15.txt?v=23','./part16.txt?v=23','./part17.txt?v=23','./part18.txt?v=23','./part19.txt?v=23','./part20.txt?v=23','./part21.txt?v=23','./part22.txt?v=23','./part23.txt?v=23','./part24.txt?v=23','./part25.txt?v=23','./part26.txt?v=23','./part27.txt?v=23','./part28.txt?v=23','./part29.txt?v=23','./part30.txt?v=23','./part31.txt?v=23','./part32.txt?v=23','./part33.txt?v=23','./part34.txt?v=23','./part35.txt?v=23'];
+'./part1.txt?v=24','./part2.txt?v=24','./part3.txt?v=24','./part4.txt?v=24','./part5.txt?v=24','./part6.txt?v=24','./part7.txt?v=24','./part8.txt?v=24','./part9.txt?v=24','./part10.txt?v=24','./part11.txt?v=24','./part12.txt?v=24','./part13.txt?v=24','./part14.txt?v=24','./part15.txt?v=24','./part16.txt?v=24','./part17.txt?v=24','./part18.txt?v=24','./part19.txt?v=24','./part20.txt?v=24','./part21.txt?v=24','./part22.txt?v=24','./part23.txt?v=24','./part24.txt?v=24','./part25.txt?v=24','./part26.txt?v=24','./part27.txt?v=24','./part28.txt?v=24','./part29.txt?v=24','./part30.txt?v=24','./part31.txt?v=24','./part32.txt?v=24','./part33.txt?v=24','./part34.txt?v=24','./part35.txt?v=24'];
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(C).then(c=>Promise.allSettled(A.map(u=>
     fetch(u,{cache:'reload'}).then(r=>{if(r.ok)return c.put(u,r)}).catch(()=>{})
