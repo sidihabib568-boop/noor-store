@@ -1,0 +1,76 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نور NOOR | الحليس</title><meta name="description" content="متجر نور للهواتف والإلكترونيات - الدفع عند الاستلام والطلب عبر واتساب">
+<meta name="theme-color" content="#101C35"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:#0b1428;color:#fff}
+header{position:sticky;top:0;z-index:9;background:rgba(16,28,53,.95);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff22}
+.logo{font-size:26px;font-weight:900}.logo span{color:#5aa2ff}.sub{font-size:12px;color:#c9d6ee}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 16px;font-weight:800}
+.gold{background:linear-gradient(135deg,#ffd66e,#e8a81c);color:#201600;width:100%;margin:14px 0;font-size:17px}
+.blue{background:#2878E5;color:#fff}.ghost{background:#ffffff18;color:#fff}
+main{max-width:980px;margin:auto;padding:16px 16px 110px}
+.hero{background:radial-gradient(circle at 50% 20%,#2878E566,#101C35 65%);border:1px solid #ffffff22;border-radius:28px;padding:24px 16px;text-align:center;overflow:hidden}
+h1{margin:4px;font-size:34px}h2{margin:28px 0 12px}.muted{color:#c9d6ee}
+.stage{height:340px;display:grid;place-items:center;perspective:900px;touch-action:none}
+.phone{width:150px;height:300px;border-radius:34px;position:relative;transform-style:preserve-3d;transition:transform .15s;background:linear-gradient(145deg,#22365e,#101C35);box-shadow:0 35px 60px #0009,inset 0 0 0 3px #ffffff33}
+.phone:before{content:"";position:absolute;inset:12px;border-radius:26px;background:linear-gradient(160deg,#2878E5,#101C35 70%)}
+.phone:after{content:"نور\A NOOR\A الحليس";white-space:pre;position:absolute;inset:90px 10px;text-align:center;font-weight:900;font-size:24px;line-height:1.5}
+.cam{position:absolute;top:24px;inset-inline-start:24px;width:44px;height:44px;border-radius:50%;background:#0b1428;box-shadow:inset 0 0 0 8px #345,0 0 0 2px #fff5;z-index:2}
+.swatches{display:flex;gap:10px;justify-content:center}.sw{width:42px;height:42px;border-radius:50%;border:3px solid #fff}
+.cats{display:flex;gap:10px;overflow:auto;padding-bottom:8px}.cat{min-width:105px;background:#16264a;border:1px solid #ffffff22;border-radius:20px;padding:16px 8px;text-align:center;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.card{background:#16264a;border:1px solid #ffffff22;border-radius:22px;padding:14px}
+.visual{height:170px;border-radius:18px;background:radial-gradient(circle at 50% 30%,#7a1626,#2a0a12);display:grid;place-items:center}
+.mini{width:72px;height:140px;border-radius:20px;background:linear-gradient(145deg,#8e1f34,#3d0d18);box-shadow:inset 0 0 0 3px #ffffff44,0 18px 30px #0008;position:relative}
+.mini:before{content:"";position:absolute;top:14px;inset-inline-start:14px;width:24px;height:24px;border-radius:50%;background:#16040a;box-shadow:inset 0 0 0 5px #5a2432}
+.price{color:#ffd66e;font-weight:900}.badge{background:#2878E5;border-radius:999px;padding:3px 9px;font-size:12px}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:20;background:#101C35;border-top:1px solid #ffffff33;border-radius:26px 26px 0 0;padding:20px;max-height:88vh;overflow:auto;display:none}
+.sheet.open{display:block}input,select,textarea{width:100%;padding:13px;margin:6px 0 12px;border-radius:13px;border:1px solid #ffffff33;background:#0b1428;color:#fff;font:inherit}
+nav{position:fixed;bottom:0;inset-inline:0;background:#101C35f2;border-top:1px solid #ffffff22;display:flex;justify-content:space-around;padding:10px;z-index:10}
+nav button{background:none;color:#fff}.toast{position:fixed;top:76px;inset-inline:16px;background:#1d7a3a;padding:13px;border-radius:14px;text-align:center;display:none;z-index:30}
+</style></head><body>
+<header><div><div class="logo">نور <span>NOOR</span></div><div class="sub">الحليس Al Holais</div></div><button class="blue" onclick="openSheet('cart')">السلة <span id="count">0</span></button></header>
+<main>
+<button class="gold" id="install">ثبّت تطبيق نور على هاتفك</button>
+<section class="hero"><div class="badge">الدفع عند الاستلام</div><h1>هواتف أصلية بثقة</h1><p class="muted">اسحب الهاتف لتدويره، واختر لونك المفضل</p>
+<div class="stage" id="stage"><div class="phone" id="phone"><div class="cam"></div></div></div>
+<div class="swatches"><button class="sw" style="background:#22365e" aria-label="كحلي" onclick="color('#22365e','#101C35')"></button><button class="sw" style="background:#7a1626" aria-label="عنابي" onclick="color('#8e1f34','#3d0d18')"></button><button class="sw" style="background:#c7cedb" aria-label="فضي" onclick="color('#e7ecf5','#9aa7ba')"></button></div></section>
+<h2>تسوّق حسب التصنيف</h2><div class="cats" id="cats"></div>
+<h2>الأكثر مبيعاً</h2><div class="grid" id="grid"></div>
+<p class="muted" style="margin-top:26px">نور NOOR — الحليس. الطلب عبر واتساب، والدفع عند الاستلام.</p>
+</main>
+<div class="toast" id="toast">أُضيف إلى السلة</div>
+<section class="sheet" id="cart"><h2>سلة التسوق وإتمام الطلب</h2><div id="items"></div>
+<label>الاسم الكامل<input id="name" autocomplete="name"></label>
+<label>رقم الهاتف<input id="tel" inputmode="tel" autocomplete="tel"></label>
+<label>العنوان<textarea id="addr"></textarea></label>
+<label>طريقة الاستلام<select id="method"><option>توصيل</option><option>استلام من المتجر</option></select></label>
+<p>الدفع: <b>عند الاستلام</b></p>
+<button class="gold" onclick="order()">إرسال الطلب عبر واتساب</button><button class="ghost" style="width:100%" onclick="closeSheets()">إغلاق</button></section>
+<section class="sheet" id="help"><h2>تثبيت نور على هاتفك</h2><p>في Chrome على أندرويد: اضغط النقاط الثلاث ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p><p>في آيفون Safari: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p><button class="blue" style="width:100%" onclick="closeSheets()">فهمت</button></section>
+<nav><button onclick="scrollTo({top:0,behavior:'smooth'})">الرئيسية</button><button onclick="document.getElementById('cats').scrollIntoView({behavior:'smooth'})">التصنيفات</button><button onclick="openSheet('cart')">السلة</button></nav>
+<script>
+const cats=['Apple','Samsung','HONOR','Xiaomi','TECNO','مستعمل','تابلت','لابتوب','ساعات','إكسسوارات'];
+catsEl=document.getElementById('cats');cats.forEach(c=>catsEl.innerHTML+=`<div class="cat">${c}<div class="muted" style="font-size:12px;margin-top:6px">قريباً</div></div>`);
+const products=[{name:'iPhone 18 Pro Max',variant:'أحمر غامض · 256GB',price:'اتصل لمعرفة السعر'}];
+let cart=[];
+const grid=document.getElementById('grid');
+products.forEach((p,i)=>grid.innerHTML+=`<article class="card"><div class="visual"><div class="mini"></div></div><h3>${p.name}</h3><p class="muted">${p.variant}</p><p class="price">${p.price}</p><button class="blue" style="width:100%" onclick="add(${i})">أضف إلى السلة</button></article>`);
+function add(i){cart.push(products[i]);render();const t=document.getElementById('toast');t.style.display='block';setTimeout(()=>t.style.display='none',1600)}
+function render(){document.getElementById('count').textContent=cart.length;document.getElementById('items').innerHTML=cart.length?cart.map((p,i)=>`<p>${p.name} — ${p.variant} <button class="ghost" onclick="cart.splice(${i},1);render()">حذف</button></p>`).join(''):'<p class="muted">السلة فارغة</p>'}
+function openSheet(id){closeSheets();document.getElementById(id).classList.add('open');render()}
+function closeSheets(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'))}
+function order(){if(!cart.length){alert('أضف منتجاً أولاً');return}const n=nameEl.value.trim(),t=document.getElementById('tel').value.trim();if(!n||!t){alert('اكتب الاسم ورقم الهاتف');return}
+const lines=cart.map(p=>`- ${p.name} (${p.variant}) — ${p.price}`).join('\n');
+const msg=`طلب جديد من متجر نور NOOR\n${lines}\nالاسم: ${n}\nالهاتف: ${t}\nالعنوان: ${document.getElementById('addr').value}\nالاستلام: ${document.getElementById('method').value}\nالدفع: عند الاستلام`;
+location.href='https://wa.me/22247362785?text='+encodeURIComponent(msg)}
+const nameEl=document.getElementById('name');
+let angle=-18,drag=false,x0=0;const phone=document.getElementById('phone'),stage=document.getElementById('stage');
+function rot(){phone.style.transform=`rotateY(${angle}deg) rotateX(4deg)`}rot();setInterval(()=>{if(!drag){angle+=.6;rot()}},40);
+stage.addEventListener('pointerdown',e=>{drag=true;x0=e.clientX});addEventListener('pointermove',e=>{if(drag){angle+=(e.clientX-x0)*.6;x0=e.clientX;rot()}});addEventListener('pointerup',()=>drag=false);
+function color(a,b){phone.style.background=`linear-gradient(145deg,${a},${b})`}
+let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('install').textContent='ثبّت تطبيق نور الآن'});
+document.getElementById('install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}else openSheet('help')};
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
+render();
+</script></body></html>
