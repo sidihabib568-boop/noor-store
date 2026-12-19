@@ -1,0 +1,394 @@
+
+<style id="noor-v22-style">
+/* ===== NOOR v22: «لماذا نور؟» tiles work + Mauritanian prepaid ===== */
+.services .svc{cursor:pointer;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}
+.services .svc:hover{border-color:var(--blue2);box-shadow:0 10px 26px rgba(0,0,0,.18)}
+.services .svc:active{transform:scale(.965)}
+.services .svc:focus-visible{outline:3px solid var(--blue2);outline-offset:3px}
+.services .svc .svc-go{display:block;margin-top:8px;font-size:12px;font-weight:900;color:var(--blue2)}
+#noorSvcPage{z-index:73;color:var(--ink)}
+#noorSvcPage .bar{background:var(--navy2)}
+html[data-noor-theme="day"] #noorSvcPage .bar{background:rgba(255,255,255,.96)}
+#noorSvcBody{max-width:760px;margin:0 auto;padding:16px 16px 40px;line-height:1.9;color:var(--ink)}
+#noorSvcBody .ncard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px}
+#noorSvcBody h3{margin:0 0 8px;color:var(--ink)}
+#noorSvcBody p{margin:6px 0;color:var(--muted)}
+#noorSvcBody ul{margin:8px 0;padding-inline-start:20px;color:var(--muted)}
+#noorSvcBody .nbtn{display:inline-block;border:0;border-radius:12px;padding:11px 18px;font:inherit;font-weight:900;font-size:14.5px;cursor:pointer;background:var(--blue);color:#fff;margin:6px 4px 0 0;text-decoration:none;transition:transform .12s ease}
+#noorSvcBody .nbtn:active{transform:scale(.96)}
+#noorSvcBody .nbtn.wa{background:#25D366;color:#06281A}
+#noorSvcBody .nbtn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--ink)}
+#noorSvcBody .pay-num{font-size:21px;font-weight:900;letter-spacing:1px;color:var(--ink);direction:ltr;text-align:center;background:var(--panel2);border:1px dashed var(--blue2);border-radius:14px;padding:12px;margin:10px 0}
+.pay-opts{display:grid;gap:9px;margin:10px 0}
+.pay-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:var(--panel);border:1.5px solid var(--line);border-radius:15px;padding:13px 14px;font:inherit;color:var(--ink);cursor:pointer;transition:transform .12s ease,border-color .12s ease;-webkit-tap-highlight-color:transparent}
+.pay-opt:active{transform:scale(.98)}
+.pay-opt:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+.pay-opt .dot{flex:none;width:21px;height:21px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center}
+.pay-opt.on{border-color:var(--blue2);box-shadow:inset 0 0 0 1px var(--blue2)}
+.pay-opt.on .dot{border-color:var(--blue2)}
+.pay-opt.on .dot::after{content:"";width:11px;height:11px;border-radius:50%;background:var(--blue2)}
+.pay-opt .pt{flex:1;min-width:0}
+.pay-opt .pt b{display:block;font-size:15.5px;line-height:1.5}
+.pay-opt .pt small{display:block;color:var(--muted);font-size:12.5px;line-height:1.7}
+.pay-opt .rec{flex:none;background:var(--blue);color:#fff;font-size:11px;font-weight:900;border-radius:99px;padding:3px 10px}
+.pay-note{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--muted);font-size:13.5px;line-height:1.9;margin-top:10px}
+.pay-note b{color:var(--ink)}
+#noorPayField .field-label{font-weight:800;display:block;margin-bottom:4px}
+</style>
+<script>
+/* ===== NOOR v22 (2026-12-19): Habib — «بل تجعل هذا يعملون أيضا»
+   The four «لماذا نور؟» tiles are now real buttons:
+   1) دفع قبل الاستلام (recommended): Bankily بنكيلي / Sedad السداد /
+      Masrvi مصرفي prepaid page + checkout payment options; COD stays
+      as a secondary option. Pay to the store number +222 47 36 27 85
+      (same WhatsApp number — Habib can correct it), send the receipt
+      screenshot on WhatsApp, order confirmed after the receipt, then
+      delivery/pickup. No other account numbers are shown.
+   2) توصيل أو استلام: info page, choose delivery/pickup, go checkout.
+   3) منتجات أصلية: guarantee / inspected-used page, go categories.
+   4) دعم واتساب: opens WhatsApp chat prefilled.
+   Checkout WhatsApp order message carries the chosen payment method.
+   ar/fr/en + day/night via theme vars. Version 22. ===== */
+(function(){
+"use strict";
+var WA_NUM="22247362785", PAY_NUM="+222 47 36 27 85";
+function lang(){
+  var l="ar";
+  try{var v=localStorage.getItem("noorLang"); if(v){try{l=JSON.parse(v)}catch(e){l=v}}}catch(e){}
+  return (l==="fr"||l==="en")?l:"ar";
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var T={
+ar:{back:"‹ رجوع",go:"اضغط للتفاصيل ›",
+ tilePay:["دفع قبل الاستلام","بنكيلي والسداد ومصرفي — ادفع وأرسل الإيصال"],
+ payTitle:"الدفع قبل الاستلام",
+ payIntro:"الدفع قبل الاستلام هو الخيار الموصى به في نور: ادفع أولاً عبر بنكيلي أو السداد أو مصرفي، ثم أرسل صورة الإيصال على واتساب، فيُؤكَّد طلبك ويُجهَّز للتوصيل أو الاستلام.",
+ payHow:["اختر وسيلة الدفع: بنكيلي، السداد، أو مصرفي.","حوّل مبلغ الطلب إلى رقم المتجر التالي.","أرسل صورة إيصال الدفع على واتساب المتجر.","بعد وصول الإيصال نؤكد طلبك، ثم نرتب التوصيل إلى عنوانك أو الاستلام من المتجر."],
+ payNumLabel:"رقم الدفع (بنكيلي / السداد / مصرفي):",
+ payNumNote:"هذا هو رقم واتساب المتجر نفسه. تأكد من الاسم والمبلغ قبل التحويل، واحتفظ بصورة الإيصال.",
+ recommended:"موصى به",prepaid:"دفع قبل الاستلام",
+ bankily:["بنكيلي Bankily","حوّل من تطبيق بنكيلي ثم أرسل صورة الإيصال"],
+ sedad:["السداد Sedad","حوّل من تطبيق السداد ثم أرسل صورة الإيصال"],
+ masrvi:["مصرفي Masrvi","حوّل من تطبيق مصرفي ثم أرسل صورة الإيصال"],
+ cod:["الدفع عند الاستلام","خيار ثانٍ: ادفع نقداً عندما يصلك طلبك"],
+ codNote:"الدفع عند الاستلام متاح كخيار ثانٍ، لكن الدفع قبل الاستلام أسرع لتأكيد طلبك وتجهيزه.",
+ chooseGoCart:"اختر ومتابعة إلى السلة",sendReceipt:"إرسال الإيصال على واتساب",
+ receiptMsg:"السلام عليكم، دفعت لطلب من متجر نور NOOR وأرسل صورة الإيصال هنا لتأكيد الطلب.",
+ payMethod:"طريقة الدفع",
+ payNotePre:"حوّل إلى رقم المتجر <b dir=\"ltr\">"+PAY_NUM+"</b> ثم أرسل صورة الإيصال على واتساب. يُؤكَّد طلبك بعد وصول الإيصال، ثم يُرتب التوصيل أو الاستلام.",
+ payNoteCod:"ستدفع نقداً عند استلام طلبك. الدفع قبل الاستلام عبر بنكيلي أو السداد أو مصرفي أسرع لتأكيد الطلب.",
+ totalsPay:"قبل الاستلام (موصى به)",totalsCod:"عند الاستلام",
+ formNote:"سيفتح واتساب برسالة طلب جاهزة — اضغط «إرسال» هناك لتأكيد طلبك.",
+ delTitle:"توصيل أو استلام",
+ delIntro:"اختر ما يناسبك: التوصيل إلى عنوانك داخل نواكشوط، أو الاستلام من متجر نور — الحليس. يُرتَّب الموعد عند تأكيد الطلب عبر واتساب.",
+ delList:["التوصيل: املأ اسمك ورقم هاتفك وعنوانك في إتمام الطلب، وسنؤكد معك موعد التوصيل على واتساب.","الاستلام من المتجر: اختر «استلام من المتجر» وسنخبرك على واتساب عندما يكون طلبك جاهزاً.","مع الدفع قبل الاستلام يُجهَّز طلبك بعد وصول صورة الإيصال."],
+ delBtn:"توصيل إلى العنوان",pickBtn:"استلام من المتجر",delGo:"اختر ومتابعة إلى السلة",
+ genTitle:"منتجات أصلية ومضمونة",
+ genIntro:"في نور — الحليس تجد أجهزة جديدة أصلية، وهواتف مستعملة مفحوصة تُباع بالحالة والوصف المذكورين في صفحة كل منتج.",
+ genList:["الأجهزة الجديدة: أصلية ومضمونة من الحليس.","الهواتف المستعملة: مفحوصة، وحالتها وبطاريتها وضمانها مكتوبة على المنتج نفسه (مثال: ضمان أسبوع إن ذُكر).","الأسعار والتوفر يُؤكَّدان معك عبر واتساب قبل تأكيد أي طلب.","صور المنتجات للتوضيح؛ اسألنا على واتساب إن أردت التأكد من اللون أو التفاصيل قبل الدفع."],
+ genGo:"تصفّح التصنيفات",genWa:"سؤال على واتساب",
+ genMsg:"السلام عليكم، أستفسر عن ضمان منتج في متجر نور NOOR.",
+ waMsg:"السلام عليكم، أستفسر عن منتجات متجر نور NOOR.",
+ orderPayPre:function(m){return "الدفع: قبل الاستلام عبر "+m+" — سأحوّل إلى رقم المتجر "+PAY_NUM+" وأرسل صورة الإيصال هنا، ويُؤكَّد الطلب بعد وصول الإيصال"},
+ orderPayCod:"الدفع: عند الاستلام"},
+fr:{back:"← Retour",go:"Touchez pour les détails ›",
+ tilePay:["Paiement avant livraison","Bankily, Sedad et Masrvi — payez et envoyez le reçu"],
+ payTitle:"Paiement avant livraison",
+ payIntro:"Le paiement avant livraison est l'option recommandée chez NOOR : payez d'abord via Bankily, Sedad ou Masrvi, puis envoyez la capture du reçu sur WhatsApp ; votre commande est confirmée et préparée pour la livraison ou le retrait.",
+ payHow:["Choisissez le moyen de paiement : Bankily, Sedad ou Masrvi.","Transférez le montant de la commande au numéro du magasin ci-dessous.","Envoyez la capture du reçu de paiement sur le WhatsApp du magasin.","Après réception du reçu, nous confirmons votre commande, puis organisons la livraison ou le retrait au magasin."],
+ payNumLabel:"Numéro de paiement (Bankily / Sedad / Masrvi) :",
+ payNumNote:"C'est le même numéro que le WhatsApp du magasin. Vérifiez le nom et le montant avant le transfert, et gardez la capture du reçu.",
+ recommended:"Recommandé",prepaid:"Paiement avant livraison",
+ bankily:["Bankily بنكيلي","Transférez depuis l'application Bankily puis envoyez la capture du reçu"],
+ sedad:["Sedad السداد","Transférez depuis l'application Sedad puis envoyez la capture du reçu"],
+ masrvi:["Masrvi مصرفي","Transférez depuis l'application Masrvi puis envoyez la capture du reçu"],
+ cod:["Paiement à la livraison","Option secondaire : payez en espèces à la réception"],
+ codNote:"Le paiement à la livraison reste possible en option secondaire, mais payer avant livraison confirme et prépare votre commande plus vite.",
+ chooseGoCart:"Choisir et aller au panier",sendReceipt:"Envoyer le reçu sur WhatsApp",
+ receiptMsg:"Bonjour, j'ai payé une commande du magasin NOOR et je vous envoie ici la capture du reçu pour confirmer la commande.",
+ payMethod:"Moyen de paiement",
+ payNotePre:"Transférez au numéro du magasin <b dir=\"ltr\">"+PAY_NUM+"</b> puis envoyez la capture du reçu sur WhatsApp. Votre commande est confirmée après réception du reçu, puis la livraison ou le retrait est organisé.",
+ payNoteCod:"Vous paierez en espèces à la réception. Payer avant livraison via Bankily, Sedad ou Masrvi confirme la commande plus vite.",
+ totalsPay:"Avant livraison (recommandé)",totalsCod:"À la livraison",
+ formNote:"WhatsApp s'ouvrira avec une commande prête : touchez « Envoyer » pour confirmer.",
+ delTitle:"Livraison ou retrait",
+ delIntro:"Choisissez ce qui vous convient : la livraison à votre adresse à Nouakchott, ou le retrait au magasin NOOR — Al Holais. L'horaire est organisé lors de la confirmation sur WhatsApp.",
+ delList:["Livraison : remplissez votre nom, téléphone et adresse à la commande ; nous confirmerons l'horaire de livraison sur WhatsApp.","Retrait au magasin : choisissez « Retrait au magasin » et nous vous préviendrons sur WhatsApp quand votre commande sera prête.","Avec le paiement avant livraison, votre commande est préparée dès la réception de la capture du reçu."],
+ delBtn:"Livraison à l'adresse",pickBtn:"Retrait au magasin",delGo:"Choisir et aller au panier",
+ genTitle:"Produits authentiques et garantis",
+ genIntro:"Chez NOOR — Al Holais, vous trouverez des appareils neufs authentiques et des téléphones d'occasion vérifiés, vendus dans l'état décrit sur la page de chaque produit.",
+ genList:["Appareils neufs : authentiques et garantis par Al Holais.","Téléphones d'occasion : vérifiés ; leur état, batterie et garantie sont écrits sur le produit lui-même (par exemple une semaine si mentionnée).","Les prix et la disponibilité sont confirmés avec vous sur WhatsApp avant toute commande.","Les photos sont illustratives ; demandez-nous sur WhatsApp si vous voulez vérifier la couleur ou les détails avant de payer."],
+ genGo:"Parcourir les catégories",genWa:"Question sur WhatsApp",
+ genMsg:"Bonjour, je me renseigne sur la garantie d'un produit du magasin NOOR.",
+ waMsg:"Bonjour, je me renseigne sur les produits du magasin NOOR.",
+ orderPayPre:function(m){return "Paiement : avant livraison via "+m+" — je transférerai au numéro du magasin "+PAY_NUM+" et j'enverrai ici la capture du reçu ; commande confirmée après réception du reçu"},
+ orderPayCod:"Paiement : à la livraison"},
+en:{back:"← Back",go:"Tap for details ›",
+ tilePay:["Pay before delivery","Bankily, Sedad & Masrvi — pay and send the receipt"],
+ payTitle:"Pay before delivery",
+ payIntro:"Paying before delivery is the recommended option at NOOR: pay first via Bankily, Sedad or Masrvi, then send the receipt screenshot on WhatsApp; your order is confirmed and prepared for delivery or pickup.",
+ payHow:["Choose the payment method: Bankily, Sedad or Masrvi.","Transfer the order amount to the store number below.","Send the payment receipt screenshot on the store WhatsApp.","Once the receipt arrives we confirm your order, then arrange delivery to your address or pickup from the store."],
+ payNumLabel:"Payment number (Bankily / Sedad / Masrvi):",
+ payNumNote:"This is the same number as the store WhatsApp. Check the name and amount before transferring, and keep the receipt screenshot.",
+ recommended:"Recommended",prepaid:"Pay before delivery",
+ bankily:["Bankily بنكيلي","Transfer from the Bankily app, then send the receipt screenshot"],
+ sedad:["Sedad السداد","Transfer from the Sedad app, then send the receipt screenshot"],
+ masrvi:["Masrvi مصرفي","Transfer from the Masrvi app, then send the receipt screenshot"],
+ cod:["Cash on delivery","Secondary option: pay cash when your order arrives"],
+ codNote:"Cash on delivery stays available as a secondary option, but paying before delivery confirms and prepares your order faster.",
+ chooseGoCart:"Choose and go to cart",sendReceipt:"Send the receipt on WhatsApp",
+ receiptMsg:"Hello, I paid for an order from the NOOR store and I am sending the receipt screenshot here to confirm the order.",
+ payMethod:"Payment method",
+ payNotePre:"Transfer to the store number <b dir=\"ltr\">"+PAY_NUM+"</b>, then send the receipt screenshot on WhatsApp. Your order is confirmed after the receipt arrives, then delivery or pickup is arranged.",
+ payNoteCod:"You will pay cash when you receive your order. Paying before delivery via Bankily, Sedad or Masrvi confirms the order faster.",
+ totalsPay:"Before delivery (recommended)",totalsCod:"On delivery",
+ formNote:"WhatsApp opens with a ready order message — tap “Send” there to confirm your order.",
+ delTitle:"Delivery or pickup",
+ delIntro:"Choose what suits you: delivery to your address in Nouakchott, or pickup from the NOOR — Al Holais store. The time is arranged when the order is confirmed on WhatsApp.",
+ delList:["Delivery: fill in your name, phone and address at checkout; we will confirm the delivery time on WhatsApp.","Store pickup: choose “Store pickup” and we will message you on WhatsApp when your order is ready.","With pay-before-delivery, your order is prepared once the receipt screenshot arrives."],
+ delBtn:"Delivery to my address",pickBtn:"Store pickup",delGo:"Choose and go to cart",
+ genTitle:"Genuine, guaranteed products",
+ genIntro:"At NOOR — Al Holais you will find genuine new devices and inspected used phones, sold in the condition described on each product page.",
+ genList:["New devices: genuine and guaranteed by Al Holais.","Used phones: inspected; their condition, battery and warranty are written on the product itself (for example one week where mentioned).","Prices and availability are confirmed with you on WhatsApp before any order is final.","Product photos are illustrative; ask us on WhatsApp if you want to check the color or details before paying."],
+ genGo:"Browse categories",genWa:"Ask on WhatsApp",
+ genMsg:"Hello, I have a question about the warranty of a product at the NOOR store.",
+ waMsg:"Hello, I have a question about products at the NOOR store.",
+ orderPayPre:function(m){return "Payment: before delivery via "+m+" — I will transfer to the store number "+PAY_NUM+" and send the receipt screenshot here; order confirmed after the receipt arrives"},
+ orderPayCod:"Payment: cash on delivery"}
+};
+function t(){return T[lang()]}
+var METHODS=["bankily","sedad","masrvi","cod"];
+function payMethod(){
+  var m=null; try{m=localStorage.getItem("noorPayMethod")}catch(e){}
+  return METHODS.indexOf(m)>-1?m:"bankily";
+}
+function setPayMethod(m){
+  if(METHODS.indexOf(m)===-1)m="bankily";
+  try{localStorage.setItem("noorPayMethod",m)}catch(e){}
+  syncPayUI();
+}
+function methodName(m){return t()[m][0]}
+
+/* ---------- overlay page (same pattern as account sub-pages) ---------- */
+var page=document.createElement("div");
+page.className="pageov";page.id="noorSvcPage";page.hidden=true;
+page.setAttribute("role","dialog");page.setAttribute("aria-modal","true");
+page.innerHTML="<div class=\"bar\"><button class=\"backbtn\" id=\"noorSvcBack\" type=\"button\"></button>"
+ +"<h2 id=\"noorSvcTitle\"></h2></div><div id=\"noorSvcBody\"></div>";
+document.body.appendChild(page);
+var pageKind=null, shipChoice="توصيل";
+function payOptsHTML(){
+  var d=t(),cur=payMethod();
+  return "<div class=\"pay-opts\" role=\"radiogroup\" aria-label=\""+esc(d.payMethod)+"\">"
+   +METHODS.map(function(m){
+     var rec=m!=="cod";
+     return "<button type=\"button\" class=\"pay-opt"+(cur===m?" on":"")+"\" role=\"radio\" aria-checked=\""+(cur===m)+"\" data-pay=\""+m+"\">"
+      +"<span class=\"dot\"></span><span class=\"pt\"><b>"+esc(d[m][0])+"</b><small>"+esc(d[m][1])+"</small></span>"
+      +(rec?"<span class=\"rec\">"+esc(d.recommended)+"</span>":"")+"</button>";
+   }).join("")+"</div>";
+}
+function renderPage(){
+  if(!pageKind)return;
+  var d=t();
+  page.querySelector("#noorSvcBack").textContent=d.back;
+  var titles={pay:d.payTitle,delivery:d.delTitle,genuine:d.genTitle};
+  page.querySelector("#noorSvcTitle").textContent=titles[pageKind]||"";
+  var h="";
+  if(pageKind==="pay"){
+    h="<div class=\"ncard\"><h3>💳 "+esc(d.payTitle)+" — "+esc(d.recommended)+"</h3><p>"+esc(d.payIntro)+"</p>"
+     +"<ul>"+d.payHow.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>"
+     +"<p>"+esc(d.payNumLabel)+"</p><div class=\"pay-num\">"+PAY_NUM+"</div><p>"+esc(d.payNumNote)+"</p></div>"
+     +"<div class=\"ncard\"><h3>"+esc(d.payMethod)+"</h3>"+payOptsHTML()
+     +"<p>"+esc(d.codNote)+"</p>"
+     +"<button type=\"button\" class=\"nbtn\" data-svc=\"go-cart\">🛒 "+esc(d.chooseGoCart)+"</button>"
+     +"<a class=\"nbtn wa\" href=\"https://wa.me/"+WA_NUM+"?text="+encodeURIComponent(d.receiptMsg)+"\" target=\"_blank\" rel=\"noopener\">💬 "+esc(d.sendReceipt)+"</a></div>";
+  }else if(pageKind==="delivery"){
+    h="<div class=\"ncard\"><h3>🚚 "+esc(d.delTitle)+"</h3><p>"+esc(d.delIntro)+"</p>"
+     +"<ul>"+d.delList.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul></div>"
+     +"<div class=\"ncard\"><div class=\"pay-opts\" role=\"radiogroup\" aria-label=\""+esc(d.delTitle)+"\">"
+     +"<button type=\"button\" class=\"pay-opt"+(shipChoice==="توصيل"?" on":"")+"\" role=\"radio\" aria-checked=\""+(shipChoice==="توصيل")+"\" data-shipchoice=\"توصيل\"><span class=\"dot\"></span><span class=\"pt\"><b>"+esc(d.delBtn)+"</b></span></button>"
+     +"<button type=\"button\" class=\"pay-opt"+(shipChoice==="استلام من المتجر"?" on":"")+"\" role=\"radio\" aria-checked=\""+(shipChoice==="استلام من المتجر")+"\" data-shipchoice=\"استلام من المتجر\"><span class=\"dot\"></span><span class=\"pt\"><b>"+esc(d.pickBtn)+"</b></span></button>"
+     +"</div><button type=\"button\" class=\"nbtn\" data-svc=\"go-cart-ship\">🛒 "+esc(d.delGo)+"</button></div>";
+  }else if(pageKind==="genuine"){
+    h="<div class=\"ncard\"><h3>🛡️ "+esc(d.genTitle)+"</h3><p>"+esc(d.genIntro)+"</p>"
+     +"<ul>"+d.genList.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>"
+     +"<button type=\"button\" class=\"nbtn\" data-svc=\"go-cats\">"+esc(d.genGo)+"</button>"
+     +"<a class=\"nbtn wa\" href=\"https://wa.me/"+WA_NUM+"?text="+encodeURIComponent(d.genMsg)+"\" target=\"_blank\" rel=\"noopener\">💬 "+esc(d.genWa)+"</a></div>";
+  }
+  page.querySelector("#noorSvcBody").innerHTML=h;
+}
+function openPage(kind){
+  pageKind=kind;renderPage();
+  page.hidden=false;page.scrollTop=0;
+  try{history.pushState({noorSvc:kind},"")}catch(e){}
+  var b=page.querySelector("#noorSvcBack"); if(b)b.focus();
+}
+function closePage(){page.hidden=true;pageKind=null}
+page.querySelector("#noorSvcBack").addEventListener("click",closePage);
+window.addEventListener("popstate",function(){if(!page.hidden)closePage()});
+page.addEventListener("click",function(e){
+  var po=e.target.closest("[data-pay]");
+  if(po){setPayMethod(po.dataset.pay);renderPage();return}
+  var so=e.target.closest("[data-shipchoice]");
+  if(so){shipChoice=so.dataset.shipchoice;renderPage();return}
+  var act=e.target.closest("[data-svc]");
+  if(!act)return;
+  if(act.dataset.svc==="go-cart"){closePage();goCart()}
+  else if(act.dataset.svc==="go-cart-ship"){
+    var seg=document.querySelector("#shipSeg [data-ship=\""+shipChoice+"\"]");
+    if(seg)seg.click();
+    closePage();goCart();
+  }
+  else if(act.dataset.svc==="go-cats"){
+    closePage();
+    if(typeof window.__noorShowPage==="function")window.__noorShowPage("cats",{top:true});
+    else{var b=document.querySelector("nav.bottom [data-nav=\"categories\"]");if(b)b.click()}
+  }
+});
+function goCart(){
+  var b=document.querySelector("nav.bottom [data-nav=\"cart\"]");
+  if(b)b.click();
+}
+
+/* ---------- make the four tiles real buttons ---------- */
+var TILE_KINDS=["pay","delivery","genuine","whatsapp"];
+function tileKind(el,idx){
+  var h=el.querySelector("h3"),txt=h?h.textContent.trim():"";
+  if(/قبل الاستلام|عند الاستلام|avant livraison|à la livraison|before delivery|on delivery/i.test(txt))return "pay";
+  if(/توصيل|Livraison|Delivery/i.test(txt))return "delivery";
+  if(/أصلية|authentiques|Genuine/i.test(txt))return "genuine";
+  if(/واتساب|WhatsApp/i.test(txt))return "whatsapp";
+  return TILE_KINDS[idx]||null;
+}
+function wireTiles(){
+  var tiles=document.querySelectorAll(".services .svc");
+  tiles.forEach(function(el,idx){
+    var kind=el.dataset.svcKind||tileKind(el,idx);
+    if(!kind)return;
+    el.dataset.svcKind=kind;
+    if(el.dataset.svcWired)return;
+    el.dataset.svcWired="1";
+    el.setAttribute("role","button");
+    el.setAttribute("tabindex","0");
+    var go=document.createElement("span");go.className="svc-go";el.appendChild(go);
+    function act(){
+      if(kind==="whatsapp"){
+        window.open("https://wa.me/"+WA_NUM+"?text="+encodeURIComponent(t().waMsg),"_blank");
+      }else openPage(kind);
+    }
+    el.addEventListener("click",act);
+    el.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();act()}
+    });
+  });
+  paintTiles();
+}
+function paintTiles(){
+  var d=t();
+  document.querySelectorAll(".services .svc").forEach(function(el){
+    var kind=el.dataset.svcKind; if(!kind)return;
+    var h=el.querySelector("h3"),p=el.querySelector("p"),go=el.querySelector(".svc-go");
+    if(kind==="pay"&&h&&p){h.textContent=d.tilePay[0];p.textContent=d.tilePay[1]}
+    if(go)go.textContent=d.go;
+    if(h)el.setAttribute("aria-label",h.textContent.trim()+(p?" — "+p.textContent.trim():""));
+  });
+}
+
+/* ---------- checkout payment options ---------- */
+function injectCheckout(){
+  var form=document.querySelector("#orderForm");
+  if(!form||document.querySelector("#noorPayField"))return;
+  var d=t();
+  var field=document.createElement("div");
+  field.className="field";field.id="noorPayField";
+  field.innerHTML="<span class=\"field-label\">"+esc(d.payMethod)+" — "+esc(d.prepaid)+" ("+esc(d.recommended)+")</span>"
+   +payOptsHTML()+"<div class=\"pay-note\" id=\"noorPayNote\"></div>";
+  var noteField=form.querySelector("#fNote");
+  var anchor=noteField?noteField.closest(".field"):null;
+  if(anchor)form.insertBefore(field,anchor);else form.appendChild(field);
+  field.addEventListener("click",function(e){
+    var po=e.target.closest("[data-pay]");
+    if(po)setPayMethod(po.dataset.pay);
+  });
+  syncPayUI();
+}
+function syncPayUI(){
+  var d=t(),cur=payMethod();
+  document.querySelectorAll("#noorPayField .pay-opt").forEach(function(b){
+    var on=b.dataset.pay===cur;
+    b.classList.toggle("on",on);b.setAttribute("aria-checked",on);
+  });
+  var note=document.querySelector("#noorPayNote");
+  if(note)note.innerHTML=cur==="cod"?esc(d.payNoteCod):d.payNotePre;
+  /* totals row: الدفع / عند الاستلام -> chosen method */
+  document.querySelectorAll("#checkoutBox .totals .row").forEach(function(r){
+    var spans=r.querySelectorAll("span");
+    if(spans.length<2)return;
+    if(/الدفع|Paiement|Payment/.test(spans[0].textContent)&&!/طريقة|Moyen|method/.test(spans[0].textContent)){
+      spans[1].textContent=cur==="cod"?d.totalsCod:(methodName(cur)+" — "+d.totalsPay);
+    }
+  });
+  var form=document.querySelector("#orderForm");
+  if(form){
+    var ps=form.querySelectorAll("p");
+    ps.forEach(function(p){
+      if(/سيفتح واتساب|WhatsApp s'ouvrira|WhatsApp opens/.test(p.textContent))p.textContent=d.formNote;
+    });
+  }
+  var label=document.querySelector("#noorPayField .field-label");
+  if(label)label.textContent=d.payMethod+" — "+d.prepaid+" ("+d.recommended+")";
+  document.querySelectorAll("#noorPayField .pay-opt").forEach(function(b){
+    var m=b.dataset.pay,pt=b.querySelector(".pt");
+    if(pt)pt.innerHTML="<b>"+esc(d[m][0])+"</b><small>"+esc(d[m][1])+"</small>";
+    var rec=b.querySelector(".rec"); if(rec)rec.textContent=d.recommended;
+  });
+}
+
+/* WhatsApp order message carries the chosen payment method */
+if(!window.__noorPayOpenPatched){
+  window.__noorPayOpenPatched=true;
+  var origOpen=window.open;
+  window.open=function(url){
+    try{
+      if(typeof url==="string"&&url.indexOf("https://wa.me/")===0&&url.indexOf("?text=")>-1){
+        var parts=url.split("?text="),msg=decodeURIComponent(parts[1]);
+        if(/الدفع: عند الاستلام|Paiement : à la livraison|Payment: cash on delivery/.test(msg)){
+          var d=t(),cur=payMethod();
+          var line=cur==="cod"?d.orderPayCod:d.orderPayPre(methodName(cur));
+          msg=msg.replace(/الدفع: عند الاستلام|Paiement : à la livraison|Payment: cash on delivery/,line);
+          url=parts[0]+"?text="+encodeURIComponent(msg);
+        }
+      }
+    }catch(e){}
+    return origOpen.apply(window,[url].concat(Array.prototype.slice.call(arguments,1)));
+  };
+}
+
+/* ---------- version 22 + language/theme repaints ---------- */
+function bumpVersion(){
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+  while((n=w.nextNode())){
+    if(/الإصدار (1[4-9]|2[01])|Version (1[4-9]|2[01])/.test(n.nodeValue))
+      n.nodeValue=n.nodeValue.replace(/الإصدار (1[4-9]|2[01])/,"الإصدار 22")
+                             .replace(/Version (1[4-9]|2[01])/,"Version 22");
+  }
+}
+function refresh(){wireTiles();injectCheckout();syncPayUI();paintTiles();
+  if(!page.hidden)renderPage();bumpVersion()}
+refresh();
+new MutationObserver(function(muts){
+  var need=false;
+  muts.forEach(function(m){
+    if(m.type==="attributes"&&m.attributeName==="lang")need=true;
+  });
+  if(need)setTimeout(refresh,60);
+}).observe(document.documentElement,{attributes:true,attributeFilter:["lang","data-noor-theme"]});
+document.addEventListener("click",function(e){
+  if(e.target.closest("[data-noor-lang]"))setTimeout(refresh,120);
+});
+/* tiles/checkout may render after us on some paths */
+setTimeout(refresh,600);setTimeout(refresh,1800);
+window.__noorV22={openPage:openPage,setPayMethod:setPayMethod,payMethod:payMethod};
+})();
+</script>
