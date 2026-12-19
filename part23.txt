@@ -197,5 +197,20 @@ nav.bottom button.center svg{width:19px;height:19px}
 nav.bottom button.center span{font-size:9px!important}
 nav.bottom .cart-count{top:3px}
 </style>
+<style id="noor-rail-fix">
+/* Category rail fix: compact, labels fully visible, no overlap */
+.wlayout{display:grid!important;grid-template-columns:minmax(0,1fr) 90px!important;gap:10px!important;align-items:start!important}
+#catRail,.rail{width:90px!important;max-width:90px!important;position:sticky;top:76px;display:flex!important;flex-direction:column!important;gap:6px!important;max-height:calc(100vh - 170px);overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none;padding:0 0 8px!important}
+#catRail::-webkit-scrollbar,.rail::-webkit-scrollbar{display:none}
+#catRail button,.rail button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;padding:8px 4px 7px!important;margin:0!important;background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:14px!important;color:#C7D3E8!important;font-size:11px!important;font-weight:700!important;line-height:1.35!important;text-align:center!important;white-space:normal!important;overflow:visible!important;word-break:break-word}
+#catRail button img,.rail button img{width:52px!important;height:52px!important;max-width:52px!important;max-height:52px!important;flex:0 0 52px!important;object-fit:cover!important;border-radius:12px!important;display:block!important;margin:0 auto 5px!important;background:#fff;position:static!important;transform:none!important}
+#catRail button.on,.rail button.on{border-color:var(--blue)!important;background:rgba(40,120,229,.22)!important;color:#fff!important;box-shadow:inset 0 0 0 1px var(--blue)}
+/* Home shop_by_category cards: labels visible */
+.cats .cat{height:auto!important;min-height:0!important;overflow:visible!important}
+.cats .cat img{width:64px!important;height:64px!important;max-width:64px!important;object-fit:cover!important;display:block!important;margin:0 auto 8px!important;position:static!important;transform:none!important}
+.cats .cat h3{display:block!important;font-size:13.5px!important;line-height:1.45!important;margin:2px 0!important;white-space:normal!important;overflow:visible!important}
+.cats .cat span{display:block!important;font-size:11.5px!important;line-height:1.4!important}
+@media(max-width:380px){.wlayout{grid-template-columns:minmax(0,1fr) 84px!important}#catRail,.rail{width:84px!important;max-width:84px!important}#catRail button img,.rail button img{width:48px!important;height:48px!important;flex-basis:48px!important}}
+</style>
 </body>
 </html>
