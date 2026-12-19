@@ -1,0 +1,824 @@
+
+<style id="noor-v14-style">
+/* ===== NOOR v14: account pages, languages, notifications ===== */
+#noorBell{position:relative;flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:#fff;font-size:19px;cursor:pointer;display:grid;place-items:center}
+#noorBell .nbadge,.acct-nbadge{position:absolute;top:-4px;inset-inline-end:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#E63950;color:#fff;font-size:11.5px;font-weight:900;display:grid;place-items:center}
+#noorBell .nbadge[hidden]{display:none}
+.acct-list button{position:relative}
+.acct-nbadge{position:static;margin-inline-start:8px}
+#noorBanner{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));inset-inline:12px;z-index:65;max-width:640px;margin:0 auto;background:linear-gradient(120deg,#0B2B5B,#2878E5);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 14px 34px rgba(0,0,0,.45);color:#fff}
+#noorBanner[hidden]{display:none}
+#noorBanner p{flex:1;margin:0;font-weight:800;font-size:14.5px;line-height:1.6}
+#noorBanner button{border:0;border-radius:11px;padding:9px 13px;font:inherit;font-weight:900;cursor:pointer;background:#fff;color:#0B2B5B}
+#noorBanner .bx{background:transparent;color:#fff;font-size:17px;padding:6px 8px}
+#noorSubPage{z-index:72}
+#noorSubBody{max-width:760px;margin:0 auto;padding:16px 16px 34px;line-height:1.9;color:#E7EEF9}
+#noorSubBody .ncard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px}
+#noorSubBody h3{margin:0 0 8px;color:#fff}
+#noorSubBody p{margin:6px 0;color:#C7D3E8}
+#noorSubBody ul{margin:8px 0;padding-inline-start:20px;color:#C7D3E8}
+#noorSubBody .nbtn{display:inline-block;border:0;border-radius:12px;padding:11px 18px;font:inherit;font-weight:900;font-size:14.5px;cursor:pointer;background:var(--blue);color:#fff;margin:6px 4px 0 0;text-decoration:none}
+#noorSubBody .nbtn.wa{background:#25D366;color:#06281A}
+#noorSubBody .nbtn.ghost{background:var(--panel2,#16263F);border:1px solid var(--line);color:#fff}
+#noorSubBody .nbtn.danger{background:rgba(220,60,60,.16);border:1px solid rgba(220,60,60,.55);color:#FFB3B3}
+#noorSubBody .nbtn[disabled]{opacity:.55;cursor:default}
+.lang-opt{display:flex;width:100%;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px 16px;margin:0 0 10px;color:#fff;font:inherit;font-weight:900;font-size:16px;cursor:pointer;text-align:start}
+.lang-opt.on{border-color:var(--blue);background:rgba(40,120,229,.22);box-shadow:inset 0 0 0 1px var(--blue)}
+.lang-opt .chk{color:var(--blue2,#7FB3F5);font-size:18px}
+.nrow{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;margin:0 0 10px}
+.nrow img{width:64px;height:64px;object-fit:cover;border-radius:12px;background:#fff;flex:0 0 64px;cursor:pointer}
+.nrow .t{flex:1;min-width:0}
+.nrow h4{margin:0;font-size:15px;color:#fff;cursor:pointer}
+.nrow .pr{color:var(--gold,#E7C87E);font-weight:900;font-size:14px;margin-top:3px}
+.nrow .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.nrow .acts button{border:1px solid var(--line);background:var(--panel2,#16263F);color:#fff;border-radius:10px;padding:7px 11px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.nrow .acts button.add{background:var(--blue);border-color:var(--blue)}
+.nrow .newtag{display:inline-block;background:#E63950;color:#fff;border-radius:99px;padding:1px 9px;font-size:11px;font-weight:900;margin-inline-start:6px;vertical-align:2px}
+.nempty{text-align:center;padding:38px 18px;color:var(--muted)}
+.nempty .big{font-size:50px;display:block;margin-bottom:10px}
+.cmp-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.cmp-table{border-collapse:separate;border-spacing:8px;min-width:100%}
+table.cmp-table td,table.cmp-table th{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px;vertical-align:top;min-width:150px;max-width:210px;color:#DCE6F5;font-size:13.5px;line-height:1.7}
+table.cmp-table th{color:var(--muted);font-weight:800;min-width:96px;max-width:110px}
+table.cmp-table img{width:100%;height:130px;object-fit:cover;border-radius:11px;background:#fff;display:block}
+table.cmp-table h4{margin:8px 0 2px;color:#fff;font-size:14.5px}
+table.cmp-table .pr{color:var(--gold,#E7C87E);font-weight:900}
+table.cmp-table button{border:1px solid var(--line);background:var(--panel2,#16263F);color:#fff;border-radius:10px;padding:7px 10px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;margin:3px 2px 0 0}
+table.cmp-table button.add{background:var(--blue);border-color:var(--blue)}
+.pd-noor-acts{display:flex;gap:9px;margin-top:14px}
+.pd-noor-acts button{flex:1;border:1px solid var(--line);background:var(--panel);color:#fff;border-radius:13px;padding:12px;font:inherit;font-weight:900;font-size:14.5px;cursor:pointer}
+.pd-noor-acts button.on{border-color:#E63950;color:#FF8FA3}
+.pd-noor-acts button.cmpon{border-color:var(--blue);color:#7FB3F5}
+html[dir="ltr"] .acct-list button,html[dir="ltr"] .acct-list a{text-align:left}
+html[dir="ltr"] #catRail button,html[dir="ltr"] .rail button{font-size:10.5px}
+</style>
+<script>
+/* ===== NOOR v14 (2026-12-19): working account rows + ar/fr/en +
+   favorites/compare persistence + new-product notifications.
+   Layers over v13 without touching catalog, admin, cart or design. */
+(function(){
+"use strict";
+var WA_NUM="22247362785";
+var LS={lang:"noorLang",fav:"noorFavs",cmp:"noorCompare",seen:"noorSeenIds",
+ unseen:"noorUnseenIds",init:"noorNotifInit",notified:"noorNotifiedIds"};
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function escN(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function prod(id){return (typeof byId==="function")?byId(id):PRODUCTS.filter(function(p){return String(p.id)===String(id)})[0]}
+
+/* ---------- dictionaries (own UI) ---------- */
+var T={
+ar:{back:"‹ رجوع",account:"حسابي",welcome:"مرحباً بك في نور 👋",loginHint:"سجّل دخولك عبر واتساب لمتابعة طلباتك",loginWa:"تسجيل دخول عبر واتساب",
+admin:"🛠️ لوحة الإدارة",adminSub:"تعديل المنتجات والأسعار ›",lang:"🌐 اللغة",fav:"❤️ المفضلة",cmp:"⇄ المقارنة",branches:"📍 فروعنا",
+about:"ℹ️ من نحن",terms:"📄 الشروط والأحكام",app:"📱 عن التطبيق",contact:"💬 تواصل معنا",waSub:"واتساب ›",notif:"🔔 الإشعارات",
+nouakchott:"نواكشوط",callPrice:"اتصل لمعرفة السعر",currency:"أوقية",cod:"الدفع عند الاستلام",addCart:"أضف إلى السلة",
+addedCart:"أُضيف إلى السلة",open:"عرض المنتج",remove:"إزالة",clearAll:"مسح الكل",browse:"تصفّح المنتجات",
+langTitle:"اللغة",langNote:"اختر لغة التطبيق. تُحفظ على هاتفك وتُطبَّق فوراً على الواجهة كلها.",langName:"العربية",
+favTitle:"المفضلة",favEmpty:"المفضلة فارغة",favEmptyHint:"اضغط القلب ❤️ على أي منتج يعجبك ليظهر هنا، وسيبقى محفوظاً على هاتفك.",
+favAdded:"أُضيف إلى المفضلة",favRemoved:"أُزيل من المفضلة",
+cmpTitle:"المقارنة",cmpEmpty:"لا منتجات في المقارنة بعد",cmpEmptyHint:"اضغط زر ⇄ على أي منتج لإضافته هنا، ثم قارن بين المنتجات جنباً إلى جنب.",
+cmpAdded:"أُضيف إلى المقارنة",cmpRemoved:"أُزيل من المقارنة",cmpFull:"المقارنة ممتلئة (4 منتجات كحد أقصى)، أزل منتجاً أولاً.",
+cmpOne:"أضف منتجاً آخر على الأقل لتظهر المقارنة جنباً إلى جنب.",cmpCleared:"أُفرغت المقارنة",
+rowPrice:"السعر",rowCat:"التصنيف",rowStorage:"التخزين",rowColors:"الألوان",rowWarranty:"الضمان",rowDesc:"الوصف",rowStock:"المتوفر",
+branchesTitle:"فروعنا",branchName:"فرع نواكشوط",branchText:"متجر نور NOOR — الحليس في نواكشوط، موريتانيا. للطلب أو الاستفسار عن العنوان الدقيق وساعات العمل، راسلنا على واتساب وسنرد عليك مباشرة.",
+waOrder:"مراسلة واتساب للطلب",callUs:"اتصال بالمتجر",branchCod:"الدفع عند الاستلام متاح للطلبات داخل نواكشوط، والتوصيل يُرتَّب عند تأكيد الطلب عبر واتساب.",
+aboutTitle:"من نحن",aboutText:"نور NOOR هو متجر الحليس Al Holais للهواتف والإلكترونيات في نواكشوط. نوفر هواتف جديدة ومستعملة مفحوصة وإكسسوارات وإلكترونيات متنوعة.",
+aboutText2:"الطلب بسيط: اختر منتجك من التطبيق، أرسل طلبك عبر واتساب، وادفع نقداً عند الاستلام. الأسعار والتوفر يُؤكَّدان معك عبر واتساب قبل تأكيد أي طلب.",
+termsTitle:"الشروط والأحكام",
+termsList:["الأسعار والتوفر: تُؤكَّد الأسعار وتوفر المنتجات عبر واتساب قبل تأكيد الطلب، لأنها قد تتغير. المنتجات بلا سعر معروض يُعرف سعرها بالاتصال أو المراسلة.",
+"الدفع: الدفع عند الاستلام نقداً، دون دفع مسبق.",
+"التوصيل والاستلام: يُرتَّب التوصيل أو الاستلام من المتجر عند تأكيد الطلب عبر واتساب، حسب عنوانك والمتوفر.",
+"الأجهزة المستعملة: تُباع بالحالة والوصف المذكورين في صفحة كل منتج، والضمان كما هو مكتوب على المنتج نفسه (مثال: ضمان أسبوع إن ذُكر).",
+"الاستبدال والاسترجاع: حسب حالة المنتج وضمانه المذكور، ويُتفق عليه عبر واتساب.",
+"صور المنتجات للتوضيح، وقد يختلف اللون أو التفاصيل قليلاً عن الواقع؛ اسألنا على واتساب قبل الطلب إن أردت التأكد."],
+appTitle:"عن التطبيق",appText:"تطبيق نور NOOR — الحليس هو متجر الهواتف والإلكترونيات في نواكشوط على هاتفك: تصفّح المنتجات، قارن، احفظ المفضلة، واطلب عبر واتساب مع الدفع عند الاستلام.",
+installAndroid:"التثبيت على أندرويد (Chrome)",installAndroidSteps:["افتح رابط متجر نور في Chrome.","اضغط زر «ثبّت تطبيق نور على هاتفك» الذهبي، أو النقاط الثلاث ⋮ في أعلى المتصفح.","اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»، ثم «تثبيت»."],
+installIos:"التثبيت على آيفون (Safari)",installIosSteps:["افتح رابط متجر نور في Safari.","اضغط زر المشاركة في أسفل الشاشة.","اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة»."],
+howOrder:"كيف تطلب؟",howOrderSteps:["اختر المنتج واضغط «أضف إلى السلة» أو «اطلب الآن واتساب».","املأ الاسم ورقم الهاتف والعنوان إن اخترت التوصيل.","سيفتح واتساب برسالة طلب جاهزة — اضغط «إرسال» هناك لتأكيد طلبك، وادفع عند الاستلام."],
+version:"الإصدار 14 — ديسمبر 2026. التحديثات تصلك تلقائياً عند إغلاق التطبيق وإعادة فتحه، دون إعادة تثبيت.",
+notifTitle:"الإشعارات",notifNew:"وصلت منتجات جديدة إلى نور!",notifBanner:"🔔 وصلت منتجات جديدة إلى متجر نور",notifView:"عرض",
+newTag:"جديد",notifEmpty:"لا إشعارات جديدة",notifEmptyHint:"عندما نضيف منتجاً جديداً إلى المتجر، سيظهر هنا مع علامة على الجرس 🔔 في أعلى التطبيق.",
+notifRecent:"أحدث المنتجات في نور",notifUnseen:"منتجات جديدة منذ زيارتك الأخيرة",
+enableNotif:"تفعيل إشعارات الهاتف",notifOn:"إشعارات الهاتف مفعّلة ✅ سننبهك عند فتح التطبيق إذا وصل منتج جديد.",
+notifAsk:"فعّل إشعارات الهاتف ليصلك تنبيه على هاتفك عند فتح التطبيق ووصول منتج جديد.",
+notifDenied:"الإشعارات محظورة لهذا الموقع في متصفحك. فعّلها من إعدادات المتصفح (أيقونة القفل بجانب العنوان) ثم عد إلى هنا. إشعارات داخل التطبيق والجرس 🔔 تعمل في كل حال.",
+notifUnsupported:"متصفحك لا يدعم إشعارات الهاتف لهذا التطبيق. إشعارات داخل التطبيق والجرس 🔔 تعمل في كل حال عند فتح نور.",
+notifIos:"على آيفون: ثبّت نور على الشاشة الرئيسية أولاً من Safari (مشاركة ← إضافة إلى الشاشة الرئيسية)، ثم افتحه من الأيقونة وفعّل الإشعارات من هنا.",
+notifGrantedToast:"تم تفعيل إشعارات الهاتف ✅",searchPh:"ابحث عن هاتف أو منتج…",docTitle:"نور NOOR — الحليس | متجر الهواتف والإلكترونيات",
+favBtn:"❤️ المفضلة",cmpBtn:"⇄ مقارنة"},
+fr:{back:"← Retour",account:"Mon compte",welcome:"Bienvenue chez NOOR 👋",loginHint:"Connectez-vous via WhatsApp pour suivre vos commandes",loginWa:"Se connecter via WhatsApp",
+admin:"🛠️ Administration",adminSub:"Produits et prix ›",lang:"🌐 Langue",fav:"❤️ Favoris",cmp:"⇄ Comparaison",branches:"📍 Nos magasins",
+about:"ℹ️ À propos",terms:"📄 Conditions générales",app:"📱 À propos de l'application",contact:"💬 Contactez-nous",waSub:"WhatsApp ›",notif:"🔔 Notifications",
+nouakchott:"Nouakchott",callPrice:"Appelez pour le prix",currency:"MRU",cod:"Paiement à la livraison",addCart:"Ajouter au panier",
+addedCart:"Ajouté au panier",open:"Voir le produit",remove:"Retirer",clearAll:"Tout effacer",browse:"Parcourir les produits",
+langTitle:"Langue",langNote:"Choisissez la langue de l'application. Elle est enregistrée sur votre téléphone et appliquée immédiatement à toute l'interface.",langName:"Français",
+favTitle:"Favoris",favEmpty:"Aucun favori",favEmptyHint:"Touchez le cœur ❤️ sur un produit pour le retrouver ici ; il reste enregistré sur votre téléphone.",
+favAdded:"Ajouté aux favoris",favRemoved:"Retiré des favoris",
+cmpTitle:"Comparaison",cmpEmpty:"Aucun produit à comparer",cmpEmptyHint:"Touchez le bouton ⇄ sur un produit pour l'ajouter ici et comparer les produits côte à côte.",
+cmpAdded:"Ajouté à la comparaison",cmpRemoved:"Retiré de la comparaison",cmpFull:"Comparaison pleine (4 produits maximum), retirez-en un d'abord.",
+cmpOne:"Ajoutez au moins un autre produit pour comparer côte à côte.",cmpCleared:"Comparaison effacée",
+rowPrice:"Prix",rowCat:"Catégorie",rowStorage:"Stockage",rowColors:"Couleurs",rowWarranty:"Garantie",rowDesc:"Description",rowStock:"Disponibilité",
+branchesTitle:"Nos magasins",branchName:"Magasin de Nouakchott",branchText:"NOOR — Al Holais, à Nouakchott, Mauritanie. Pour commander ou connaître l'adresse exacte et les horaires, écrivez-nous sur WhatsApp et nous vous répondrons directement.",
+waOrder:"Commander via WhatsApp",callUs:"Appeler le magasin",branchCod:"Paiement à la livraison disponible à Nouakchott ; la livraison est organisée lors de la confirmation de la commande sur WhatsApp.",
+aboutTitle:"À propos de nous",aboutText:"NOOR est le magasin Al Holais de téléphones et d'électronique à Nouakchott : téléphones neufs et d'occasion vérifiés, accessoires et électronique variée.",
+aboutText2:"Commander est simple : choisissez votre produit dans l'application, envoyez votre commande via WhatsApp et payez en espèces à la livraison. Les prix et la disponibilité sont confirmés avec vous sur WhatsApp avant toute commande.",
+termsTitle:"Conditions générales",
+termsList:["Prix et disponibilité : confirmés sur WhatsApp avant la validation de la commande, car ils peuvent changer. Pour les produits sans prix affiché, appelez ou écrivez-nous.",
+"Paiement : en espèces à la livraison, sans prépaiement.",
+"Livraison et retrait : organisés lors de la confirmation sur WhatsApp, selon votre adresse et la disponibilité.",
+"Appareils d'occasion : vendus dans l'état décrit sur la page du produit, avec la garantie indiquée sur le produit lui-même (par exemple une semaine si mentionnée).",
+"Échange et retour : selon l'état du produit et sa garantie indiquée, convenus sur WhatsApp.",
+"Les photos sont illustratives ; la couleur ou les détails peuvent légèrement différer. Demandez-nous sur WhatsApp avant de commander si vous voulez vérifier."],
+appTitle:"À propos de l'application",appText:"L'application NOOR — Al Holais est le magasin de téléphones et d'électronique de Nouakchott sur votre téléphone : parcourez les produits, comparez, gardez vos favoris et commandez via WhatsApp, paiement à la livraison.",
+installAndroid:"Installer sur Android (Chrome)",installAndroidSteps:["Ouvrez le lien du magasin NOOR dans Chrome.","Touchez le bouton doré « Installer l'application NOOR », ou les trois points ⋮ en haut du navigateur.","Choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil », puis « Installer »."],
+installIos:"Installer sur iPhone (Safari)",installIosSteps:["Ouvrez le lien du magasin NOOR dans Safari.","Touchez le bouton Partager en bas de l'écran.","Choisissez « Sur l'écran d'accueil » puis « Ajouter »."],
+howOrder:"Comment commander ?",howOrderSteps:["Choisissez le produit et touchez « Ajouter au panier » ou « Commander via WhatsApp ».","Remplissez le nom, le téléphone et l'adresse si vous choisissez la livraison.","WhatsApp s'ouvrira avec une commande prête : touchez « Envoyer » pour confirmer, et payez à la livraison."],
+version:"Version 14 — décembre 2026. Les mises à jour arrivent automatiquement quand vous fermez et rouvrez l'application, sans réinstaller.",
+notifTitle:"Notifications",notifNew:"De nouveaux produits sont arrivés chez NOOR !",notifBanner:"🔔 De nouveaux produits sont arrivés chez NOOR",notifView:"Voir",
+newTag:"Nouveau",notifEmpty:"Aucune nouvelle notification",notifEmptyHint:"Quand nous ajouterons un nouveau produit au magasin, il apparaîtra ici avec un badge sur la cloche 🔔 en haut de l'application.",
+notifRecent:"Derniers produits chez NOOR",notifUnseen:"Nouveaux produits depuis votre dernière visite",
+enableNotif:"Activer les notifications du téléphone",notifOn:"Notifications du téléphone activées ✅ Nous vous alerterons à l'ouverture de l'application si un nouveau produit arrive.",
+notifAsk:"Activez les notifications du téléphone pour être alerté à l'ouverture de l'application quand un nouveau produit arrive.",
+notifDenied:"Les notifications sont bloquées pour ce site dans votre navigateur. Activez-les dans les réglages du navigateur (icône cadenas près de l'adresse) puis revenez ici. Les notifications dans l'application et la cloche 🔔 fonctionnent dans tous les cas.",
+notifUnsupported:"Votre navigateur ne prend pas en charge les notifications du téléphone pour cette application. Les notifications dans l'application et la cloche 🔔 fonctionnent dans tous les cas à l'ouverture de NOOR.",
+notifIos:"Sur iPhone : installez d'abord NOOR sur l'écran d'accueil depuis Safari (Partager → Sur l'écran d'accueil), puis ouvrez-le depuis l'icône et activez les notifications ici.",
+notifGrantedToast:"Notifications du téléphone activées ✅",searchPh:"Rechercher un téléphone ou un produit…",docTitle:"NOOR — Al Holais | Téléphones et électronique",
+favBtn:"❤️ Favoris",cmpBtn:"⇄ Comparer"},
+en:{back:"← Back",account:"My account",welcome:"Welcome to NOOR 👋",loginHint:"Sign in via WhatsApp to follow your orders",loginWa:"Sign in via WhatsApp",
+admin:"🛠️ Admin panel",adminSub:"Edit products & prices ›",lang:"🌐 Language",fav:"❤️ Favorites",cmp:"⇄ Compare",branches:"📍 Our branches",
+about:"ℹ️ About us",terms:"📄 Terms & conditions",app:"📱 About the app",contact:"💬 Contact us",waSub:"WhatsApp ›",notif:"🔔 Notifications",
+nouakchott:"Nouakchott",callPrice:"Call for price",currency:"MRU",cod:"Cash on delivery",addCart:"Add to cart",
+addedCart:"Added to cart",open:"View product",remove:"Remove",clearAll:"Clear all",browse:"Browse products",
+langTitle:"Language",langNote:"Choose the app language. It is saved on your phone and applied immediately to the whole interface.",langName:"English",
+favTitle:"Favorites",favEmpty:"No favorites yet",favEmptyHint:"Tap the heart ❤️ on any product you like and it will appear here, saved on your phone.",
+favAdded:"Added to favorites",favRemoved:"Removed from favorites",
+cmpTitle:"Compare",cmpEmpty:"Nothing to compare yet",cmpEmptyHint:"Tap the ⇄ button on any product to add it here, then compare products side by side.",
+cmpAdded:"Added to compare",cmpRemoved:"Removed from compare",cmpFull:"Compare is full (4 products max), remove one first.",
+cmpOne:"Add at least one more product to compare side by side.",cmpCleared:"Compare cleared",
+rowPrice:"Price",rowCat:"Category",rowStorage:"Storage",rowColors:"Colors",rowWarranty:"Warranty",rowDesc:"Description",rowStock:"Availability",
+branchesTitle:"Our branches",branchName:"Nouakchott branch",branchText:"NOOR — Al Holais store in Nouakchott, Mauritania. To order, or to ask for the exact address and opening hours, message us on WhatsApp and we will reply directly.",
+waOrder:"Order via WhatsApp",callUs:"Call the store",branchCod:"Cash on delivery is available in Nouakchott; delivery is arranged when your order is confirmed on WhatsApp.",
+aboutTitle:"About us",aboutText:"NOOR is the Al Holais phones and electronics store in Nouakchott: new and inspected used phones, accessories and a range of electronics.",
+aboutText2:"Ordering is simple: pick your product in the app, send your order via WhatsApp, and pay cash on delivery. Prices and availability are confirmed with you on WhatsApp before any order is final.",
+termsTitle:"Terms & conditions",
+termsList:["Prices & availability: confirmed on WhatsApp before your order is final, as they may change. For products without a displayed price, call or message us.",
+"Payment: cash on delivery, no prepayment.",
+"Delivery & pickup: arranged when the order is confirmed on WhatsApp, depending on your address and availability.",
+"Used devices: sold in the condition described on each product page, with the warranty stated on the product itself (for example one week where mentioned).",
+"Exchange & returns: depending on the product's condition and stated warranty, agreed on WhatsApp.",
+"Product photos are illustrative; color or details may differ slightly. Ask us on WhatsApp before ordering if you want to check."],
+appTitle:"About the app",appText:"The NOOR — Al Holais app is the Nouakchott phones and electronics store on your phone: browse products, compare, save favorites, and order via WhatsApp with cash on delivery.",
+installAndroid:"Install on Android (Chrome)",installAndroidSteps:["Open the NOOR store link in Chrome.","Tap the gold “Install the NOOR app” button, or the three dots ⋮ at the top of the browser.","Choose “Install app” or “Add to Home screen”, then “Install”."],
+installIos:"Install on iPhone (Safari)",installIosSteps:["Open the NOOR store link in Safari.","Tap the Share button at the bottom of the screen.","Choose “Add to Home Screen”, then “Add”."],
+howOrder:"How to order",howOrderSteps:["Choose the product and tap “Add to cart” or “Order now on WhatsApp”.","Fill in your name, phone number and address if you choose delivery.","WhatsApp opens with a ready order message — tap “Send” there to confirm, and pay on delivery."],
+version:"Version 14 — December 2026. Updates reach you automatically when you close and reopen the app, with no reinstalling.",
+notifTitle:"Notifications",notifNew:"New products have arrived at NOOR!",notifBanner:"🔔 New products have arrived at NOOR",notifView:"View",
+newTag:"New",notifEmpty:"No new notifications",notifEmptyHint:"When we add a new product to the store, it will appear here with a badge on the bell 🔔 at the top of the app.",
+notifRecent:"Latest products at NOOR",notifUnseen:"New products since your last visit",
+enableNotif:"Enable phone notifications",notifOn:"Phone notifications are on ✅ We will alert you when you open the app if a new product has arrived.",
+notifAsk:"Enable phone notifications to get an alert on your phone when you open the app and a new product has arrived.",
+notifDenied:"Notifications are blocked for this site in your browser. Enable them in the browser settings (padlock icon near the address), then come back here. In-app notifications and the bell 🔔 work either way.",
+notifUnsupported:"Your browser does not support phone notifications for this app. In-app notifications and the bell 🔔 work either way when you open NOOR.",
+notifIos:"On iPhone: first install NOOR on your Home Screen from Safari (Share → Add to Home Screen), then open it from the icon and enable notifications here.",
+notifGrantedToast:"Phone notifications enabled ✅",searchPh:"Search for a phone or product…",docTitle:"NOOR — Al Holais | Phones & electronics store",
+favBtn:"❤️ Favorites",cmpBtn:"⇄ Compare"}
+};
+var lang=lsGet(LS.lang,"ar"); if(["ar","fr","en"].indexOf(lang)===-1)lang="ar";
+function t(k){return (T[lang]&&T[lang][k])||T.ar[k]||k}
+var CATN={phones:{ar:"الهواتف الذكية",fr:"Smartphones",en:"Smartphones"},used:{ar:"هواتف مستعملة",fr:"Téléphones d'occasion",en:"Used phones"},
+tablets:{ar:"الأجهزة اللوحية",fr:"Tablettes",en:"Tablets"},accessories:{ar:"إكسسوارات الهاتف",fr:"Accessoires téléphone",en:"Phone accessories"},
+special:{ar:"آيفون إصدار خاص",fr:"iPhone édition spéciale",en:"iPhone special edition"},laptops:{ar:"اللابتوبات والتجميعات",fr:"Ordinateurs portables",en:"Laptops"},
+care:{ar:"منتجات العناية",fr:"Produits de soin",en:"Care products"},pcacc:{ar:"إكسسوارات الكمبيوتر واللابتوب",fr:"Accessoires PC",en:"PC accessories"},
+home:{ar:"الأجهزة المنزلية والمطبخ",fr:"Maison et cuisine",en:"Home & kitchen"},watchaudio:{ar:"الساعات الذكية والسماعات",fr:"Montres et écouteurs",en:"Smartwatches & earbuds"},
+dashcam:{ar:"الداش كام",fr:"Dashcam",en:"Dashcam"},tabacc:{ar:"إكسسوارات الأجهزة اللوحية",fr:"Accessoires tablette",en:"Tablet accessories"},
+chargers:{ar:"الشواحن والكابلات",fr:"Chargeurs et câbles",en:"Chargers & cables"},powerbanks:{ar:"شواحن متنقلة",fr:"Batteries externes",en:"Power banks"},
+car:{ar:"إكسسوارات السيارة",fr:"Accessoires auto",en:"Car accessories"},cameras:{ar:"الكاميرات والتصوير",fr:"Caméras et photo",en:"Cameras & photography"},
+travel:{ar:"لوازم البر والسفر",fr:"Plein air et voyage",en:"Outdoor & travel"},printnet:{ar:"الطابعات والمودم والإنترنت",fr:"Imprimantes et internet",en:"Printers & internet"},
+school:{ar:"مستلزمات مدرسية",fr:"Fournitures scolaires",en:"School supplies"},misc:{ar:"منتجات متنوعة",fr:"Produits variés",en:"Assorted products"},
+apple:{ar:"Apple آبل",fr:"Apple",en:"Apple"},samsung:{ar:"Samsung سامسونج",fr:"Samsung",en:"Samsung"},honor:{ar:"HONOR هونر",fr:"HONOR",en:"HONOR"},
+xiaomi:{ar:"Xiaomi شاومي",fr:"Xiaomi",en:"Xiaomi"},tecno:{ar:"TECNO تكنو",fr:"TECNO",en:"TECNO"},watches:{ar:"ساعات ذكية",fr:"Montres connectées",en:"Smartwatches"}};
+function catName(p){var c=CATN[p.cat]||CATN[(p.groups||[])[0]];return c?c[lang]:(p.cat||"")}
+function priceText(p){
+ if(p.price==null||p.price===""||isNaN(+p.price))return t("callPrice");
+ var s=Number(p.price).toLocaleString("en-US")+" "+t("currency");
+ if(p.oldPrice&&+p.oldPrice>+p.price)s+=" ("+Number(p.oldPrice).toLocaleString("en-US")+")";
+ return s;
+}
+
+
+/* ---------- interface phrase map [arabic, français, english] ---------- */
+var PHRASES=[
+["واتساب المتجر","WhatsApp du magasin","Store WhatsApp"],
+["أحدث الهواتف","Les derniers téléphones","The latest phones"],
+["بين يديك في","entre vos mains chez","in your hands at"],
+["متجر نور من الحليس: هواتف وإلكترونيات أصلية، ادفع عند الاستلام، واطلب في دقيقة واحدة عبر واتساب دون أي تعقيد.","NOOR by Al Holais : téléphones et électronique authentiques, paiement à la livraison, commande en une minute via WhatsApp, sans complication.","NOOR by Al Holais: genuine phones and electronics, cash on delivery, order in one minute via WhatsApp with no hassle."],
+["تسوّق الآن","Acheter maintenant","Shop now"],["تصفّح التصنيفات","Parcourir les catégories","Browse categories"],
+["ثبّت تطبيق نور على هاتفك","Installer l'application NOOR","Install the NOOR app"],
+["دفع عند الاستلام","Paiement à la livraison","Cash on delivery"],
+["◆ دفع عند الاستلام","◆ Paiement à la livraison","◆ Cash on delivery"],
+["◆ توصيل أو استلام من المتجر","◆ Livraison ou retrait au magasin","◆ Delivery or store pickup"],
+["◆ طلب عبر واتساب","◆ Commande via WhatsApp","◆ Order via WhatsApp"],
+["الحليس","Al Holais","Al Holais"],["اسحب لتدوير الهاتف","Glissez pour faire pivoter le téléphone","Drag to rotate the phone"],
+["كحلي","Bleu marine","Navy"],["عنابي","Bordeaux","Burgundy"],["فضي","Argenté","Silver"],["أسود","Noir","Black"],["أبيض","Blanc","White"],
+["أزرق","Bleu","Blue"],["أحمر","Rouge","Red"],["ذهبي","Doré","Gold"],["الذهبي","Doré","Gold"],["أخضر","Vert","Green"],["رمادي","Gris","Gray"],
+["وردي","Rose","Pink"],["بنفسجي","Violet","Purple"],["تيتانيوم","Titane","Titanium"],["أحمر غامض","Rouge mystérieux","Mysterious red"],
+["وصل حديثاً","Nouveauté","Just arrived"],["بالأحمر الغامض","en rouge mystérieux","in mysterious red"],
+["جديد لم يُفتح بعد — اطلبه الآن عبر واتساب","Neuf, jamais ouvert — commandez via WhatsApp","Brand new, unopened — order now via WhatsApp"],
+["الدفع عند الاستلام","Paiement à la livraison","Cash on delivery"],
+["اطلب اليوم وادفع عند وصول طلبك","Commandez aujourd'hui, payez à la réception","Order today, pay when it arrives"],
+["بدون بطاقة وبدون دفع مسبق","Sans carte et sans prépaiement","No card and no prepayment"],
+["طلب سريع","Commande rapide","Fast ordering"],
+["طلبك يصلنا مباشرة على واتساب","Votre commande nous arrive directement sur WhatsApp","Your order reaches us directly on WhatsApp"],
+["اختر منتجك، املأ بياناتك، وأرسل — بهذه البساطة","Choisissez, remplissez, envoyez — c'est aussi simple","Pick your product, fill in your details, send — that simple"],
+["تسوّق حسب التصنيف","Acheter par catégorie","Shop by category"],["الأكثر مبيعاً","Meilleures ventes","Best sellers"],
+["عرض الكل","Tout voir","View all"],["جميع المنتجات","Tous les produits","All products"],["لماذا نور؟","Pourquoi NOOR ?","Why NOOR?"],
+["ادفع نقداً عندما يصلك طلبك","Payez en espèces à la réception","Pay cash when your order arrives"],
+["توصيل أو استلام","Livraison ou retrait","Delivery or pickup"],
+["اختر التوصيل لبابك أو الاستلام من المتجر","Livraison à domicile ou retrait au magasin","Choose home delivery or store pickup"],
+["منتجات أصلية","Produits authentiques","Genuine products"],
+["أجهزة جديدة مضمونة من الحليس","Appareils neufs garantis par Al Holais","New devices guaranteed by Al Holais"],
+["دعم واتساب","Support WhatsApp","WhatsApp support"],
+["راسلنا في أي وقت للاستفسار والطلب","Écrivez-nous à tout moment pour commander","Message us anytime to ask or order"],
+["نور NOOR — متجر الحليس للهواتف والإلكترونيات. أحدث الأجهزة، دفع عند الاستلام، وخدمة عبر واتساب.","NOOR — magasin Al Holais de téléphones et d'électronique. Derniers appareils, paiement à la livraison, service via WhatsApp.","NOOR — the Al Holais phones and electronics store. Latest devices, cash on delivery, service via WhatsApp."],
+["روابط سريعة","Liens rapides","Quick links"],["التصنيفات","Catégories","Categories"],["تواصل معنا","Contactez-nous","Contact us"],
+["مراسلة واتساب","Message WhatsApp","WhatsApp message"],["الرئيسية","Accueil","Home"],["السلة","Panier","Cart"],["واتساب","WhatsApp","WhatsApp"],
+["أحدث آيفون","Dernier iPhone","Latest iPhone"],["‹ رجوع","← Retour","← Back"],["رجوع","Retour","Back"],
+["سلة التسوق","Votre panier","Shopping cart"],["عدد المنتجات","Nombre de produits","Number of items"],["الدفع","Paiement","Payment"],
+["عند الاستلام","À la livraison","On delivery"],["المجموع","Total","Total"],["يُؤكَّد عبر واتساب","Confirmé via WhatsApp","Confirmed via WhatsApp"],
+["إتمام الطلب","Finaliser la commande","Checkout"],["الاسم الكامل *","Nom complet *","Full name *"],
+["رقم الهاتف (واتساب) *","Numéro de téléphone (WhatsApp) *","Phone number (WhatsApp) *"],["طريقة الاستلام","Mode de réception","Delivery method"],
+["توصيل إلى العنوان","Livraison à l'adresse","Deliver to my address"],["استلام من المتجر","Retrait au magasin","Pick up from store"],
+["العنوان *","Adresse *","Address *"],["ملاحظات (اختياري)","Notes (optionnel)","Notes (optional)"],
+["إرسال الطلب عبر واتساب","Envoyer la commande via WhatsApp","Send order via WhatsApp"],
+["سيفتح واتساب برسالة طلب جاهزة — اضغط «إرسال» هناك لتأكيد طلبك. الدفع عند الاستلام.","WhatsApp s'ouvrira avec une commande prête : touchez « Envoyer » pour confirmer. Paiement à la livraison.","WhatsApp will open with a ready order message — tap “Send” there to confirm. Cash on delivery."],
+["مثال: محمد الأمين","Ex. : Mohamed Lemine","e.g. Mohamed Lemine"],["مثال: 47 36 27 85","Ex. : 47 36 27 85","e.g. 47 36 27 85"],
+["المدينة، الحي، أقرب معلم…","Ville, quartier, repère proche…","City, neighborhood, nearest landmark…"],
+["أي تفاصيل إضافية عن الطلب","Tout détail supplémentaire sur la commande","Any extra details about the order"],
+["ابحث عن هاتف أو منتج…","Rechercher un téléphone ou un produit…","Search for a phone or product…"],["بحث","Recherche","Search"],
+["إغلاق","Fermer","Close"],["المفضلة","Favoris","Favorites"],["مقارنة","Comparer","Compare"],
+["اتصل لمعرفة السعر","Appelez pour le prix","Call for price"],["أضف إلى السلة","Ajouter au panier","Add to cart"],
+["استفسر عبر واتساب","Demander via WhatsApp","Ask on WhatsApp"],["اطلب الآن واتساب","Commander via WhatsApp","Order now on WhatsApp"],
+["قريباً في نور","Bientôt chez NOOR","Coming soon to NOOR"],["قريباً","Bientôt","Coming soon"],
+["اسألنا على واتساب عن المتوفر","Demandez la disponibilité sur WhatsApp","Ask us on WhatsApp about availability"],
+["جديد في المتجر · لا تقييمات بعد","Nouveau en magasin · pas encore d'avis","New in store · no ratings yet"],
+["عروض","Offres","Offers"],["مستعمل مفحوص ومضمون","Occasion vérifiée et garantie","Inspected used, guaranteed"],
+["اللون","Couleur","Color"],["التخزين","Stockage","Storage"],["الكمية","Quantité","Quantity"],
+["حرّك إصبعك فوق الصورة لتدوير العرض","Glissez votre doigt sur l'image pour pivoter","Move your finger over the image to rotate"],
+["إنقاص","Diminuer","Decrease"],["زيادة","Augmenter","Increase"],["إزالة","Retirer","Remove"],
+["لا توجد نتائج مطابقة.","Aucun résultat.","No matching results."],
+["راسلنا على واتساب وسنساعدك في إيجاد طلبك.","Écrivez-nous sur WhatsApp, nous vous aiderons à trouver votre produit.","Message us on WhatsApp and we will help you find what you need."],
+["راسلنا على واتساب وسنساعدك.","Écrivez-nous sur WhatsApp, nous vous aiderons.","Message us on WhatsApp and we will help."],
+["لا توجد نتائج لهذا التخزين.","Aucun résultat pour ce stockage.","No results for this storage."],
+["سلتك فارغة","Votre panier est vide","Your cart is empty"],["سلتك فارغة.","Votre panier est vide.","Your cart is empty."],
+["تصفّح منتجات نور وأضف ما يعجبك، والدفع عند الاستلام.","Parcourez les produits NOOR et ajoutez ce qui vous plaît, paiement à la livraison.","Browse NOOR products and add what you like, cash on delivery."],
+["تصفّح المنتجات وأضف ما يعجبك.","Parcourez les produits et ajoutez ce qui vous plaît.","Browse products and add what you like."],
+["ابدأ التسوق","Commencer mes achats","Start shopping"],
+["أُضيف إلى المفضلة","Ajouté aux favoris","Added to favorites"],["أُزيل من المفضلة","Retiré des favoris","Removed from favorites"],
+["أُضيف إلى السلة","Ajouté au panier","Added to cart"],["أُضيف إلى المقارنة","Ajouté à la comparaison","Added to compare"],
+["أُزيل من المقارنة","Retiré de la comparaison","Removed from compare"],
+["يُفتح واتساب الآن لإرسال طلبك","WhatsApp s'ouvre pour envoyer votre commande","WhatsApp is opening to send your order"],
+["سلتك فارغة، أضف منتجاً أولاً.","Votre panier est vide, ajoutez d'abord un produit.","Your cart is empty, add a product first."],
+["من فضلك أدخل اسمك الكامل.","Veuillez saisir votre nom complet.","Please enter your full name."],
+["من فضلك أدخل رقم هاتف صحيحاً.","Veuillez saisir un numéro de téléphone valide.","Please enter a valid phone number."],
+["من فضلك أدخل عنوان التوصيل.","Veuillez saisir l'adresse de livraison.","Please enter the delivery address."],
+["الكل","Tout","All"],["آيفون مستعمل","iPhone d'occasion","Used iPhone"],["سامسونج مستعمل","Samsung d'occasion","Used Samsung"],
+["سماعات","Écouteurs","Earbuds"],["شواحن وكابلات","Chargeurs et câbles","Chargers & cables"],["شاشات وأغطية","Écrans et coques","Screens & cases"],
+["إصدار خاص","Édition spéciale","Special edition"],["لابتوبات","Ordinateurs portables","Laptops"],["عناية شخصية","Soin personnel","Personal care"],
+["لوحات وفأرات","Claviers et souris","Keyboards & mice"],["مطبخ","Cuisine","Kitchen"],["ساعات","Montres","Watches"],["أحزمة","Bracelets","Bands"],
+["الداش كام","Dashcam","Dashcam"],["أغطية","Coques","Cases"],["أقلام","Stylets","Styluses"],["الشواحن","Chargeurs","Chargers"],
+["أسلاك الشواحن","Câbles de charge","Charging cables"],["كاميرات احترافية","Caméras professionnelles","Professional cameras"],
+["مراقبة","Surveillance","Security"],["درون","Drone","Drone"],["كشافات","Lampes torches","Flashlights"],["سفر","Voyage","Travel"],
+["طابعات","Imprimantes","Printers"],["مودم وإنترنت","Modem et internet","Modem & internet"],["دفاتر","Cahiers","Notebooks"],
+["⇅ الترتيب: الاسم","⇅ Tri : nom","⇅ Sort: name"],["⇅ الترتيب: السعر","⇅ Tri : prix","⇅ Sort: price"],
+["⚙ تصفية: الكل","⚙ Filtre : tout","⚙ Filter: all"],["⚙ تصفية: العروض","⚙ Filtre : offres","⚙ Filter: offers"],
+["⚙ تصفية: المستعمل المفحوص","⚙ Filtre : occasion vérifiée","⚙ Filter: inspected used"],
+["🚚 توصيل سريع · الدفع عند الاستلام","🚚 Livraison rapide · Paiement à la livraison","🚚 Fast delivery · Cash on delivery"],
+["📍 فروعنا: نواكشوط","📍 Notre magasin : Nouakchott","📍 Our branch: Nouakchott"],
+["توصيل سريع","Livraison rapide","Fast delivery"],["لباب منزلك","Jusqu'à votre porte","To your door"],
+["دفع آمن","Paiement sûr","Safe payment"],["عند الاستلام","À la livraison","On delivery"],
+["دعم 24/7","Support 24/7","24/7 support"],["عبر واتساب","Via WhatsApp","Via WhatsApp"],
+["استبدال واسترجاع","Échange et retour","Exchange & returns"],["بكل سهولة","En toute simplicité","Made easy"],
+["أحدث الجوالات","Derniers téléphones","Latest phones"],
+["iPhone Pro Max وأحدث الهواتف في نور","iPhone Pro Max et les derniers téléphones chez NOOR","iPhone Pro Max and the latest phones at NOOR"],
+["أحدث السماعات","Derniers écouteurs","Latest earbuds"],["سماعات لاسلكية بعزل ضوضاء","Écouteurs sans fil à réduction de bruit","Wireless noise-cancelling earbuds"],
+["تسوّق حسب العلامة","Acheter par marque","Shop by brand"],["عروض الجمعة البيضاء","Offres du vendredi blanc","White Friday offers"],
+["منتجات مختارة بسعر مميز","Produits sélectionnés à prix spécial","Selected products at a special price"],
+["راسلنا لمعرفة السعر والمتوفر","Écrivez-nous pour le prix et la disponibilité","Message us for price and availability"],
+["عروض لفترة محدودة","Offres à durée limitée","Limited-time offers"],["مستعمل مفحوص ومضمون","Occasion vérifiée et garantie","Inspected used, guaranteed"],
+["عروض نور","Offres NOOR","NOOR offers"],["أحدث إصدار في نور","La dernière version chez NOOR","The latest release at NOOR"],
+["اطلب عبر واتساب وادفع عند الاستلام","Commandez via WhatsApp, payez à la livraison","Order via WhatsApp, pay on delivery"],
+["أحدث إصدارات آيفون في نور — اختر اللون والتخزين","Les derniers iPhone chez NOOR — choisissez couleur et stockage","The latest iPhones at NOOR — choose color and storage"],
+["ثبّت تطبيق نور على هاتفك","Installer l'application NOOR sur votre téléphone","Install the NOOR app on your phone"],
+["ستظهر أيقونة نور على شاشة هاتفك الرئيسية، ويفتح المتجر بضغطة واحدة كأنه تطبيق.","L'icône NOOR apparaîtra sur votre écran d'accueil et le magasin s'ouvrira en un toucher, comme une application.","The NOOR icon will appear on your home screen and the store opens with one tap, like an app."],
+["ثبّت تطبيق نور الآن","Installer NOOR maintenant","Install NOOR now"],
+["فحص جاهزية التثبيت على هذا الجهاز","Vérifier l'installation sur cet appareil","Check install readiness on this device"],
+["على أندرويد (Chrome)","Sur Android (Chrome)","On Android (Chrome)"],["على آيفون (Safari)","Sur iPhone (Safari)","On iPhone (Safari)"],
+["افتح رابط متجر نور في متصفح Chrome مباشرة، لا داخل تطبيق آخر، ودون تحميله كملف.","Ouvrez le lien NOOR directement dans Chrome, pas dans une autre application, et sans le télécharger comme fichier.","Open the NOOR link directly in Chrome, not inside another app, and do not download it as a file."],
+["اضغط زر «ثبّت تطبيق نور على هاتفك» الذهبي في أعلى هذه الصفحة، أو النقاط الثلاث ⋮ في أعلى المتصفح.","Touchez le bouton doré d'installation en haut de cette page, ou les trois points ⋮ en haut du navigateur.","Tap the gold install button at the top of this page, or the three dots ⋮ at the top of the browser."],
+["اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» .","Choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil ».","Choose “Install app” or “Add to Home screen”."],
+["اضغط «تثبيت» أو «إضافة» ، وستجد أيقونة نور على شاشتك.","Touchez « Installer » ou « Ajouter », et l'icône NOOR sera sur votre écran.","Tap “Install” or “Add”, and the NOOR icon will be on your screen."],
+["إذا لم يظهر خيار التثبيت في Chrome","Si l'option d'installation n'apparaît pas dans Chrome","If the install option does not appear in Chrome"],
+["افتح رابط متجر نور في متصفح Safari .","Ouvrez le lien NOOR dans Safari.","Open the NOOR link in Safari."],
+["اضغط زر المشاركة في أسفل الشاشة.","Touchez le bouton Partager en bas de l'écran.","Tap the Share button at the bottom of the screen."],
+["اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة» .","Choisissez « Sur l'écran d'accueil » puis « Ajouter ».","Choose “Add to Home Screen”, then “Add”."],
+["بعد التثبيت تفتح أيقونة نور المتجر مباشرة كأنه تطبيق، وتصلك تحديثات المنتجات تلقائياً دون إعادة تثبيت.","Après l'installation, l'icône NOOR ouvre le magasin comme une application et les nouveautés arrivent automatiquement, sans réinstaller.","After installing, the NOOR icon opens the store like an app and product updates arrive automatically, with no reinstalling."],
+["الهواتف الذكية","Smartphones","Smartphones"],["هواتف مستعملة","Téléphones d'occasion","Used phones"],["الأجهزة اللوحية","Tablettes","Tablets"],
+["إكسسوارات الهاتف","Accessoires téléphone","Phone accessories"],["آيفون إصدار خاص","iPhone édition spéciale","iPhone special edition"],
+["اللابتوبات والتجميعات","Ordinateurs portables","Laptops"],["منتجات العناية","Produits de soin","Care products"],
+["إكسسوارات الكمبيوتر واللابتوب","Accessoires PC et portable","PC & laptop accessories"],["الأجهزة المنزلية والمطبخ","Maison et cuisine","Home & kitchen"],
+["الساعات الذكية والسماعات","Montres connectées et écouteurs","Smartwatches & earbuds"],["إكسسوارات الأجهزة اللوحية","Accessoires tablette","Tablet accessories"],
+["الشواحن والكابلات","Chargeurs et câbles","Chargers & cables"],["شواحن متنقلة","Batteries externes","Power banks"],
+["إكسسوارات السيارة","Accessoires auto","Car accessories"],["الكاميرات والتصوير","Caméras et photographie","Cameras & photography"],
+["لوازم البر والسفر","Plein air et voyage","Outdoor & travel"],["الطابعات والمودم والإنترنت","Imprimantes, modem et internet","Printers, modem & internet"],
+["مستلزمات مدرسية","Fournitures scolaires","School supplies"],["منتجات متنوعة","Produits variés","Assorted products"],
+["Apple آبل","Apple","Apple"],["Samsung سامسونج","Samsung","Samsung"],["HONOR هونر","HONOR","HONOR"],
+["Xiaomi شاومي","Xiaomi","Xiaomi"],["TECNO تكنو","TECNO","TECNO"],["أجهزة لوحية","Tablettes","Tablets"],["حواسيب","Ordinateurs","Computers"],
+["ساعات ذكية","Montres connectées","Smartwatches"],["إكسسوارات","Accessoires","Accessories"],["قريباً","Bientôt","Soon"],
+["شاشة فائقة السطوع بألوان غنية","Écran ultra-lumineux aux couleurs riches","Ultra-bright screen with rich colors"],
+["كاميرا احترافية بعدسات متعددة","Caméra professionnelle à objectifs multiples","Professional multi-lens camera"],
+["هيكل فاخر بلمسة نهائية أنيقة","Finition premium élégante","Premium body with an elegant finish"]
+];
+var PH={}; PHRASES.forEach(function(r){PH[r[0]]={fr:r[1],en:r[2]}});
+var SUBS=[
+["اتصل لمعرفة السعر","Appelez pour le prix","Call for price"],
+["الدفع عند الاستلام","Paiement à la livraison","Cash on delivery"],
+["السعر يُؤكَّد عبر واتساب","Prix confirmé via WhatsApp","Price confirmed via WhatsApp"],
+["ضمان أسبوع","Garantie 1 semaine","1-week warranty"],
+["قريباً في نور","Bientôt chez NOOR","Coming soon to NOOR"],
+["راسلنا لمعرفة المتوفر","Demandez la disponibilité","Ask about availability"],
+["منتج متوفر","produits disponibles","products available"],
+["جديد في المتجر","Nouveau en magasin","New in store"],
+["لا تقييمات بعد","pas encore d'avis","no ratings yet"],
+["متوفر:","Disponible :","Available:"],
+["متوفر","disponible","available"],
+["قطع","pièces","pcs"],
+["أوقية","MRU","MRU"]
+];
+var nodeOrig=new WeakMap();
+function translateString(orig){
+ if(lang==="ar")return orig;
+ var key=orig.trim(), hit=PH[key];
+ if(hit)return orig.replace(key,hit[lang]);
+ var out=orig,changed=false;
+ SUBS.forEach(function(r){if(out.indexOf(r[0])>-1){out=out.split(r[0]).join(lang==="fr"?r[1]:r[2]);changed=true}});
+ return changed?out:orig;
+}
+function skipNode(el){
+ return !el||el.closest("script,style,#accountPage,#noorSubPage,#adminPage,#noorBanner,h3[data-open],.pd-desc,.line-item h4,#productIn h2");
+}
+var translating=false;
+function translateDOM(){
+ if(translating)return; translating=true;
+ try{
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false),nodes=[],n;
+  while((n=walker.nextNode())){if(n.nodeValue&&n.nodeValue.trim()&&!skipNode(n.parentElement))nodes.push(n)}
+  nodes.forEach(function(node){
+   var rec=nodeOrig.get(node);
+   if(!rec||(node.nodeValue!==rec.applied&&node.nodeValue!==rec.orig)){
+     rec={orig:node.nodeValue,applied:node.nodeValue};nodeOrig.set(node,rec);
+   }
+   var out=translateString(rec.orig);
+   if(node.nodeValue!==out)node.nodeValue=out;
+   rec.applied=out;
+  });
+  ["placeholder","aria-label","title"].forEach(function(attr){
+   document.querySelectorAll("["+attr+"]").forEach(function(el){
+    if(skipNode(el))return;
+    var dk="noorOrig"+attr.replace("-",""),cur=el.getAttribute(attr);
+    if(el.dataset[dk]==null||(cur!==el.dataset[dk+"Applied"]&&cur!==el.dataset[dk]))el.dataset[dk]=cur;
+    var out=translateString(el.dataset[dk]);
+    if(cur!==out)el.setAttribute(attr,out);
+    el.dataset[dk+"Applied"]=out;
+   });
+  });
+ }catch(e){}
+ translating=false;
+}
+
+/* ---------- favorites + compare persistence ---------- */
+try{
+ var savedFavs=lsGet(LS.fav,{});
+ if(typeof favs!=="undefined")Object.keys(savedFavs).forEach(function(k){if(savedFavs[k])favs[k]=true});
+}catch(e){}
+function persistFavs(){if(typeof favs!=="undefined")lsSet(LS.fav,favs)}
+function favIds(){return (typeof favs==="undefined")?[]:Object.keys(favs).filter(function(k){return favs[k]&&prod(k)})}
+var compare=lsGet(LS.cmp,[]); if(!Array.isArray(compare))compare=[];
+compare=compare.filter(function(id){return prod(id)});
+function persistCmp(){lsSet(LS.cmp,compare)}
+function inCmp(id){return compare.some(function(x){return String(x)===String(id)})}
+function syncCmpButtons(){
+ document.querySelectorAll("[data-cmp]").forEach(function(b){b.classList.toggle("on",inCmp(b.dataset.cmp))});
+}
+function rerenderGrids(){
+ try{if(typeof renderGrid==="function")renderGrid()}catch(e){}
+ var bg=document.querySelector("#bestGrid");
+ if(bg&&typeof cardHTML==="function")bg.innerHTML=PRODUCTS.filter(function(p){return p.best&&!p.hidden&&!p.deleted}).map(cardHTML).join("");
+ var lg=document.querySelector("#latestGrid");
+ if(lg&&typeof cardHTML==="function")lg.innerHTML=PRODUCTS.filter(function(p){return p.brand==="Apple"&&!p.soon&&!p.hidden&&!p.deleted}).map(cardHTML).join("");
+ syncCmpButtons();
+}
+
+/* ---------- new-product notifications ---------- */
+/* Gold iPhone 16 Pro Max (id 301) is the most recent published product. */
+var gold=prod(301);
+if(gold&&!gold.addedAt){gold.addedAt="2026-12-19T17:30:00.000Z";gold.isNew=true}
+/* Stamp admin-added products with addedAt so the exported/synced catalog
+   carries it; once published, customers detect them as new. */
+try{
+ var ovRaw=localStorage.getItem("noorAdminOverridesV1");
+ if(ovRaw){var ov=JSON.parse(ovRaw),stamped=false;
+  (ov.added||[]).forEach(function(p){
+   if(p&&!p.addedAt){p.addedAt=new Date().toISOString();p.isNew=true;stamped=true;
+    var live=prod(p.id);if(live&&!live.addedAt){live.addedAt=p.addedAt;live.isNew=true}}
+  });
+  if(stamped)localStorage.setItem("noorAdminOverridesV1",JSON.stringify(ov));
+ }
+}catch(e){}
+function catalogIds(){
+ return PRODUCTS.filter(function(p){return !p.soon&&!p.hidden&&!p.deleted}).map(function(p){return String(p.id)});
+}
+function recentProducts(){
+ return PRODUCTS.filter(function(p){return !p.soon&&!p.hidden&&!p.deleted&&(p.isNew||p.addedAt)})
+  .sort(function(a,b){return String(b.addedAt||"").localeCompare(String(a.addedAt||""))});
+}
+var seen=lsGet(LS.seen,[]), unseen=lsGet(LS.unseen,[]);
+if(!Array.isArray(seen))seen=[]; if(!Array.isArray(unseen))unseen=[];
+(function computeUnseen(){
+ var ids=catalogIds();
+ if(!lsGet(LS.init,false)){
+  /* First visit: baseline the existing catalog as seen, except the
+     most recent (max 3) new products, so nobody is flooded. */
+  var recent=recentProducts().slice(0,3).map(function(p){return String(p.id)});
+  unseen=recent;
+  seen=ids.filter(function(id){return recent.indexOf(id)===-1});
+  lsSet(LS.init,true);
+ }else{
+  unseen=unseen.filter(function(id){return ids.indexOf(String(id))>-1});
+  ids.forEach(function(id){
+   if(seen.indexOf(id)===-1&&unseen.indexOf(id)===-1)unseen.push(id);
+  });
+ }
+ lsSet(LS.seen,seen); lsSet(LS.unseen,unseen);
+})();
+function unseenProducts(){
+ return unseen.map(function(id){return prod(id)}).filter(Boolean)
+  .sort(function(a,b){return String(b.addedAt||"").localeCompare(String(a.addedAt||""))});
+}
+function markSeen(){
+ unseen.forEach(function(id){if(seen.indexOf(String(id))===-1)seen.push(String(id))});
+ unseen=[];lsSet(LS.seen,seen);lsSet(LS.unseen,unseen);updateBadges();
+}
+function updateBadges(){
+ var n=unseen.length;
+ document.querySelectorAll("#noorBell .nbadge,.acct-nbadge").forEach(function(b){
+  b.textContent=n;b.hidden=!n;b.style.display=n?"grid":"none";
+ });
+}
+
+/* ---------- bell + banner + account row ---------- */
+var bell=document.createElement("button");
+bell.id="noorBell";bell.type="button";bell.setAttribute("aria-label",t("notifTitle"));
+bell.innerHTML="🔔<span class=\"nbadge\" hidden>0</span>";
+var head=document.querySelector("header .head");
+if(head){var waLink=head.querySelector(".head-wa");head.insertBefore(bell,waLink||null)}
+var banner=document.createElement("div");
+banner.id="noorBanner";banner.hidden=true;
+document.body.appendChild(banner);
+function renderBanner(){
+ if(!unseen.length){banner.hidden=true;return}
+ banner.innerHTML="<p>"+escN(t("notifBanner"))+" ("+unseen.length+")</p>"
+  +"<button type=\"button\" data-noor=\"banner-open\">"+escN(t("notifView"))+"</button>"
+  +"<button type=\"button\" class=\"bx\" data-noor=\"banner-close\" aria-label=\""+escN(t("remove"))+"\">✕</button>";
+ banner.hidden=false;
+}
+var acctList=document.querySelector("#accountPage .acct-list");
+var notifRow=null;
+if(acctList){
+ notifRow=document.createElement("button");
+ notifRow.type="button";notifRow.dataset.acct="notif";
+ var contact=acctList.querySelector("a[href*='wa.me']");
+ acctList.insertBefore(notifRow,contact||null);
+}
+function updateAccount(){
+ var acct=document.querySelector("#accountPage");if(!acct)return;
+ var bar=acct.querySelector(".bar h2");if(bar)bar.textContent=t("account");
+ var back=acct.querySelector("#acctBack");if(back)back.textContent=t("back");
+ var hero=acct.querySelector(".acct-hero h2");if(hero)hero.textContent=t("welcome");
+ var hp=acct.querySelector(".acct-hero p");if(hp)hp.textContent=t("loginHint");
+ var login=acct.querySelector(".acct-hero a");if(login)login.textContent=t("loginWa");
+ var adm=document.querySelector("#admEntry");
+ if(adm)adm.innerHTML=escN(t("admin"))+" <span>"+escN(t("adminSub"))+"</span>";
+ var labels={lang:t("lang"),fav:t("fav"),cmp:t("cmp"),branches:t("branches"),about:t("about"),
+  terms:t("terms"),app:t("app"),notif:t("notif")};
+ acct.querySelectorAll("[data-acct]").forEach(function(b){
+  var k=b.dataset.acct;if(!labels[k])return;
+  var sub="›";
+  if(k==="lang")sub=t("langName")+" ›";
+  if(k==="branches")sub=t("nouakchott")+" ›";
+  if(k==="app")sub="نور NOOR ›";
+  b.innerHTML=escN(labels[k])+(k==="notif"?"<span class=\"acct-nbadge\" hidden>0</span>":"")+" <span>"+escN(sub)+"</span>";
+ });
+ var contact=acct.querySelector(".acct-list a[href*='wa.me']");
+ if(contact)contact.innerHTML=escN(t("contact"))+" <span>"+escN(t("waSub"))+"</span>";
+ var info=document.querySelector("#acctInfo");if(info)info.textContent="";
+ bell.setAttribute("aria-label",t("notifTitle"));
+ updateBadges();
+}
+
+/* ---------- sub-page overlay (all account rows) ---------- */
+var sub=document.createElement("div");
+sub.className="pageov";sub.id="noorSubPage";sub.hidden=true;
+sub.innerHTML="<div class=\"bar\"><button class=\"backbtn\" id=\"noorSubBack\" type=\"button\"></button><h2 id=\"noorSubTitle\"></h2></div>"
+ +"<div id=\"noorSubBody\"></div>";
+document.body.appendChild(sub);
+var subKind=null;
+function rowHTML2(p,acts,isNew){
+ return "<div class=\"nrow\">"+(p.img?"<img src=\""+p.img+"\" alt=\"\" data-noor-open=\""+p.id+"\">":"")
+  +"<div class=\"t\"><h4 data-noor-open=\""+p.id+"\">"+escN(p.name)
+  +(isNew?"<span class=\"newtag\">"+escN(t("newTag"))+"</span>":"")+"</h4>"
+  +"<div class=\"pr\">"+escN(priceText(p))+"</div>"
+  +"<div class=\"acts\">"+acts+"</div></div></div>";
+}
+function actsHTML(p,removeKind){
+ return "<button type=\"button\" data-noor-open=\""+p.id+"\">"+escN(t("open"))+"</button>"
+  +"<button type=\"button\" class=\"add\" data-noor-add=\""+p.id+"\">"+escN(t("addCart"))+"</button>"
+  +(removeKind?"<button type=\"button\" data-noor-remove-"+removeKind+"=\""+p.id+"\">"+escN(t("remove"))+"</button>":"");
+}
+function emptyHTML(icon,title,hint){
+ return "<div class=\"nempty\"><span class=\"big\">"+icon+"</span><h3>"+escN(title)+"</h3><p>"+escN(hint)+"</p>"
+  +"<button type=\"button\" class=\"nbtn\" data-noor=\"browse\">"+escN(t("browse"))+"</button></div>";
+}
+function listHTML(items){
+ return "<ul>"+items.map(function(x){return "<li>"+escN(x)+"</li>"}).join("")+"</ul>";
+}
+function notifStatusHTML(){
+ var ua=navigator.userAgent||"";
+ var isIos=/iPhone|iPad|iPod/.test(ua);
+ var standalone=window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+ if(!("Notification" in window)||!("serviceWorker" in navigator)){
+  if(isIos&&!standalone)return "<p>"+escN(t("notifIos"))+"</p>";
+  return "<p>"+escN(t("notifUnsupported"))+"</p>";
+ }
+ if(Notification.permission==="granted")return "<p>"+escN(t("notifOn"))+"</p>";
+ if(Notification.permission==="denied")return "<p>"+escN(t("notifDenied"))+"</p>";
+ return "<p>"+escN(t("notifAsk"))+"</p>"
+  +"<button type=\"button\" class=\"nbtn\" data-noor=\"enable-notif\">🔔 "+escN(t("enableNotif"))+"</button>";
+}
+function renderSub(){
+ if(!subKind)return;
+ var title=sub.querySelector("#noorSubTitle"),body=sub.querySelector("#noorSubBody");
+ sub.querySelector("#noorSubBack").textContent=t("back");
+ var titles={lang:"langTitle",fav:"favTitle",cmp:"cmpTitle",branches:"branchesTitle",
+  about:"aboutTitle",terms:"termsTitle",app:"appTitle",notif:"notifTitle"};
+ title.textContent=t(titles[subKind]||"account");
+ var h="";
+ if(subKind==="lang"){
+  h="<p>"+escN(t("langNote"))+"</p>"
+   +[["ar","🌐 العربية"],["fr","🌐 Français"],["en","🌐 English"]].map(function(o){
+     return "<button type=\"button\" class=\"lang-opt"+(lang===o[0]?" on":"")+"\" data-noor-lang=\""+o[0]+"\">"
+      +"<span>"+o[1]+"</span>"+(lang===o[0]?"<span class=\"chk\">✓</span>":"")+"</button>";
+    }).join("");
+ }else if(subKind==="fav"){
+  var ids=favIds();
+  h=ids.length?ids.map(function(id){var p=prod(id);return rowHTML2(p,actsHTML(p,"fav"),false)}).join("")
+   :emptyHTML("❤️",t("favEmpty"),t("favEmptyHint"));
+ }else if(subKind==="cmp"){
+  var items=compare.map(function(id){return prod(id)}).filter(Boolean);
+  if(!items.length)h=emptyHTML("⇄",t("cmpEmpty"),t("cmpEmptyHint"));
+  else{
+   if(items.length===1)h+="<p>"+escN(t("cmpOne"))+"</p>";
+   function cells(fn){return items.map(function(p){return "<td>"+fn(p)+"</td>"}).join("")}
+   h+="<div class=\"cmp-wrap\"><table class=\"cmp-table\"><tr><th></th>"
+    +cells(function(p){return (p.img?"<img src=\""+p.img+"\" alt=\"\" data-noor-open=\""+p.id+"\">":"")
+      +"<h4>"+escN(p.name)+"</h4><div class=\"pr\">"+escN(priceText(p))+"</div>"})
+    +"</tr><tr><th>"+escN(t("rowCat"))+"</th>"+cells(function(p){return escN(catName(p))+" · "+escN(p.brand||"")})+"</tr>"
+    +"<tr><th>"+escN(t("rowStorage"))+"</th>"+cells(function(p){return escN((p.storages||[]).join(" · ")||"—")})+"</tr>"
+    +"<tr><th>"+escN(t("rowColors"))+"</th>"+cells(function(p){return escN((p.colors||[]).map(function(c){return c.name}).join("، ")||"—")})+"</tr>"
+    +"<tr><th>"+escN(t("rowWarranty"))+"</th>"+cells(function(p){return escN(p.warranty||"—")})+"</tr>"
+    +"<tr><th>"+escN(t("rowStock"))+"</th>"+cells(function(p){return p.stock?escN(String(p.stock)):"—"})+"</tr>"
+    +"<tr><th>"+escN(t("rowDesc"))+"</th>"+cells(function(p){return escN(p.desc||"")})+"</tr>"
+    +"<tr><th></th>"+cells(function(p){
+       return "<button type=\"button\" data-noor-open=\""+p.id+"\">"+escN(t("open"))+"</button>"
+        +"<button type=\"button\" class=\"add\" data-noor-add=\""+p.id+"\">"+escN(t("addCart"))+"</button>"
+        +"<button type=\"button\" data-noor-remove-cmp=\""+p.id+"\">"+escN(t("remove"))+"</button>"})
+    +"</tr></table></div>"
+    +"<button type=\"button\" class=\"nbtn danger\" data-noor=\"cmp-clear\">"+escN(t("clearAll"))+"</button>";
+  }
+ }else if(subKind==="branches"){
+  h="<div class=\"ncard\"><h3>📍 "+escN(t("branchName"))+"</h3><p>"+escN(t("branchText"))+"</p>"
+   +"<p>"+escN(t("branchCod"))+"</p>"
+   +"<a class=\"nbtn wa\" href=\"https://wa.me/"+WA_NUM+"\" target=\"_blank\" rel=\"noopener\">💬 "+escN(t("waOrder"))+"</a>"
+   +"<a class=\"nbtn ghost\" href=\"tel:+"+WA_NUM+"\" dir=\"ltr\">📞 +222 47 36 27 85</a></div>";
+ }else if(subKind==="about"){
+  h="<div class=\"ncard\"><h3>نور NOOR — الحليس Al Holais</h3><p>"+escN(t("aboutText"))+"</p><p>"+escN(t("aboutText2"))+"</p>"
+   +"<a class=\"nbtn wa\" href=\"https://wa.me/"+WA_NUM+"\" target=\"_blank\" rel=\"noopener\">💬 "+escN(t("waOrder"))+"</a></div>";
+ }else if(subKind==="terms"){
+  h="<div class=\"ncard\">"+listHTML(t("termsList"))+"</div>";
+ }else if(subKind==="app"){
+  h="<div class=\"ncard\"><h3>📱 نور NOOR — الحليس Al Holais</h3><p>"+escN(t("appText"))+"</p></div>"
+   +"<div class=\"ncard\"><h3>"+escN(t("installAndroid"))+"</h3>"+listHTML(t("installAndroidSteps"))+"</div>"
+   +"<div class=\"ncard\"><h3>"+escN(t("installIos"))+"</h3>"+listHTML(t("installIosSteps"))+"</div>"
+   +"<div class=\"ncard\"><h3>"+escN(t("howOrder"))+"</h3>"+listHTML(t("howOrderSteps"))+"</div>"
+   +"<p>"+escN(t("version"))+"</p>";
+ }else if(subKind==="notif"){
+  var fresh=unseenProducts(),recent=recentProducts();
+  h="<div class=\"ncard\"><h3>🔔 "+escN(t("notifTitle"))+"</h3>"+notifStatusHTML()+"</div>";
+  if(fresh.length){
+   h+="<h3>"+escN(t("notifUnseen"))+"</h3>"
+    +fresh.map(function(p){return rowHTML2(p,actsHTML(p,null),true)}).join("");
+  }else{
+   h+=emptyHTML("🔔",t("notifEmpty"),t("notifEmptyHint"));
+  }
+  var others=recent.filter(function(p){return fresh.indexOf(p)===-1}).slice(0,6);
+  if(others.length){
+   h+="<h3>"+escN(t("notifRecent"))+"</h3>"
+    +others.map(function(p){return rowHTML2(p,actsHTML(p,null),!!p.isNew)}).join("");
+  }
+ }
+ body.innerHTML=h;
+}
+function openSub(kind){
+ subKind=kind;renderSub();
+ sub.hidden=false;sub.scrollTop=0;
+ try{history.pushState({noorSub:kind},"")}catch(e){}
+ if(kind==="notif"){markSeen();banner.hidden=true}
+}
+function closeSub(){sub.hidden=true;subKind=null}
+sub.querySelector("#noorSubBack").addEventListener("click",closeSub);
+window.addEventListener("popstate",function(){if(!sub.hidden)closeSub()});
+
+/* ---------- language switching ---------- */
+function applyLang(l){
+ if(["ar","fr","en"].indexOf(l)===-1)l="ar";
+ lang=l;lsSet(LS.lang,l);
+ document.documentElement.lang=l;
+ document.documentElement.dir=(l==="ar")?"rtl":"ltr";
+ document.title=t("docTitle");
+ var search=document.querySelector("#search");
+ if(search){search.placeholder=t("searchPh");search.dataset.noorOrigplaceholder="ابحث عن هاتف أو منتج…";
+  search.dataset.noorOrigplaceholderApplied=t("searchPh")}
+ translateDOM();updateAccount();renderBanner();
+ if(!sub.hidden)renderSub();
+ syncCmpButtons();
+}
+
+/* ---------- actions ---------- */
+function openProductFromPage(id){
+ closeSub();
+ var acct=document.querySelector("#accountPage");if(acct)acct.hidden=true;
+ banner.hidden=true;
+ if(typeof openProduct==="function")openProduct(id);
+}
+function addFromPage(id){
+ var p=prod(id);if(!p||typeof addToCart!=="function")return;
+ addToCart(p,(p.colors&&p.colors[0])?p.colors[0].name:"",(p.storages&&p.storages[0])||"",1,true);
+ if(typeof toast==="function")toast(t("addedCart"));
+}
+function toggleCmp(id){
+ if(inCmp(id)){
+  compare=compare.filter(function(x){return String(x)!==String(id)});
+  persistCmp();syncCmpButtons();
+  if(typeof toast==="function")toast(t("cmpRemoved"));
+  return false;
+ }
+ if(compare.length>=4){
+  if(typeof toast==="function")toast(t("cmpFull"));
+  return false;
+ }
+ compare.push(isNaN(+id)?id:+id);persistCmp();syncCmpButtons();
+ if(typeof toast==="function")toast(t("cmpAdded"));
+ return true;
+}
+document.addEventListener("click",function(e){
+ var acctBtn=e.target.closest("[data-acct]");
+ if(acctBtn){
+  e.preventDefault();e.stopPropagation();
+  openSub(acctBtn.dataset.acct);
+  return;
+ }
+ var cmpBtn=e.target.closest("[data-cmp]");
+ if(cmpBtn&&!e.target.closest("#noorSubPage")){
+  e.preventDefault();e.stopPropagation();
+  toggleCmp(cmpBtn.dataset.cmp);
+  return;
+ }
+ if(e.target.closest("#noorBell")){openSub("notif");return}
+ var favBtn=e.target.closest("[data-fav]");
+ if(favBtn&&typeof favs!=="undefined"){
+  e.preventDefault();e.stopPropagation();
+  var fid=favBtn.dataset.fav;
+  favs[fid]=!favs[fid];persistFavs();rerenderGrids();
+  if(subKind==="fav"&&!sub.hidden)renderSub();
+  if(typeof toast==="function")toast(favs[fid]?t("favAdded"):t("favRemoved"));
+  return;
+ }
+ var langBtn=e.target.closest("[data-noor-lang]");
+ if(langBtn){applyLang(langBtn.dataset.noorLang);return}
+ var openBtn=e.target.closest("[data-noor-open]");
+ if(openBtn){openProductFromPage(openBtn.dataset.noorOpen);return}
+ var addBtn=e.target.closest("[data-noor-add]");
+ if(addBtn){addFromPage(addBtn.dataset.noorAdd);return}
+ var rmFav=e.target.closest("[data-noor-remove-fav]");
+ if(rmFav&&typeof favs!=="undefined"){
+  favs[rmFav.dataset.noorRemoveFav]=false;persistFavs();rerenderGrids();renderSub();
+  if(typeof toast==="function")toast(t("favRemoved"));return;
+ }
+ var rmCmp=e.target.closest("[data-noor-remove-cmp]");
+ if(rmCmp){
+  compare=compare.filter(function(x){return String(x)!==String(rmCmp.dataset.noorRemoveCmp)});
+  persistCmp();syncCmpButtons();renderSub();return;
+ }
+ var act=e.target.closest("[data-noor]");
+ if(act){
+  var k=act.dataset.noor;
+  if(k==="banner-open"){banner.hidden=true;openSub("notif")}
+  else if(k==="banner-close"){banner.hidden=true}
+  else if(k==="browse"){
+   closeSub();
+   var acct=document.querySelector("#accountPage");if(acct)acct.hidden=true;
+   if(window.__noorShowPage)window.__noorShowPage("cats",{top:true});
+  }
+  else if(k==="cmp-clear"){
+   compare=[];persistCmp();syncCmpButtons();renderSub();
+   if(typeof toast==="function")toast(t("cmpCleared"));
+  }
+  else if(k==="enable-notif"){enablePhoneNotifications()}
+ }
+},true);
+
+/* favorite + compare buttons inside product detail */
+if(typeof openProduct==="function"){
+ var _openProduct=openProduct;
+ openProduct=function(id){
+  _openProduct(id);
+  var p=prod(id),host=document.querySelector("#productIn");
+  if(!p||!host||p.soon)return;
+  var row=document.createElement("div");row.className="pd-noor-acts";
+  var favOn=(typeof favs!=="undefined"&&favs[p.id]);
+  row.innerHTML="<button type=\"button\" id=\"pdFavBtn\" class=\""+(favOn?"on":"")+"\">"+escN(t("favBtn"))+"</button>"
+   +"<button type=\"button\" id=\"pdCmpBtn\" class=\""+(inCmp(p.id)?"cmpon":"")+"\">"+escN(t("cmpBtn"))+"</button>";
+  host.appendChild(row);
+  row.querySelector("#pdFavBtn").addEventListener("click",function(){
+   if(typeof favs==="undefined")return;
+   favs[p.id]=!favs[p.id];persistFavs();rerenderGrids();
+   this.classList.toggle("on",!!favs[p.id]);
+   if(typeof toast==="function")toast(favs[p.id]?t("favAdded"):t("favRemoved"));
+  });
+  row.querySelector("#pdCmpBtn").addEventListener("click",function(){
+   toggleCmp(p.id);
+   this.classList.toggle("cmpon",inCmp(p.id));
+  });
+ };
+}
+
+/* ---------- phone (system) notifications, honest scope ----------
+   Fires when the app is opened and new products are detected, if the
+   customer granted permission. True push while fully closed would
+   need a push backend, which this static store does not have. */
+function enablePhoneNotifications(){
+ if(!("Notification" in window)){renderSub();return}
+ Notification.requestPermission().then(function(perm){
+  if(perm==="granted"&&typeof toast==="function")toast(t("notifGrantedToast"));
+  renderSub();
+ }).catch(function(){renderSub()});
+}
+function maybeSystemNotification(){
+ if(!unseen.length)return;
+ if(!("Notification" in window)||Notification.permission!=="granted")return;
+ if(!("serviceWorker" in navigator))return;
+ var notified=lsGet(LS.notified,[]);
+ var fresh=unseen.filter(function(id){return notified.indexOf(String(id))===-1});
+ if(!fresh.length)return;
+ navigator.serviceWorker.ready.then(function(reg){
+  if(!reg.showNotification)return;
+  var names=unseenProducts().slice(0,3).map(function(p){return p.name}).join("، ");
+  reg.showNotification(t("notifNew"),{
+   body:names||t("notifBanner"),icon:"icon-192.png",badge:"icon-192.png",
+   tag:"noor-new-products",data:{url:"./"}
+  });
+  lsSet(LS.notified,notified.concat(fresh.map(String)));
+ }).catch(function(){});
+}
+
+/* ---------- keep dynamic content translated + cmp states ---------- */
+var obsTimer=null;
+var observer=new MutationObserver(function(){
+ if(translating)return;
+ clearTimeout(obsTimer);
+ obsTimer=setTimeout(function(){translateDOM();syncCmpButtons()},70);
+});
+observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+
+/* ---------- init ---------- */
+rerenderGrids();
+updateAccount();
+applyLang(lang);
+renderBanner();
+updateBadges();
+setTimeout(maybeSystemNotification,1200);
+window.__noorV14={applyLang:applyLang,openSub:openSub,
+ unseenCount:function(){return unseen.length},
+ favIds:favIds,compare:function(){return compare.slice()},
+ lang:function(){return lang}};
+})();
+</script>
