@@ -1,0 +1,85 @@
+<style id="noor-v18-style">
+/* ===== NOOR v18: accessory circles around the Duo hero ===== */
+.hotspot.acc-hot{width:74px;height:auto;background:transparent;border:0;padding:0;display:flex;
+  flex-direction:column;align-items:center;gap:3px;font:inherit;color:inherit;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;animation:accFloat 4.6s ease-in-out infinite}
+.hotspot.acc-hot:active{scale:.94}
+.acc-ring{position:relative;width:62px;height:62px;border-radius:50%;overflow:hidden;flex:none;
+  border:2.5px solid rgba(255,255,255,.9);background:#fff;
+  box-shadow:0 10px 22px rgba(0,0,0,.38),0 0 0 5px rgba(76,195,138,.20)}
+html[data-noor-theme="day"] .acc-ring{border-color:#fff;box-shadow:0 10px 22px rgba(20,40,80,.30),0 0 0 5px rgba(40,120,229,.16)}
+.acc-ring img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.acc-plus{position:absolute;inset-inline-end:-1px;bottom:-1px;width:19px;height:19px;border-radius:50%;
+  background:#2878E5;color:#fff;font-size:14px;font-weight:800;line-height:19px;text-align:center;
+  border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35);pointer-events:none}
+.acc-label{max-width:82px;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;line-height:1.25;
+  text-align:center;white-space:normal;pointer-events:none;
+  background:rgba(10,33,23,.62);color:#EDF7F0;border:1px solid rgba(255,255,255,.20);backdrop-filter:blur(6px)}
+html[data-noor-theme="day"] .acc-label{background:rgba(255,255,255,.85);color:#14213B;border-color:rgba(20,40,80,.16)}
+@keyframes accFloat{50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.hotspot.acc-hot{animation:none}}
+@media(max-width:400px){.hotspot.acc-hot{width:68px}.acc-ring{width:56px;height:56px}.acc-label{font-size:9.5px;max-width:70px}}
+</style>
+<script>
+/* ===== NOOR v18 (2026-12-19): the 3 small + points around the Duo become
+   larger accessory circles with real product images, as Habib asked:
+   1) AirPods  2) Apple Watch  3) Power Bank.
+   Tapping a circle opens the matching catalog product (price exactly as in
+   catalog, i.e. «اتصل لمعرفة السعر»). Hero photo/drag/themes/languages and
+   everything else untouched. ===== */
+(function(){
+  var stage=document.getElementById("stage");
+  if(!stage)return;
+  var ACC=[
+    {id:201,img:"data:image/webp;base64,UklGRvYCAABXRUJQVlA4IOoCAADwGQCdASqgAKAAPm00lEekIyIhKFRZ8IANiWlu3V/IRvd9TWVEynJD7FL5kS+W/j4bJ6fSlQ3p2L12FS9OcQ8PYpLpmxULwN4YI2dQtXlImGbpvNh9wwxsRSEb5BSz/fgAy8ElsIskeiC3jrLSmUfKBndg8wX/iNdLJXbDW/7LFrCeGaV1bbFFQplMkubQX/HYt74JqE5JzdwSFH+Mjer6wjtolYIlzeQUzrxOT/sIOEGRta+g65Q4mwRfWj3CJke852ktDGSZnTltYg8dVJRp+Zb+PzLOm8AA/vuUAAAC+dA59G7owWq2s1hNKzenkuIHNiz8HbG2wWBTc4MzYzLjHZotRQ0o2qZSRSNQTPZtu2ainjZouravfs/rmkK3Nb2zWtM9cCsv3XxykX1CKKG/qJy/PM1IuKPuZ8Vgp08DnhpkCohtPWDh3N6cL/YXMZD5gVm5t/SR4/6XzgxajVVHf1Ub9vp99185pPaguyEQq9kl4piIoNdQJqHMCEjW9Q4MLjLJQ6T/+fxDXWrVZD74vBs3QP0Ev854Xhp3zS5ltWaQdpZrj/Ff0Q/M3PtJZjwxipwe0P2LrkqnyGUKzWRI0i19eHXd1ehIMuQCJ8yGlUo8dCIO+43AWnHhx4nWh5fYdTjy2kn9wrbc9aoNaYMsNj/qa4Fu+q3w4w75wHU3VqORTFpN9Oe1KJvHW/wvgoIkGwpZ2X6Td4RyNKKYIuZpKSmqbCUC9qomVZdeZF/MP9D5LpZgv9aJHt5MJJkmGe5aWG7U6SeITx0PZJSTyiT126cl/9hc4+FtOwU3fV5yiqeJNapJMjxaqvghg0Cpf99YTRFfhwo1tQUR6HeIkeHZmQlR1edhVU6NPE1X1VGaHyxHpb+6sCsR0iuU3K3npR2gvrIZoSKXGkmMMp59wSKkxSdE+GvIba/I7whR+Ele5HGOZuxgtwL4wpCc60bYPx2E6BLhZLhzW0RjhIb9c04wCAAee95wAAAAAA==",pos:"top:19%;left:1%",
+     label:{ar:"سماعات AirPods",fr:"Écouteurs AirPods",en:"AirPods"}},
+    {id:23,img:"data:image/webp;base64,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",pos:"top:15%;right:1%",
+     label:{ar:"ساعة Apple Watch",fr:"Montre Apple Watch",en:"Apple Watch"}},
+    {id:209,img:"data:image/webp;base64,UklGRk4EAABXRUJQVlA4IEIEAAAwHQCdASqgAKAAPmEwlEckIyIhJtJJgIAMCWlu3Qpp9rb+n/o8mBvDfcRlw31vTVcJ8dZ/s/G/+Y/5f2BP1O9IDqdSXSMjeM9p9qCRkbbpfS3h/CL3/4MWUS/7G1TZeevC0h83ut1Dr4ifGy9LQzhc4DXQvPptjLFbD5WE8hDND6w012kqmYNG6oTMv9iJshJ/R5ELwArP05N5P9rXm6BlcwX7wuK1p0D/foWG/L9oi+du2aIjLmdADiAqJu0lM5bfIC6V/9aRb/31vs3Wb13+evG8U1tbjjaVj362z5EqLvjJNP/tWrjPahvzavN7iWQcAAD+/KgAAaJMoJm936mtvYgW0mex/VD35nYdurrkGX6dq6NTngwtSC4n3LTO12CznF5M1LNe66Jxg4mvS286iUldAsjfF35wDYPaTXzsIth+QncQLRtV3DyLEVezOYOcyo1BbKRsyJf+1YqxfrdWJ2syWTdA5ucB9wC9iZ05SqxtjtJ8qI+v64t3+qHoM9jf6aRbTy1t9uRfZANJHrNC/9v/u183quYIu8NGErnqkV/7hVSTy8mWQXXaV6MgdVTWtjXV36vm8JUVm/+YNw5goNrwQ42BWW/cb9D87g6RzbPwe09Se9+7eI+wzgnwyMljHCVCH0A3j76M56SMzJADYOy5zQ/RpVFjsNK+BQhnZvi+KEaXtR0Zwi7d28KptGBDI4wCn/Sql+pFiatnxVTuQiyihIkKq2wSZyltZL9zI9cBYQhxThz1Zh7Ml3kWFn0R6KVd0IAV+Ve3ozDlEg+K6R5Dryk7SsPiWOYdgtjg7+XmTijSLGnwJpK8NZf2n72nI+PoFTzHc0ROLTyNB2DQRQKQZT5wtBBHBXNPhNq60DVX2XP5FTBINX9+6Oix3cy/k5V/VXahy+B0d0NDkMzvL976rDcR9+RKRWPq1L1m04irGB5ra43qwxCpIZhls+9/rDHiiRhzIP5M2vVe75iukc2mFI/fNXOJ0bec4FtMYwg2eDHHqACQFYDphReFv6JbDhbGfYWx+wSMVYldSzHodBaYvFbV+gcw090zcCvWJUr+HA4N+l/obXbU/Utu4jyxsIYNJZqC+Y/5I8s8OpTimcQ5Zyo1fG60CdTSMbskLs0Yrx/iI43PwD1hDleN3HTCUS4ZpRrU1tJ2voOAv4dJe3ql5zThz74VQESvLNXv+Po6a39udT5vdxYEZd3znxFXJAN6p4HecMtuH9PkKlHaf/ED3iVDYpEL4sgTNBOU4J+zX47Gsf3vZJ9GuqXV07NoMgzjEgow1untkILcVG3mdm4T9mmByIAteLZV43dJAyuJKjBp5vCfT7RjQ4HdG+dFzXej5+oBKesRBAxNfuFMedk91d75ir9uapkHR1Cm1lHSfFP77wjAQc2zRm76Vi3GZn4WcpMq4Zs3tQAO+MuqX73D0/4sP/3WiKyaAAAAAAAA",pos:"bottom:5%;left:2.5%",
+     label:{ar:"باور بنك",fr:"Batterie externe",en:"Power Bank"}}
+  ];
+  function curLang(){
+    var l=document.documentElement.lang||"ar";
+    return (l==="fr"||l==="en")?l:"ar";
+  }
+  /* remove the old camera/screen/body + hotspots and their tip */
+  stage.querySelectorAll(".hotspot").forEach(function(h){h.remove()});
+  var tip=document.getElementById("hotTip");if(tip)tip.remove();
+  var btns=ACC.map(function(a,i){
+    var b=document.createElement("button");
+    b.className="hotspot acc-hot";
+    b.type="button";
+    b.dataset.acc=a.id;
+    b.setAttribute("style",a.pos+";animation-delay:"+(i*0.9)+"s");
+    b.innerHTML='<span class="acc-ring"><img alt="" draggable="false" src="'+a.img+'">'+
+      '<span class="acc-plus">+</span></span>'+
+      '<span class="acc-label"></span>';
+    b.addEventListener("click",function(e){
+      e.stopPropagation();
+      if(typeof openProduct==="function")openProduct(a.id);
+    });
+    stage.appendChild(b);
+    return b;
+  });
+  function relabel(){
+    var l=curLang();
+    btns.forEach(function(b,i){
+      b.querySelector(".acc-label").textContent=ACC[i].label[l];
+      b.setAttribute("aria-label",ACC[i].label[l]);
+    });
+  }
+  relabel();
+  new MutationObserver(relabel).observe(document.documentElement,
+    {attributes:true,attributeFilter:["lang"]});
+  /* about-the-app now says version 18 */
+  function bumpVersion(){
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+    while((n=w.nextNode())){
+      if(/الإصدار 1[4-7]|Version 1[4-7]/.test(n.nodeValue))
+        n.nodeValue=n.nodeValue.replace(/الإصدار 1[4-7]/,"الإصدار 18").replace(/Version 1[4-7]/,"Version 18");
+    }
+  }
+  bumpVersion();
+  new MutationObserver(function(){bumpVersion()}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
