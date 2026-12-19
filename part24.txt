@@ -1,0 +1,427 @@
+
+<style id="noor-page-separation-v11">
+/* Strict page separation v11: home offers only on الرئيسية,
+   categories only on التصنيفات. */
+.noor-page-hidden{display:none!important}
+#products{padding-top:18px}
+</style>
+<script>
+/* ===== NOOR strict page separation v11 =====
+   الرئيسية: hero 3D, promos, offers, best sellers, brands, tiles,
+   home sections, services, footer. NO category rail/cards.
+   التصنيفات: category rail + chips + sort/filter + product grid
+   (+ shop-by-category cards below). NO hero/banners/offers. */
+(function(){
+  function q(s){return document.querySelector(s)}
+  function qa(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+  var homeEls=[], catEls=[];
+  function addHome(el){if(el&&homeEls.indexOf(el)===-1)homeEls.push(el)}
+  function addCat(el){if(el&&catEls.indexOf(el)===-1)catEls.push(el)}
+
+  addHome(q(".hero"));
+  var promos=q("#promos"); if(promos)addHome(promos.closest("section"));
+  qa(".wide-offer").forEach(addHome);
+  addHome(q("#best"));
+  addHome(q("#homeExtra"));
+  var svc=q(".services"); if(svc)addHome(svc.closest("section"));
+  addHome(q("footer"));
+
+  var catsSec=q("#categories"), productsSec=q("#products");
+  addCat(productsSec);
+  if(catsSec&&productsSec&&productsSec.parentNode){
+    /* shop-by-category cards belong to التصنيفات only, below the grid */
+    productsSec.parentNode.insertBefore(catsSec,productsSec.nextSibling);
+    addCat(catsSec);
+  }
+
+  var page=null, scrolls={home:0,cats:0};
+  function setNav(){
+    qa("nav.bottom [data-nav]").forEach(function(b){
+      if(b.dataset.nav==="top")b.classList.toggle("on",page==="home");
+      if(b.dataset.nav==="categories")b.classList.toggle("on",page==="cats");
+    });
+  }
+  function showPage(name,opts){
+    opts=opts||{};
+    if(page===name&&!opts.force){
+      if(opts.top)window.scrollTo({top:0,behavior:"instant"});
+      return;
+    }
+    if(page)scrolls[page]=window.scrollY;
+    page=name;
+    homeEls.forEach(function(el){el.classList.toggle("noor-page-hidden",name!=="home")});
+    catEls.forEach(function(el){el.classList.toggle("noor-page-hidden",name!=="cats")});
+    setNav();
+    var y=opts.top?0:(scrolls[name]||0);
+    requestAnimationFrame(function(){window.scrollTo({top:y,behavior:"instant"})});
+    if(opts.push!==false){
+      try{history.pushState({noorPage:name},"",name==="cats"?"#categories":"#top")}catch(e){}
+    }
+  }
+  window.__noorShowPage=showPage;
+
+  /* bottom nav switches pages cleanly (capture, before old scroll handlers) */
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("nav.bottom [data-nav]");
+    if(b&&(b.dataset.nav==="top"||b.dataset.nav==="categories")){
+      e.preventDefault();e.stopPropagation();
+      showPage(b.dataset.nav==="top"?"home":"cats",{top:b.dataset.nav==="top"});
+      return;
+    }
+    /* in-page anchor links route to their page */
+    var a=e.target.closest('a[href^="#"]');
+    if(a){
+      var h=a.getAttribute("href");
+      if(h==="#categories"||h==="#products"){e.preventDefault();e.stopPropagation();showPage("cats",{top:true});return}
+      if(h==="#top"){e.preventDefault();e.stopPropagation();showPage("home",{top:true});return}
+      if(h==="#best"){e.preventDefault();e.stopPropagation();showPage("home",{});var bs=q("#best");if(bs)setTimeout(function(){bs.scrollIntoView({behavior:"smooth"})},60);return}
+    }
+    /* actions that filter the product grid live on التصنيفات */
+    if(e.target.closest("[data-wcat2],[data-brand],#emptyShop")){
+      showPage("cats",{top:true});return;
+    }
+    var fav=e.target.closest('[data-acct="fav"]');
+    if(fav&&typeof favs!=="undefined"&&Object.keys(favs).some(function(k){return favs[k]})){
+      showPage("cats",{top:true});return;
+    }
+  },true);
+
+  /* searching shows results on التصنيفات */
+  var search=q("#search");
+  if(search)search.addEventListener("input",function(){
+    if(search.value.trim()&&page!=="cats")showPage("cats",{top:true});
+  });
+
+  /* back button returns to the previous page; product/latest/account
+     overlays keep their own history entries above the page entry */
+  window.addEventListener("popstate",function(e){
+    if(e.state&&e.state.noorPage&&e.state.noorPage!==page){
+      showPage(e.state.noorPage,{push:false});
+    }
+  });
+
+  var start=(location.hash==="#categories"||location.hash==="#products")?"cats":"home";
+  showPage(start,{push:false,force:true,top:true});
+  try{history.replaceState({noorPage:start},"",start==="cats"?"#categories":"#top")}catch(e){}
+})();
+</script>
+<style id="noor-admin-v11">
+#adminPage{z-index:80}
+#adminPage .adm-wrap{max-width:760px;margin:0 auto;padding:14px 16px 30px}
+#adminPage .adm-note{background:rgba(40,120,229,.14);border:1px solid rgba(40,120,229,.45);border-radius:14px;padding:12px 14px;line-height:1.9;font-size:14px;color:#DCE9FF}
+#adminPage input,#adminPage select,#adminPage textarea{width:100%;box-sizing:border-box;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:#fff;padding:12px;font:inherit;font-size:15px;margin:4px 0 12px}
+#adminPage label{font-size:13.5px;font-weight:700;color:var(--muted)}
+#adminPage .adm-btn{display:block;width:100%;border:0;border-radius:13px;padding:13px;font:inherit;font-weight:900;font-size:15px;cursor:pointer;margin:8px 0;background:var(--blue);color:#fff}
+#adminPage .adm-btn.gold{background:linear-gradient(135deg,#E7C87E,#C9A24B);color:#241A05}
+#adminPage .adm-btn.ghost{background:var(--panel);border:1px solid var(--line);color:#fff}
+#adminPage .adm-btn.danger{background:rgba(220,60,60,.16);border:1px solid rgba(220,60,60,.55);color:#FFB3B3}
+#adminPage .adm-row{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px;margin:8px 0}
+#adminPage .adm-row img{width:52px;height:52px;object-fit:cover;border-radius:10px;background:#fff;flex:0 0 52px}
+#adminPage .adm-row .t{flex:1;min-width:0}
+#adminPage .adm-row h4{margin:0;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#adminPage .adm-row p{margin:3px 0 0;color:var(--muted);font-size:12.5px}
+#adminPage .adm-row button{border:1px solid var(--line);background:var(--panel2,#16263F);color:#fff;border-radius:10px;padding:8px 10px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+#adminPage .adm-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#adminPage .adm-check{display:flex;align-items:center;gap:8px;margin:6px 0 12px}
+#adminPage .adm-check input{width:auto;margin:0}
+#adminPage #admPreview{width:110px;height:110px;object-fit:cover;border-radius:14px;background:#fff;display:block;margin:6px 0 12px}
+.old-price{text-decoration:line-through;color:var(--muted);font-size:13px;margin-inline-start:6px}
+</style>
+<script>
+/* ===== NOOR admin panel v11 (Habib edits on his phone) =====
+   Entry: حسابي > لوحة الإدارة. PIN set by Habib first time, hashed
+   locally. Edits stored in localStorage overrides merged over the
+   base catalog; send/export to Kim to sync for all customers. */
+(function(){
+  var LS_OV="noorAdminOverridesV1", LS_PIN="noorAdminPinHash";
+  function loadOv(){try{return JSON.parse(localStorage.getItem(LS_OV))||{edits:{},added:[]}}catch(e){return{edits:{},added:[]}}}
+  function saveOv(){try{localStorage.setItem(LS_OV,JSON.stringify(ov));return true}catch(e){alert("مساحة الهاتف ممتلئة، جرّب صورة أصغر أو احذف تعديلات قديمة.");return false}}
+  var ov=loadOv(); if(!ov.edits)ov.edits={}; if(!ov.added)ov.added=[];
+  function fmtPrice(p){
+    if(p.price==null||p.price===""||isNaN(+p.price))return null;
+    var s=Number(p.price).toLocaleString("en-US")+" أوقية";
+    if(p.oldPrice&&+p.oldPrice>+p.price)s+='<span class="old-price">'+Number(p.oldPrice).toLocaleString("en-US")+"</span>";
+    return s;
+  }
+  /* merge overrides into catalog */
+  ov.added.forEach(function(p){if(!PRODUCTS.some(function(x){return String(x.id)===String(p.id)}))PRODUCTS.push(p)});
+  Object.keys(ov.edits).forEach(function(id){
+    var p=PRODUCTS.filter(function(x){return String(x.id)===String(id)})[0];
+    if(p)Object.assign(p,ov.edits[id]);
+  });
+  /* price + hidden/deleted in cards, grid, detail */
+  var _card=cardHTML;
+  cardHTML=function(p){
+    if(p.hidden||p.deleted)return "";
+    var h=_card(p), fp=fmtPrice(p);
+    if(fp)h=h.replace("اتصل لمعرفة السعر",fp);
+    return h;
+  };
+  var _vis=visibleProducts;
+  visibleProducts=function(){return _vis().filter(function(p){return !p.hidden&&!p.deleted})};
+  var _open=openProduct;
+  openProduct=function(id){
+    _open(id);
+    var p=PRODUCTS.filter(function(x){return String(x.id)===String(id)})[0];
+    var el=document.querySelector("#productIn .price");
+    if(p&&el){var fp=fmtPrice(p);if(fp){var small=el.querySelector("small");el.innerHTML=fp+(small?small.outerHTML:"")}}
+  };
+  function rerender(){
+    if(typeof renderGrid==="function")renderGrid();
+    var bg=document.querySelector("#bestGrid");
+    if(bg)bg.innerHTML=PRODUCTS.filter(function(p){return p.best&&!p.hidden&&!p.deleted}).map(cardHTML).join("");
+    var lg=document.querySelector("#latestGrid");
+    if(lg)lg.innerHTML=PRODUCTS.filter(function(p){return p.brand==="Apple"&&!p.soon&&!p.hidden&&!p.deleted}).map(cardHTML).join("");
+  }
+  rerender();
+
+  /* ---- admin overlay ---- */
+  var adm=document.createElement("div");
+  adm.className="pageov";adm.id="adminPage";adm.hidden=true;
+  adm.innerHTML='<div class="bar"><button class="backbtn" id="admBack">‹ رجوع</button><h2>لوحة الإدارة</h2></div>'
+    +'<div class="adm-wrap" id="admBody"></div>';
+  document.body.appendChild(adm);
+  var body=adm.querySelector("#admBody");
+  var unlocked=sessionStorage.getItem("noorAdminUnlocked")==="1";
+  function escA(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  async function hashPin(pin){
+    try{
+      var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("noor:"+pin));
+      return Array.prototype.map.call(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,"0")}).join("");
+    }catch(e){var h=0;for(var i=0;i<pin.length;i++)h=(h*31+pin.charCodeAt(i))>>>0;return "h"+h}
+  }
+  function openAdmin(){
+    adm.hidden=false;adm.scrollTop=0;
+    try{history.pushState({noorAdmin:1},"")}catch(e){}
+    if(unlocked)showList();else showPin();
+  }
+  function closeAdmin(){adm.hidden=true}
+  adm.querySelector("#admBack").addEventListener("click",function(){
+    if(body.dataset.view==="edit"){showList();return}
+    closeAdmin();
+  });
+  window.addEventListener("popstate",function(){if(!adm.hidden)closeAdmin()});
+
+  function showPin(){
+    body.dataset.view="pin";
+    var has=!!localStorage.getItem(LS_PIN);
+    body.innerHTML='<div class="adm-note">'+(has
+      ?"أدخل رقمك السري لفتح لوحة الإدارة."
+      :"أول مرة: اختر رقماً سرياً خاصاً بك (4 أرقام على الأقل) واحفظه، ستفتح به لوحة الإدارة دائماً.")+"</div>"
+      +'<label>الرقم السري</label><input id="admPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">'
+      +(has?"":'<label>أعد كتابة الرقم السري</label><input id="admPin2" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">')
+      +'<button class="adm-btn gold" id="admPinGo">'+(has?"فتح لوحة الإدارة":"حفظ الرقم السري وفتح اللوحة")+"</button>";
+    body.querySelector("#admPinGo").addEventListener("click",async function(){
+      var pin=body.querySelector("#admPin").value.trim();
+      if(pin.length<4){alert("الرقم السري 4 أرقام على الأقل.");return}
+      var h=await hashPin(pin);
+      if(has){
+        if(h!==localStorage.getItem(LS_PIN)){alert("الرقم السري غير صحيح.");return}
+      }else{
+        if(pin!==body.querySelector("#admPin2").value.trim()){alert("الرقمان غير متطابقين.");return}
+        localStorage.setItem(LS_PIN,h);
+      }
+      unlocked=true;sessionStorage.setItem("noorAdminUnlocked","1");
+      showList();
+    });
+  }
+
+  function catOptions(sel){
+    var rail=document.querySelectorAll("#catRail button[data-wcat2]");
+    var opts=Array.prototype.map.call(rail,function(b){
+      return '<option value="'+escA(b.dataset.wcat2)+'"'+(b.dataset.wcat2===sel?" selected":"")+">"+escA(b.textContent.trim())+"</option>";
+    }).join("");
+    return opts||'<option value="phones">الهواتف الذكية</option>';
+  }
+  function reloadToAdmin(){
+    sessionStorage.setItem("noorAdminReopen","1");
+    location.reload();
+  }
+  function showList(){
+    body.dataset.view="list";
+    body.innerHTML='<div class="adm-note">تعديلاتك تُحفظ على هذا الهاتف وتظهر لك فوراً. بعد التعديل اضغط «إرسال التعديلات إلى كيم للمزامنة» لتظهر لجميع العملاء.</div>'
+      +'<button class="adm-btn gold" id="admAdd">＋ إضافة منتج جديد</button>'
+      +'<input id="admSearch" type="search" placeholder="ابحث في المنتجات…">'
+      +'<div id="admList"></div>'
+      +'<button class="adm-btn" id="admSync">إرسال التعديلات إلى كيم للمزامنة</button>'
+      +'<div class="adm-grid2"><button class="adm-btn ghost" id="admExport">تصدير JSON</button>'
+      +'<button class="adm-btn ghost" id="admImportBtn">استيراد JSON</button></div>'
+      +'<input id="admImport" type="file" accept="application/json,.json" hidden>'
+      +'<button class="adm-btn danger" id="admReset">إعادة المنتجات الأصلية (حذف كل تعديلاتي)</button>';
+    var listEl=body.querySelector("#admList");
+    function draw(q){
+      q=(q||"").trim().toLowerCase();
+      var items=PRODUCTS.filter(function(p){return !p.soon&&(!q||(p.name+" "+p.brand).toLowerCase().indexOf(q)>-1)});
+      listEl.innerHTML=items.length?items.map(function(p){
+        var fp=fmtPrice(p);
+        return '<div class="adm-row">'+(p.img?'<img src="'+p.img+'" alt="">':"")
+          +'<div class="t"><h4>'+escA(p.name)+"</h4><p>"+escA(p.brand)+" · "+(fp?fp.replace(/<[^>]+>/g,""):"اتصل لمعرفة السعر")
+          +(p.hidden?" · مخفي":"")+(p.deleted?" · محذوف":"")+"</p></div>"
+          +'<button data-adm-edit="'+p.id+'">تعديل</button>'
+          +'<button data-adm-hide="'+p.id+'">'+(p.hidden?"إظهار":"إخفاء")+"</button>"
+          +'<button data-adm-del="'+p.id+'">حذف</button></div>';
+      }).join(""):'<p style="color:var(--muted)">لا توجد منتجات مطابقة.</p>';
+    }
+    draw("");
+    body.querySelector("#admSearch").addEventListener("input",function(){draw(this.value)});
+    body.querySelector("#admAdd").addEventListener("click",function(){showEdit(null)});
+    listEl.addEventListener("click",function(e){
+      var ed=e.target.closest("[data-adm-edit]"),hi=e.target.closest("[data-adm-hide]"),de=e.target.closest("[data-adm-del]");
+      if(ed){showEdit(ed.dataset.admEdit);return}
+      if(hi){toggleHide(hi.dataset.admHide);return}
+      if(de){delProduct(de.dataset.admDel);return}
+    });
+    body.querySelector("#admSync").addEventListener("click",syncToKim);
+    body.querySelector("#admExport").addEventListener("click",exportJson);
+    var imp=body.querySelector("#admImport");
+    body.querySelector("#admImportBtn").addEventListener("click",function(){imp.click()});
+    imp.addEventListener("change",function(){
+      var f=imp.files[0];if(!f)return;
+      f.text().then(function(t){
+        try{
+          var d=JSON.parse(t);
+          if(!d||typeof d!=="object"||!d.edits||!Array.isArray(d.added))throw 0;
+          ov=d;if(saveOv())reloadToAdmin();
+        }catch(e){alert("ملف غير صالح.")}
+      });
+    });
+    body.querySelector("#admReset").addEventListener("click",function(){
+      if(!confirm("حذف كل تعديلاتك وإعادة المنتجات الأصلية؟"))return;
+      localStorage.removeItem(LS_OV);reloadToAdmin();
+    });
+  }
+  function findP(id){return PRODUCTS.filter(function(p){return String(p.id)===String(id)})[0]}
+  function persistEdit(p,fields){
+    var isAdded=ov.added.some(function(x){return String(x.id)===String(p.id)});
+    if(isAdded){
+      var a=ov.added.filter(function(x){return String(x.id)===String(p.id)})[0];
+      Object.assign(a,fields);
+    }else{
+      ov.edits[p.id]=Object.assign({},ov.edits[p.id]||{},fields);
+    }
+    Object.assign(p,fields);
+    return saveOv();
+  }
+  function toggleHide(id){
+    var p=findP(id);if(!p)return;
+    if(persistEdit(p,{hidden:!p.hidden}))reloadToAdmin();
+  }
+  function delProduct(id){
+    var p=findP(id);if(!p)return;
+    if(!confirm("حذف «"+p.name+"» من المتجر؟"))return;
+    var isAdded=ov.added.some(function(x){return String(x.id)===String(p.id)});
+    if(isAdded)ov.added=ov.added.filter(function(x){return String(x.id)!==String(p.id)});
+    else ov.edits[p.id]=Object.assign({},ov.edits[p.id]||{},{deleted:true});
+    if(saveOv())reloadToAdmin();
+  }
+  var COLOR_CSS={"أسود":"#222","أبيض":"#F2F2F2","فضي":"#C9D2DE","ذهبي":"#D9B36C","أزرق":"#2878E5","أحمر":"#B03040","عنابي":"#6E2434","أخضر":"#2E7D52","رمادي":"#8A94A6","وردي":"#E8A7BF","بنفسجي":"#7A5FA8","تيتانيوم":"#B8B0A4"};
+  function showEdit(id){
+    body.dataset.view="edit";
+    var p=id?findP(id):null;
+    var isNew=!p;
+    p=p||{name:"",brand:"NOOR",price:null,oldPrice:null,cat:"phones",badge:"",storages:[],colors:[],desc:"",img:null,hidden:false,best:false};
+    var newImg=null;
+    body.innerHTML="<h3 style='margin:4px 0 12px'>"+(isNew?"منتج جديد":"تعديل: "+escA(p.name))+"</h3>"
+      +(p.img?'<img id="admPreview" src="'+p.img+'" alt="">':'<img id="admPreview" alt="" style="display:none">')
+      +'<label>صورة المنتج من هاتفك</label><input id="fImg" type="file" accept="image/*">'
+      +'<label>اسم المنتج *</label><input id="fName" value="'+escA(p.name)+'">'
+      +'<label>العلامة</label><input id="fBrand" value="'+escA(p.brand)+'">'
+      +'<div class="adm-grid2"><div><label>السعر بالأوقية (فارغ = اتصل لمعرفة السعر)</label><input id="fPrice" type="number" inputmode="numeric" value="'+(p.price==null?"":p.price)+'"></div>'
+      +'<div><label>السعر القديم (اختياري)</label><input id="fOld" type="number" inputmode="numeric" value="'+(p.oldPrice==null?"":p.oldPrice)+'"></div></div>'
+      +'<label>التصنيف</label><select id="fCat">'+catOptions(p.groups&&p.groups[0]?p.groups[0]:p.cat)+"</select>"
+      +'<label>شارة (مثال: عروض / وصل حديثاً / مستعمل مفحوص ومضمون)</label><input id="fBadge" value="'+escA(p.badge||"")+'">'
+      +'<label>التخزين (افصل بفاصلة: 128GB, 256GB)</label><input id="fStor" value="'+escA((p.storages||[]).join(", "))+'">'
+      +'<label>الألوان (افصل بفاصلة: أسود, فضي, أزرق)</label><input id="fColors" value="'+escA((p.colors||[]).map(function(c){return c.name}).join(", "))+'">'
+      +'<label>الوصف</label><textarea id="fDesc" rows="3">'+escA(p.desc||"")+"</textarea>"
+      +'<div class="adm-check"><input id="fBest" type="checkbox"'+(p.best?" checked":"")+'><label for="fBest">يظهر في «الأكثر مبيعاً» بالرئيسية</label></div>'
+      +'<div class="adm-check"><input id="fHidden" type="checkbox"'+(p.hidden?" checked":"")+'><label for="fHidden">مخفي من المتجر</label></div>'
+      +'<button class="adm-btn gold" id="admSave">حفظ</button>'
+      +'<button class="adm-btn ghost" id="admCancel">إلغاء والرجوع للقائمة</button>';
+    adm.scrollTop=0;
+    body.querySelector("#fImg").addEventListener("change",function(){
+      var f=this.files[0];if(!f)return;
+      var img=new Image(),url=URL.createObjectURL(f);
+      img.onload=function(){
+        var max=700,scale=Math.min(1,max/Math.max(img.width,img.height));
+        var cv=document.createElement("canvas");
+        cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);
+        cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+        newImg=cv.toDataURL("image/jpeg",0.82);
+        var prev=body.querySelector("#admPreview");
+        prev.src=newImg;prev.style.display="block";
+        URL.revokeObjectURL(url);
+      };
+      img.src=url;
+    });
+    body.querySelector("#admCancel").addEventListener("click",showList);
+    body.querySelector("#admSave").addEventListener("click",function(){
+      var name=body.querySelector("#fName").value.trim();
+      if(!name){alert("أدخل اسم المنتج.");return}
+      var price=body.querySelector("#fPrice").value.trim();
+      var old=body.querySelector("#fOld").value.trim();
+      var cat=body.querySelector("#fCat").value;
+      var brand=body.querySelector("#fBrand").value.trim()||"NOOR";
+      var groups=[cat];
+      if(cat==="phones"&&["apple","samsung","honor","xiaomi","tecno"].indexOf(brand.toLowerCase())>-1)groups.push(brand.toLowerCase());
+      var fields={
+        name:name,brand:brand,cat:cat,groups:groups,
+        price:price===""?null:+price,oldPrice:old===""?null:+old,
+        badge:body.querySelector("#fBadge").value.trim()||null,
+        storages:body.querySelector("#fStor").value.split(",").map(function(s){return s.trim()}).filter(Boolean),
+        colors:body.querySelector("#fColors").value.split(",").map(function(s){return s.trim()}).filter(Boolean)
+          .map(function(n){return{name:n,css:COLOR_CSS[n]||"#8A94A6"}}),
+        desc:body.querySelector("#fDesc").value.trim(),
+        best:body.querySelector("#fBest").checked,
+        hidden:body.querySelector("#fHidden").checked,deleted:false
+      };
+      if(newImg)fields.img=newImg;
+      if(isNew){
+        var np=Object.assign({id:Date.now(),img:newImg,stock:null,warranty:"ضمان أسبوع",soon:false},fields);
+        ov.added.push(np);
+        if(saveOv())reloadToAdmin();
+      }else if(persistEdit(p,fields))reloadToAdmin();
+    });
+  }
+  function syncSummary(){
+    var lines=["السلام عليكم كيم، هذه تعديلاتي على متجر نور للمزامنة لجميع العملاء:",""];
+    ov.added.forEach(function(p){lines.push("＋ منتج جديد: "+p.name+" — "+(p.price!=null?p.price+" أوقية":"اتصل لمعرفة السعر"))});
+    Object.keys(ov.edits).forEach(function(id){
+      var p=findP(id),e=ov.edits[id];if(!p)return;
+      if(e.deleted)lines.push("🗑 حذف: "+p.name);
+      else lines.push("✏️ تعديل: "+p.name+" — "+(p.price!=null?p.price+" أوقية":"اتصل لمعرفة السعر")+(p.hidden?" (مخفي)":""));
+    });
+    if(lines.length===2)lines.push("لا توجد تعديلات بعد.");
+    lines.push("","سأرسل ملف JSON المصدَّر من لوحة الإدارة إن احتجت الصور والتفاصيل الكاملة.");
+    return lines.join("\n");
+  }
+  function syncToKim(){
+    var text=syncSummary();
+    if(navigator.share){
+      navigator.share({title:"تعديلات متجر نور",text:text}).catch(function(){});
+    }else{
+      window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
+    }
+  }
+  function exportJson(){
+    var blob=new Blob([JSON.stringify(ov,null,2)],{type:"application/json"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);a.download="noor-admin-edits.json";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  }
+
+  /* entry from حسابي */
+  var acctList=document.querySelector("#accountPage .acct-list");
+  if(acctList){
+    var btn=document.createElement("button");
+    btn.type="button";btn.id="admEntry";
+    btn.innerHTML="🛠️ لوحة الإدارة <span>تعديل المنتجات والأسعار ›</span>";
+    acctList.insertBefore(btn,acctList.firstChild);
+    btn.addEventListener("click",openAdmin);
+  }
+  if(sessionStorage.getItem("noorAdminReopen")==="1"){
+    sessionStorage.removeItem("noorAdminReopen");
+    if(unlocked)openAdmin();
+  }
+})();
+</script>
