@@ -1,0 +1,260 @@
+<style id="noor-v16-style">
+/* ===== NOOR v16: day (white) / night (natural green) mode =====
+   Habib: «وضع الليل والنهار، الليل أخضر طبيعي والنهار أبيض».
+   Day = white screen, dark text, navy/blue brand accents.
+   Night = deep natural forest green, light text, green accents.
+   Default auto by customer local time: 06:00-18:59 day,
+   19:00-05:59 night. Manual choice saved in noorTheme. */
+html[data-noor-theme="day"]{
+  color-scheme:light;
+  --navy:#F2F6FC; --navy2:#FFFFFF; --panel:#FFFFFF; --panel2:#EEF3FA;
+  --blue:#1B5FC4; --blue2:#2878E5; --ink:#14213B; --muted:#54657F;
+  --line:rgba(20,40,80,.16); --gold:#9A7418;
+  --headbg:rgba(255,255,255,.92); --ghostbg:rgba(20,40,80,.05);
+  --selbg:rgba(40,120,229,.14); --banner:linear-gradient(120deg,#0B2B5B,#2878E5);
+}
+html[data-noor-theme="night"]{
+  color-scheme:dark;
+  --navy:#0E2A1E; --navy2:#0A2117; --panel:#143526; --panel2:#1A4230;
+  --blue:#1E7A4C; --blue2:#4CC38A; --ink:#EDF7F0; --muted:#A9CBB6;
+  --line:rgba(140,220,175,.20); --gold:#E7C87E;
+  --headbg:rgba(10,33,23,.92); --ghostbg:rgba(255,255,255,.05);
+  --selbg:rgba(76,195,138,.20); --banner:linear-gradient(120deg,#14532D,#1E7A4C);
+}
+html[data-noor-theme] body{background:var(--navy2);color:var(--ink)}
+html[data-noor-theme] header,
+html[data-noor-theme] nav.bottom,
+html[data-noor-theme] .pageov .bar{background:var(--headbg)}
+html[data-noor-theme] .pageov{background:var(--navy2)}
+html[data-noor-theme] .sheet{background:var(--navy)}
+html[data-noor-theme] footer{background:var(--navy)}
+/* text that was hardcoded white on panels -> theme ink */
+html[data-noor-theme] .brand .name,
+html[data-noor-theme] .price,
+html[data-noor-theme] .tools button,
+html[data-noor-theme] .backbtn,
+html[data-noor-theme] .acct-list button,
+html[data-noor-theme] .acct-list a,
+html[data-noor-theme] .lang-opt,
+html[data-noor-theme] .nrow h4,
+html[data-noor-theme] .nrow .acts button,
+html[data-noor-theme] table.cmp-table h4,
+html[data-noor-theme] table.cmp-table button,
+html[data-noor-theme] .pd-noor-acts button,
+html[data-noor-theme] #noorSubBody h3,
+html[data-noor-theme] #noorSubBody .nbtn.ghost,
+html[data-noor-theme] #noorBell,
+html[data-noor-theme] #noorThemeBtn,
+html[data-noor-theme] .totals .grand,
+html[data-noor-theme] .opt.on,
+html[data-noor-theme] .seg button.on,
+html[data-noor-theme] #adminPage input,
+html[data-noor-theme] #adminPage select,
+html[data-noor-theme] #adminPage textarea,
+html[data-noor-theme] #adminPage .adm-btn.ghost,
+html[data-noor-theme] #adminPage .adm-row button{color:var(--ink)}
+html[data-noor-theme] .nrow .acts button.add,
+html[data-noor-theme] table.cmp-table button.add{color:#fff}
+html[data-noor-theme] #catRail button.on,
+html[data-noor-theme] .rail button.on{color:var(--ink)!important;background:var(--selbg)!important}
+html[data-noor-theme] #noorSubBody{color:var(--ink)}
+html[data-noor-theme] #noorSubBody p,
+html[data-noor-theme] #noorSubBody ul{color:var(--muted)}
+html[data-noor-theme] table.cmp-table td{color:var(--ink)}
+html[data-noor-theme] #adminPage .adm-note{color:var(--ink)}
+html[data-noor-theme] .btn-ghost{background:var(--ghostbg)}
+html[data-noor-theme] .lang-opt.on,
+html[data-noor-theme] .opt.on,
+html[data-noor-theme] .seg button.on{background:var(--selbg)}
+html[data-noor-theme] .hot-tip{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+html[data-noor-theme] .toast{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+html[data-noor-theme] nav.bottom button.center{border-color:var(--navy2)}
+/* banners keep white text on brand gradient (blue by day, green by night) */
+html[data-noor-theme] .wide-offer,
+html[data-noor-theme] .acct-hero,
+html[data-noor-theme] .topstrip,
+html[data-noor-theme] .sec-banner.blue,
+html[data-noor-theme] #noorBanner{background:var(--banner);color:#fff}
+html[data-noor-theme] .acct-hero h2,
+html[data-noor-theme] .acct-hero p{color:#fff}
+html[data-noor-theme] .sec-banner{color:#fff}
+html[data-noor-theme="night"] .bottom button.center{background:linear-gradient(145deg,#35B26F,#14532D)}
+html[data-noor-theme="night"] .promo.p1{background:linear-gradient(120deg,#14532D,#1E7A4C 60%,#35B26F)}
+html[data-noor-theme] .promo{color:#fff}
+html[data-noor-theme="day"] .promo.p3{background:linear-gradient(120deg,#E8F0FB,#D3E2F6);color:var(--ink)}
+html[data-noor-theme="day"] .promo.p3 p{color:var(--muted)}
+html[data-noor-theme="night"] .promo.p3{background:linear-gradient(120deg,#17452E,#0E2A1E)}
+/* hero */
+html[data-noor-theme="day"] .hero{background:
+  radial-gradient(700px 420px at 85% -10%,rgba(40,120,229,.16),transparent 60%),
+  radial-gradient(500px 380px at 5% 110%,rgba(217,179,108,.20),transparent 60%),
+  linear-gradient(160deg,#FFFFFF,#EEF4FC)}
+html[data-noor-theme="night"] .hero{background:
+  radial-gradient(700px 420px at 85% -10%,rgba(76,195,138,.22),transparent 60%),
+  radial-gradient(500px 380px at 5% 110%,rgba(217,179,108,.14),transparent 60%),
+  linear-gradient(160deg,#143526,#0A2117)}
+/* day-only readability fixes for pale-on-dark accents */
+html[data-noor-theme="day"] .card{box-shadow:0 6px 22px rgba(20,40,80,.08)}
+html[data-noor-theme="day"] .brandrow button{background:#F2F6FC;color:var(--ink);border:1px solid var(--line)}
+html[data-noor-theme="night"] .brandrow button{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+html[data-noor-theme="day"] .stars .dim{color:#C4CFDE}
+html[data-noor-theme="night"] .stars .dim{color:#3E6B52}
+html[data-noor-theme="day"] .diag .ok .mark{color:#0E7A4C}
+html[data-noor-theme="day"] .diag .bad .mark,
+html[data-noor-theme="day"] .err,
+html[data-noor-theme="day"] .line-item .rm,
+html[data-noor-theme="day"] .pd-noor-acts button.on{color:#C22547}
+html[data-noor-theme="day"] #adminPage .adm-btn.danger,
+html[data-noor-theme="day"] #noorSubBody .nbtn.danger{color:#B4233A}
+html[data-noor-theme] .pd-noor-acts button.cmpon{color:var(--blue2)}
+/* theme toggle + page */
+#noorThemeBtn{position:relative;flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:19px;cursor:pointer;display:grid;place-items:center}
+#noorThemePage{z-index:73}
+#noorThemeBody{max-width:760px;margin:0 auto;padding:16px 16px 34px;line-height:1.9;color:var(--ink)}
+#noorThemeBody p{margin:6px 0 14px;color:var(--muted)}
+</style>
+<script>
+/* ===== NOOR v16 (2026-12-19): day/night mode. ===== */
+(function(){
+"use strict";
+var KEY="noorTheme";
+var LABELS={
+ ar:{row:"🎨 المظهر",title:"المظهر",day:"☀️ نهاري",night:"🌙 ليلي",auto:"🕐 تلقائي",
+     note:"نهاراً شاشة بيضاء، وليلاً أخضر طبيعي مريح للعين. «تلقائي» يتبع وقت هاتفك: نهاري من 6 صباحاً إلى 7 مساءً، وليلي من 7 مساءً إلى 6 صباحاً. اختيارك يُحفظ على هاتفك.",
+     toggleDay:"الوضع النهاري",toggleNight:"الوضع الليلي"},
+ fr:{row:"🎨 Apparence",title:"Apparence",day:"☀️ Jour",night:"🌙 Nuit",auto:"🕐 Automatique",
+     note:"Écran blanc le jour, vert naturel reposant la nuit. « Automatique » suit l'heure de votre téléphone : jour de 6 h à 19 h, nuit de 19 h à 6 h. Votre choix est enregistré sur votre téléphone.",
+     toggleDay:"Mode jour",toggleNight:"Mode nuit"},
+ en:{row:"🎨 Appearance",title:"Appearance",day:"☀️ Day",night:"🌙 Night",auto:"🕐 Auto",
+     note:"White screen by day, natural eye-friendly green by night. “Auto” follows your phone's time: day from 6 AM to 7 PM, night from 7 PM to 6 AM. Your choice is saved on your phone.",
+     toggleDay:"Day mode",toggleNight:"Night mode"}
+};
+function curLang(){
+ var l=document.documentElement.lang;
+ if(l==="fr"||l==="en"||l==="ar")return l;
+ try{l=JSON.parse(localStorage.getItem("noorLang"))}catch(e){}
+ return (l==="fr"||l==="en")?l:"ar";
+}
+function mode(){
+ var m=null;
+ try{m=localStorage.getItem(KEY)}catch(e){}
+ return (m==="day"||m==="night"||m==="auto")?m:"auto";
+}
+function autoEffective(){
+ var h=new Date().getHours();
+ return (h>=6&&h<19)?"day":"night";
+}
+function effective(){
+ var m=mode();
+ return m==="auto"?autoEffective():m;
+}
+var btn=null,row=null,page=null,pageTitle=null,pageBody=null,backBtn=null,lastLang="";
+function apply(){
+ var eff=effective(),L=LABELS[curLang()];
+ document.documentElement.setAttribute("data-noor-theme",eff);
+ var meta=document.querySelector('meta[name="theme-color"]');
+ if(meta)meta.setAttribute("content",eff==="day"?"#FFFFFF":"#0A2117");
+ var cs=document.querySelector('meta[name="color-scheme"]');
+ if(cs)cs.setAttribute("content",eff==="day"?"light":"dark");
+ if(btn){
+  btn.textContent=(eff==="day")?"🌙":"☀️";
+  btn.setAttribute("aria-label",eff==="day"?L.toggleNight:L.toggleDay);
+  btn.title=eff==="day"?L.toggleNight:L.toggleDay;
+ }
+ if(row){
+  row.innerHTML="";
+  var a=document.createElement("span");a.textContent=L.row;
+  var b=document.createElement("span");b.textContent=L[mode()]+" ›";
+  row.appendChild(a);row.appendChild(b);
+ }
+ if(pageTitle)pageTitle.textContent=L.title;
+ if(backBtn)backBtn.textContent=(curLang()==="ar")?"‹ رجوع":(curLang()==="fr"?"‹ Retour":"‹ Back");
+ if(pageBody)renderPage();
+ lastLang=curLang();
+}
+function setMode(m){
+ if(["day","night","auto"].indexOf(m)===-1)return;
+ try{localStorage.setItem(KEY,m)}catch(e){}
+ apply();
+}
+function renderPage(){
+ var L=LABELS[curLang()],m=mode();
+ pageBody.innerHTML="";
+ var p=document.createElement("p");p.textContent=L.note;pageBody.appendChild(p);
+ ["day","night","auto"].forEach(function(k){
+  var b=document.createElement("button");
+  b.type="button";b.className="lang-opt"+(m===k?" on":"");
+  b.setAttribute("data-theme-opt",k);
+  var s=document.createElement("span");s.textContent=L[k];
+  var c=document.createElement("span");c.className="chk";c.textContent=(m===k)?"✓":"";
+  b.appendChild(s);b.appendChild(c);
+  b.addEventListener("click",function(){setMode(k)});
+  pageBody.appendChild(b);
+ });
+}
+/* header sun/moon toggle, next to the bell */
+btn=document.createElement("button");
+btn.id="noorThemeBtn";btn.type="button";
+btn.addEventListener("click",function(){
+ setMode(effective()==="day"?"night":"day");
+});
+var head=document.querySelector("header .head");
+if(head){
+ var bell=document.querySelector("#noorBell");
+ head.insertBefore(btn,bell||head.querySelector(".head-wa")||null);
+}
+/* appearance page (own overlay, like the other account pages) */
+page=document.createElement("div");
+page.className="pageov";page.id="noorThemePage";page.hidden=true;
+var bar=document.createElement("div");bar.className="bar";
+var back=document.createElement("button");
+back.className="backbtn";back.type="button";back.textContent="‹ رجوع";backBtn=back;
+back.addEventListener("click",function(){page.hidden=true});
+pageTitle=document.createElement("h2");
+bar.appendChild(back);bar.appendChild(pageTitle);
+pageBody=document.createElement("div");pageBody.id="noorThemeBody";
+page.appendChild(bar);page.appendChild(pageBody);
+document.body.appendChild(page);
+window.addEventListener("popstate",function(){if(!page.hidden)page.hidden=true});
+/* account row: المظهر (no data-acct, so v14 handler leaves it to us) */
+var acctList=document.querySelector("#accountPage .acct-list");
+if(acctList){
+ row=document.createElement("button");
+ row.type="button";row.id="noorThemeRow";
+ row.addEventListener("click",function(){
+  renderPage();page.hidden=false;page.scrollTop=0;
+  try{history.pushState({noorTheme:1},"")}catch(e){}
+ });
+ var contact=acctList.querySelector("a[href*='wa.me']");
+ acctList.insertBefore(row,contact||null);
+}
+/* about-the-app now says version 16 */
+function fixVersion(){
+ var body=document.querySelector("#noorSubBody");
+ if(!body)return;
+ var walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT),n;
+ while((n=walker.nextNode())){
+  if(/الإصدار 1[45]|Version 1[45]/.test(n.nodeValue))
+   n.nodeValue=n.nodeValue.replace(/الإصدار 1[45]/,"الإصدار 16").replace(/Version 1[45]/,"Version 16");
+ }
+}
+apply();fixVersion();
+/* instant label refresh when v14 switches language */
+try{new MutationObserver(function(){if(curLang()!==lastLang)apply()})
+ .observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})}catch(e){}
+/* instant version fix when the about page renders */
+try{var __sb=document.querySelector("#noorSubBody");
+ if(__sb)new MutationObserver(function(){fixVersion()})
+  .observe(__sb,{childList:true,subtree:true})}catch(e){}
+/* auto re-evaluates on the hour boundary; labels follow language */
+setInterval(function(){
+ fixVersion();
+ if(curLang()!==lastLang)apply();
+ else if(mode()==="auto"&&document.documentElement.getAttribute("data-noor-theme")!==autoEffective())apply();
+},700);
+document.addEventListener("visibilitychange",function(){
+ if(!document.hidden)apply();
+});
+window.__noorTheme={mode:mode,effective:effective,set:setMode};
+})();
+</script>
