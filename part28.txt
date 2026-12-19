@@ -1,0 +1,60 @@
+<style id="noor-v15-style">
+/* ===== NOOR v15: admin panel hidden from customers ===== */
+#admEntry{display:none!important}
+#noorSubBody .ncard h3{-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+</style>
+<script>
+/* ===== NOOR v15 (2026-12-19): hide the admin panel from customers.
+   Habib: «لوحه اداره تعديل المنتجات والاسعار لا يجب على العملاء رؤيتها».
+   The visible «لوحة الإدارة» row is removed from حسابي in all languages.
+   The panel itself, Habib's PIN and his local edits are untouched
+   (localStorage keys unchanged). Habib alone opens it with a secret
+   gesture: حسابي ← عن التطبيق, then tap the «نور NOOR» title 5 times
+   quickly, then enter his PIN as before. No visible hint anywhere. */
+(function(){
+"use strict";
+var admBtn=document.querySelector("#admEntry");
+function detach(){
+ var b=document.querySelector("#admEntry");
+ if(b){admBtn=b;b.remove();}
+}
+detach();
+/* If anything re-adds the row later, remove it again (keep the node:
+   its click handler is what opens the PIN screen for Habib). */
+try{
+ new MutationObserver(function(){detach();fixVersion();})
+  .observe(document.body,{childList:true,subtree:true});
+}catch(e){}
+setInterval(function(){detach();fixVersion();},700);
+
+/* About-the-app page now says version 15 in all three languages. */
+function fixVersion(){
+ var body=document.querySelector("#noorSubBody");
+ if(!body)return;
+ var walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);
+ var n;
+ while((n=walker.nextNode())){
+  if(/الإصدار 14|Version 14/.test(n.nodeValue))
+   n.nodeValue=n.nodeValue.replace("الإصدار 14","الإصدار 15").replace("Version 14","Version 15");
+ }
+}
+
+/* Secret gesture: 5 quick taps on the نور NOOR title of عن التطبيق. */
+var APP_TITLES=["عن التطبيق","À propos de l'application","About the app"];
+var taps=0,lastTap=0;
+document.addEventListener("click",function(e){
+ var h3=e.target&&e.target.closest?e.target.closest("#noorSubBody .ncard h3"):null;
+ if(!h3)return;
+ var title=document.querySelector("#noorSubTitle");
+ if(!title||APP_TITLES.indexOf(title.textContent.trim())===-1)return;
+ if(h3.textContent.indexOf("NOOR")===-1)return;
+ var now=Date.now();
+ taps=(now-lastTap>1500)?1:taps+1;
+ lastTap=now;
+ if(taps>=5){
+  taps=0;lastTap=0;
+  if(admBtn)admBtn.click();
+ }
+},true);
+})();
+</script>
