@@ -171,7 +171,7 @@ function renderRows(){
 renderRows();
 
 /* ---------- brand chips in category page ---------- */
-var BRANDS=["Apple","HONOR","Samsung","Xiaomi","TECNO","Anker","HP"];
+var BRANDS=["Apple","HONOR","Samsung","Xiaomi","TECNO","Anker","Mcdodo","HP"];
 function renderBrandChips(){
  var tools=document.querySelector("#v29Tools")||document.querySelector("#products .tools");
  if(!tools||document.querySelector("#v30BrandChips"))return;
