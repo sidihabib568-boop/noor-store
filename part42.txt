@@ -324,7 +324,7 @@ if(typeof cardHTML==="function"){
 var BUNDLE=[
  {id:27,key:"accStd",price:50,label:"عادي"},
  {id:27,key:"accHi",price:100,label:"جودة عالية"},
- {id:25,key:null,price:500,label:""},
+ {id:25,key:null,price:650,label:""},
  {id:26,key:null,price:1000,label:""}
 ];
 function detailPrice(p){
