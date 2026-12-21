@@ -1,0 +1,154 @@
+<script>
+/* ===== NOOR v28 (2026-12-21): priced phones on the homepage.
+   Habib: «قم بإضافة الهواتف التي عليها أسعار على الصفحة الرئيسية».
+   Section right after the hero, before promos/brands tiles, with the
+   9 phones he priced (ids below). Everything is read live from the
+   product data (name, real-color photo, badge, storages,
+   storagePrices/price), so a future price sync or Habib's own admin
+   edit updates this section too — no hard-coded prices here.
+   iPhone 11 shows its honest starting price (64GB) with both
+   storages; HONOR 200 Pro storage was never stated, so the card
+   asks to confirm it on WhatsApp instead of inventing one.
+   Tap opens the normal detail page (colors/storage/cart as v27).
+   Homepage/categories separation preserved: the section mirrors
+   #best's page-hidden state, so it never shows on التصنيفات. */
+(function(){
+"use strict";
+var IDS=[2,301,4,5,6,7,8,11,15];
+var T={
+ ar:{title:"هواتف بأسعار اليوم",
+     sub:"أسعار حقيقية من محل screen phone — سوق ماتل. اضغط على الهاتف لاختيار اللون والذاكرة.",
+     from:"ابتداءً من ",cur:" أوقية",used:"مستعمل",nw:"جديد",arrived:"وصل حديثاً",
+     confirmStorage:"أكّد الذاكرة على واتساب",view:"عرض الهاتف"},
+ fr:{title:"Téléphones avec prix du jour",
+     sub:"Prix réels du magasin screen phone — Souk Mattel. Touchez un téléphone pour choisir la couleur et le stockage.",
+     from:"dès ",cur:" MRU",used:"Occasion",nw:"Neuf",arrived:"Nouveau",
+     confirmStorage:"Stockage à confirmer sur WhatsApp",view:"Voir le téléphone"},
+ en:{title:"Phones with today's prices",
+     sub:"Real prices from the screen phone shop — Souk Mattel. Tap a phone to choose its color and storage.",
+     from:"from ",cur:" MRU",used:"Used",nw:"New",arrived:"Just arrived",
+     confirmStorage:"Confirm storage on WhatsApp",view:"View phone"}
+};
+function lang(){
+ var l=document.documentElement.lang;
+ if(l==="fr"||l==="en")return l;
+ try{var s=JSON.parse(localStorage.getItem("noorLang")||'"ar"');
+     if(s==="fr"||s==="en")return s;}catch(e){}
+ return "ar";
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+ return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function prod(id){
+ if(typeof PRODUCTS==="undefined")return null;
+ return PRODUCTS.filter(function(x){return String(x.id)===String(id)})[0]||null;
+}
+function priceInfo(p){
+ var vals=[],keys=[];
+ if(p.storagePrices){
+  Object.keys(p.storagePrices).forEach(function(k){
+   var v=+p.storagePrices[k];
+   if(!isNaN(v)&&v>0){vals.push(v);keys.push(k)}
+  });
+ }
+ keys.sort(function(a,b){return parseInt(a,10)-parseInt(b,10)});
+ if(vals.length)
+  return{min:Math.min.apply(null,vals),max:Math.max.apply(null,vals),keys:keys};
+ if(p.price!=null&&p.price!==""&&!isNaN(+p.price)&&+p.price>0)
+  return{min:+p.price,max:+p.price,keys:(p.storages||[]).slice()};
+ return null;
+}
+function badgeText(p,t){
+ var b=p.badge||"";
+ if(b.indexOf("مستعمل")>-1)return t.used;
+ if(b.indexOf("وصل حديثاً")>-1)return t.arrived;
+ if(b.indexOf("جديد")>-1)return t.nw;
+ return "";
+}
+function cardHTML28(p,t){
+ var info=priceInfo(p); if(!info)return "";
+ var img=(p.colors&&p.colors[0]&&p.colors[0].img)||p.img||"";
+ var badge=badgeText(p,t);
+ var price=(info.min<info.max?t.from:"")+
+   Number(info.min).toLocaleString("en-US")+t.cur;
+ var stor=info.keys.length?info.keys.join(" · "):t.confirmStorage;
+ return '<article class="card pp-card">'
+  +'<div class="ph pp-ph" data-open="'+p.id+'" role="button" tabindex="0" aria-label="'+esc(p.name)+'">'
+  +(badge?'<span class="badge'+(badge===t.used?" used":"")+'">'+esc(badge)+'</span>':"")
+  +(img?'<img src="'+img+'" alt="'+esc(p.name)+'" loading="lazy">':"")
+  +'</div>'
+  +'<div class="bd"><span class="brandline">'+esc(p.brand)+'</span>'
+  +'<h3 data-open="'+p.id+'" style="cursor:pointer">'+esc(p.name)+'</h3>'
+  +'<div class="meta pp-stor">'+esc(stor)+'</div>'
+  +'<div class="pp-price">'+esc(price)+'</div></div>'
+  +'<button class="add pp-view" data-open="'+p.id+'">'+esc(t.view)+'</button>'
+  +'</article>';
+}
+var st=document.createElement("style");
+st.id="noor-v28-style";
+st.textContent=
+ "#pricedPhones{padding:26px 0 6px}"
+ +"#pricedPhones .pp-sub{color:var(--muted);font-size:13.5px;line-height:1.9;margin:-8px 0 16px}"
+ +"#pricedPhones .pp-ph{background:#fff}"
+ +"#pricedPhones .pp-ph img{object-fit:contain;object-position:center}"
+ +"#pricedPhones .pp-stor{font-weight:700}"
+ +"#pricedPhones .pp-price{margin-top:auto;padding-top:8px;font-weight:800;"
+ +"font-size:17px;color:var(--ink)}"
+ +"#pricedPhones .pp-view{width:calc(100% - 28px)}";
+document.head.appendChild(st);
+
+var sec=document.createElement("section");
+sec.id="pricedPhones";
+var hero=document.querySelector(".hero");
+var best=document.querySelector("#best");
+if(hero&&hero.parentNode)hero.parentNode.insertBefore(sec,hero.nextSibling);
+else if(best&&best.parentNode)best.parentNode.insertBefore(sec,best);
+else document.body.appendChild(sec);
+
+function render(){
+ var t=T[lang()];
+ var cards=IDS.map(function(id){
+   var p=prod(id);
+   if(!p||p.hidden||p.deleted||p.soon)return "";
+   return cardHTML28(p,t);
+ }).join("");
+ sec.innerHTML='<div class="wrap">'
+  +'<div class="sec-head"><h2>'+esc(t.title)+'</h2></div>'
+  +'<p class="pp-sub">'+esc(t.sub)+'</p>'
+  +'<div class="grid" id="pricedGrid">'+cards+'</div></div>';
+ syncVis();
+}
+function syncVis(){
+ if(best)sec.classList.toggle("noor-page-hidden",
+   best.classList.contains("noor-page-hidden"));
+}
+render();
+if(best)new MutationObserver(syncVis).observe(best,
+ {attributes:true,attributeFilter:["class"]});
+new MutationObserver(function(){render()}).observe(document.documentElement,
+ {attributes:true,attributeFilter:["lang"]});
+setTimeout(render,600);
+
+/* ---------- version 28 ---------- */
+var busy=false;
+function bump(){
+ if(busy||!document.body)return; busy=true;
+ try{
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+  while((n=w.nextNode())){
+   if(/الإصدار 27|Version 27/.test(n.nodeValue))
+    n.nodeValue=n.nodeValue.replace(/الإصدار 27/g,"الإصدار 28")
+                           .replace(/Version 27/g,"Version 28");
+  }
+ }catch(e){}
+ busy=false;
+}
+bump();
+var timer=null;
+new MutationObserver(function(){
+ if(busy)return;
+ clearTimeout(timer);timer=setTimeout(bump,60);
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
+setTimeout(bump,600);setTimeout(bump,1800);
+window.__noorV28={pricedIds:IDS.slice()};
+})();
+</script>
