@@ -1,0 +1,233 @@
+<script>
+/* ===== NOOR v30 (2026-12-21): second Wafi video additions.
+   Habib sent a second recording of «عالم وافي»: long homepage with
+   trust tiles, «وصل حديثاً» and «مستعمل مفحوص ومضمون» rows,
+   category subcategory + brand chips, account page list, dedicated
+   latest-iPhone tab, skeleton/empty states.
+   Adapted honestly to NOOR: trust tiles say delivery by distance,
+   Bankily/Sedad prepaid, WhatsApp support, inspect before buying
+   (no invented 24/7 or returns promise); «وصل حديثاً» and used rows
+   use only Habib's real priced phones (used 16 Pro Max keeps its
+   stated one-week warranty, 15 Pro Max used as he priced it);
+   brand chips filter the category grid; account list keeps NOOR's
+   real pages with NO fake sign-in (email accounts deferred by
+   Habib: «ليس الآن سنقوم به بعد»); bottom-nav «أحدث آيفون» tab
+   already exists and is kept. Prices read live from product data. */
+(function(){
+"use strict";
+var T={
+ ar:{cur:" أوقية",from:"ابتداءً من ",add:"أضف إلى السلة",
+  trust:[["🚚","توصيل حسب المسافة","الرسوم والمدة حسب بُعدك"],
+   ["💳","دفع آمن","بنكيلي والسداد قبل الاستلام"],
+   ["💬","دعم واتساب","راسلنا للطلب والاستفسار"],
+   ["🔍","افحص قبل الشراء","في محل screen phone سوق ماتل"]],
+  newTitle:"وصل حديثاً",usedTitle:"مستعمل مفحوص ومضمون",
+  usedSub:"هواتف مستعملة بأسعار حقيقية من محل screen phone — سوق ماتل.",
+  brandAll:"الكل",confirmStorage:"أكّد الذاكرة على واتساب",
+  welcome:"مرحباً بك في نور 👋",
+  welcomeSub:"تصفّح، قارن، احفظ المفضلة، واطلب عبر واتساب — دون حساب."},
+ fr:{cur:" MRU",from:"dès ",add:"Ajouter au panier",
+  trust:[["🚚","Livraison selon distance","Frais et délai selon votre adresse"],
+   ["💳","Paiement sûr","Bankily et Sedad avant livraison"],
+   ["💬","Support WhatsApp","Écrivez-nous pour commander"],
+   ["🔍","Inspectez avant d'acheter","Au magasin screen phone, Souk Mattel"]],
+  newTitle:"Nouveautés",usedTitle:"Occasion vérifiée et garantie",
+  usedSub:"Téléphones d'occasion à prix réels, magasin screen phone — Souk Mattel.",
+  brandAll:"Tout",confirmStorage:"Stockage à confirmer sur WhatsApp",
+  welcome:"Bienvenue chez NOOR 👋",
+  welcomeSub:"Parcourez, comparez, gardez vos favoris et commandez via WhatsApp — sans compte."},
+ en:{cur:" MRU",from:"from ",add:"Add to cart",
+  trust:[["🚚","Delivery by distance","Fee and time depend on your address"],
+   ["💳","Safe payment","Bankily and Sedad before delivery"],
+   ["💬","WhatsApp support","Message us to order or ask"],
+   ["🔍","Inspect before buying","At the screen phone shop, Souk Mattel"]],
+  newTitle:"Just arrived",usedTitle:"Inspected used, guaranteed",
+  usedSub:"Used phones at real prices from the screen phone shop — Souk Mattel.",
+  brandAll:"All",confirmStorage:"Confirm storage on WhatsApp",
+  welcome:"Welcome to NOOR 👋",
+  welcomeSub:"Browse, compare, save favorites and order on WhatsApp — no account needed."}
+};
+function lang(){
+ var l=document.documentElement.lang;
+ if(l==="fr"||l==="en")return l;
+ try{var s=JSON.parse(localStorage.getItem("noorLang")||'"ar"');
+     if(s==="fr"||s==="en")return s;}catch(e){}
+ return "ar";
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+ return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function prod(id){
+ if(typeof PRODUCTS==="undefined")return null;
+ return PRODUCTS.filter(function(x){return String(x.id)===String(id)})[0]||null;
+}
+function priceInfo(p){
+ var vals=[],keys=[];
+ if(p&&p.storagePrices)Object.keys(p.storagePrices).forEach(function(k){
+  var v=+p.storagePrices[k];if(!isNaN(v)&&v>0){vals.push(v);keys.push(k)}});
+ keys.sort(function(a,b){return parseInt(a,10)-parseInt(b,10)});
+ if(vals.length)return{min:Math.min.apply(null,vals),max:Math.max.apply(null,vals),keys:keys};
+ if(p&&p.price!=null&&p.price!==""&&!isNaN(+p.price)&&+p.price>0)
+  return{min:+p.price,max:+p.price,keys:(p.storages||[]).slice()};
+ return null;
+}
+function fmt(n,t){return Number(n).toLocaleString("en-US")+t.cur}
+function imgOf(p){return (p&&p.colors&&p.colors[0]&&p.colors[0].img)||(p&&p.img)||""}
+function card(p,t){
+ var info=priceInfo(p);if(!info)return"";
+ var img=imgOf(p);
+ var dots=(p.colors&&p.colors.length)
+  ?'<div class="dots-row">'+p.colors.slice(0,4).map(function(c){
+    return '<i title="'+esc(c.name)+'" style="background:'+esc(c.css||"#888")+'"></i>'}).join("")+"</div>":"";
+ var stor=info.keys.length?info.keys.join(" · "):t.confirmStorage;
+ return '<article class="card v29-card v30-card">'
+  +'<div class="ph" data-open="'+p.id+'" role="button" tabindex="0" aria-label="'+esc(p.name)+'">'
+  +(p.badge?'<span class="badge'+(String(p.badge).indexOf("مستعمل")>-1?" used":"")+'">'+esc(p.badge)+"</span>":"")
+  +(img?'<img src="'+img+'" alt="'+esc(p.name)+'" loading="lazy">':"")+"</div>"
+  +'<div class="bd"><span class="brandline">'+esc(p.brand)+"</span>"
+  +'<h3 data-open="'+p.id+'" style="cursor:pointer">'+esc(p.name)+"</h3>"
+  +dots+'<div class="meta">'+esc(stor)+"</div>"
+  +'<div class="v29-price">'+esc((info.min<info.max?t.from:"")+fmt(info.min,t))+"</div></div>"
+  +'<button class="add" data-add="'+p.id+'">'+esc(t.add)+"</button></article>";
+}
+
+var st=document.createElement("style");st.id="noor-v30-style";
+st.textContent=
+ "#v30Trust{padding:6px 0 2px}"
+ +"#v30Trust .v30-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;max-width:1120px;margin:0 auto;padding:2px 16px 12px}"
+ +"@media(min-width:760px){#v30Trust .v30-tiles{grid-template-columns:repeat(4,1fr)}}"
+ +"#v30Trust .v30-tile{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px 12px;text-align:center;color:var(--ink)}"
+ +"#v30Trust .v30-tile .ic{font-size:25px;display:block;margin-bottom:6px}"
+ +"#v30Trust .v30-tile b{display:block;font-size:14px;line-height:1.6}"
+ +"#v30Trust .v30-tile small{display:block;color:var(--muted);font-size:12px;line-height:1.7;margin-top:2px}"
+ +".v30-rowsec{padding:18px 0 2px}"
+ +".v30-rowsec .v30-sub{color:var(--muted);font-size:13.5px;line-height:1.9;margin:-8px 0 14px}"
+ +".v30-hrow{display:flex;gap:12px;overflow-x:auto;padding:2px 16px 14px;scrollbar-width:none;max-width:1120px;margin:0 auto}"
+ +".v30-hrow::-webkit-scrollbar{display:none}"
+ +".v30-hrow .v30-card{min-width:196px;max-width:196px}"
+ +".v30-hrow .v30-card .ph{background:#fff}"
+ +".v30-hrow .v30-card .ph img{object-fit:contain;object-position:center}"
+ +"#v30BrandChips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 11px;scrollbar-width:none}"
+ +"#v30BrandChips::-webkit-scrollbar{display:none}"
+ +"#v30BrandChips button{flex:none;white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:99px;padding:8px 16px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}"
+ +"#v30BrandChips button.on{background:var(--blue);border-color:var(--blue);color:#fff}"
+ /* skeleton shimmer behind product photos while they load */
+ +".card .ph{background:linear-gradient(100deg,var(--panel2) 40%,var(--panel) 50%,var(--panel2) 60%);background-size:200% 100%;animation:v30shim 1.4s infinite}"
+ +"@keyframes v30shim{to{background-position:-200% 0}}"
+ +"@media(prefers-reduced-motion:reduce){.card .ph{animation:none}}";
+document.head.appendChild(st);
+
+var best=document.querySelector("#best");
+function mirrorHome(el){
+ function sync(){if(best)el.classList.toggle("noor-page-hidden",
+  best.classList.contains("noor-page-hidden"))}
+ sync();
+ if(best)new MutationObserver(sync).observe(best,{attributes:true,attributeFilter:["class"]});
+}
+function homeSection(id,afterEl){
+ var sec=document.createElement("section");sec.id=id;
+ if(afterEl&&afterEl.parentNode)afterEl.parentNode.insertBefore(sec,afterEl.nextSibling);
+ else if(best&&best.parentNode)best.parentNode.insertBefore(sec,best);
+ else document.body.appendChild(sec);
+ mirrorHome(sec);return sec;
+}
+
+/* ---------- trust tiles (honest wording) ---------- */
+var catsSec=document.querySelector("#v29Cats");
+var trustSec=homeSection("v30Trust",catsSec);
+function renderTrust(){
+ var t=T[lang()];
+ trustSec.innerHTML='<div class="v30-tiles">'
+  +t.trust.map(function(x){
+   return '<div class="v30-tile"><span class="ic">'+x[0]+"</span><b>"
+    +esc(x[1])+"</b><small>"+esc(x[2])+"</small></div>"}).join("")
+  +"</div>";
+ /* fix older home tiles that promised 24/7 / easy returns */
+ document.querySelectorAll("#homeExtra .tile").forEach(function(el,i){
+  var x=t.trust[i];if(!x)return;
+  el.innerHTML='<span class="ic">'+x[0]+"</span>"+esc(x[1])
+   +"<small>"+esc(x[2])+"</small>";
+ });
+}
+renderTrust();
+
+/* ---------- وصل حديثاً + مستعمل مفحوص rows ---------- */
+var newSec=homeSection("v30New",best);
+newSec.className="v30-rowsec";
+var usedSec=homeSection("v30Used",newSec);
+usedSec.className="v30-rowsec";
+function renderRows(){
+ var t=T[lang()];
+ var newIds=[2,15,11,22];
+ newSec.innerHTML='<div class="wrap sec-head"><h2>'+esc(t.newTitle)+'</h2></div>'
+  +'<div class="v30-hrow">'
+  +newIds.map(function(id){var p=prod(id);
+    return(p&&!p.hidden&&!p.deleted)?card(p,t):""}).join("")+"</div>";
+ usedSec.innerHTML='<div class="wrap sec-head"><h2>'+esc(t.usedTitle)+'</h2></div>'
+  +'<div class="wrap"><p class="v30-sub">'+esc(t.usedSub)+"</p></div>"
+  +'<div class="v30-hrow">'
+  +[301,4].map(function(id){var p=prod(id);
+    return(p&&!p.hidden&&!p.deleted)?card(p,t):""}).join("")+"</div>";
+}
+renderRows();
+
+/* ---------- brand chips in category page ---------- */
+var BRANDS=["Apple","HONOR","Samsung","Xiaomi","TECNO","Anker","HP"];
+function renderBrandChips(){
+ var tools=document.querySelector("#v29Tools")||document.querySelector("#products .tools");
+ if(!tools||document.querySelector("#v30BrandChips"))return;
+ var t=T[lang()];
+ var div=document.createElement("div");div.id="v30BrandChips";
+ div.innerHTML='<button type="button" data-v30brand="" class="on">'+esc(t.brandAll)+"</button>"
+  +BRANDS.map(function(b){
+    return '<button type="button" data-v30brand="'+b+'">'+b+"</button>"}).join("");
+ tools.parentNode.insertBefore(div,tools);
+ div.addEventListener("click",function(e){
+  var b=e.target.closest("[data-v30brand]");if(!b)return;
+  div.querySelectorAll("button").forEach(function(x){
+   x.classList.toggle("on",x===b)});
+  var sel=document.querySelector("#v29BrandSel");
+  if(sel){sel.value=b.dataset.v30brand;
+   sel.dispatchEvent(new Event("change"));}
+ });
+}
+renderBrandChips();setTimeout(renderBrandChips,800);
+
+/* ---------- account: no fake sign-in ---------- */
+function fixAccount(){
+ var t=T[lang()];
+ var hero=document.querySelector("#accountPage .acct-hero");
+ if(!hero)return;
+ var h=hero.querySelector("h2"),p=hero.querySelector("p");
+ if(h)h.textContent=t.welcome;
+ if(p)p.textContent=t.welcomeSub;
+}
+fixAccount();setTimeout(fixAccount,800);
+
+/* ---------- language re-render + version 30 ---------- */
+new MutationObserver(function(){
+ renderTrust();renderRows();fixAccount();
+ var old=document.querySelector("#v30BrandChips");
+ if(old){old.remove();renderBrandChips()}
+}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+var busy=false;
+function bump(){
+ if(busy||!document.body)return;busy=true;
+ try{
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+  while((n=w.nextNode())){
+   if(/الإصدار 29|Version 29/.test(n.nodeValue))
+    n.nodeValue=n.nodeValue.replace(/الإصدار 29/g,"الإصدار 30")
+     .replace(/Version 29/g,"Version 30");
+  }
+ }catch(e){}
+ busy=false;
+}
+bump();
+var bt=null;
+new MutationObserver(function(){
+ if(busy)return;clearTimeout(bt);bt=setTimeout(bump,60);
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
+setTimeout(bump,600);setTimeout(bump,1800);
+window.__noorV30=true;
+})();
+</script>
