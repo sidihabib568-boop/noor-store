@@ -1,0 +1,287 @@
+<script>
+/* ===== NOOR v35 (2026-12-21): fix brand filter, price sort, used filter.
+   Habib's test video: Mcdodo/WHOOP/JBQ/oraimo brand chips highlighted
+   but the grid did not change; «ترتيب السعر لا يعمل وتصفية المستعمل
+   المفحوص اجعل كلاهما تعمل».
+   Root causes found in the assembled app:
+   1) The v29 brand dropdown options were built before products
+      302-325 existed, so chips for Mcdodo/WHOOP/JBQ/oraimo set the
+      select to a value with no matching option (= "" = no filter).
+      Anker/HP already existed, so they worked.
+   2) An older layer replaced visibleProducts() outright, dropping
+      sortMode/filterMode, so the original ⇅ الترتيب and ⚙ تصفية
+      (العروض/المستعمل المفحوص) buttons changed their label only.
+   3) Used placeholders 101/102/103 (unpriced, invented) sat in the
+      used category beside Habib's real used phones 301 + 4.
+   Fix: one filter state here (brand + sort + all/offers/used)
+   applied last in visibleProducts; brand dropdown + chips rebuilt
+   from the live catalog (every brand present) and kept in sync;
+   old sort/filter buttons wired to the same state; price sort uses
+   min storage price, unpriced «اتصل لمعرفة السعر» last both ways;
+   placeholders 101-103 hidden unless Habib edited them himself;
+   homepage used sections show 301+4 and tap through to the used
+   category. Everything else preserved. */
+(function(){
+"use strict";
+var state={brand:"",sort:"name",filter:"all"};
+var T={
+ ar:{sort:"⇅ الترتيب: ",name:"الاسم",asc:"السعر من الأقل",desc:"السعر من الأعلى",
+     filter:"⚙ تصفية: ",all:"الكل",offers:"العروض",used:"المستعمل المفحوص",
+     brandAll:"الكل",viewUsed:"عرض الهواتف المستعملة"},
+ fr:{sort:"⇅ Tri : ",name:"nom",asc:"prix croissant",desc:"prix décroissant",
+     filter:"⚙ Filtre : ",all:"tout",offers:"offres",used:"occasion vérifiée",
+     brandAll:"Tout",viewUsed:"Voir l'occasion"},
+ en:{sort:"⇅ Sort: ",name:"name",asc:"price low to high",desc:"price high to low",
+     filter:"⚙ Filter: ",all:"all",offers:"offers",used:"inspected used",
+     brandAll:"All",viewUsed:"View used phones"}
+};
+function lang(){
+ var l=document.documentElement.lang;
+ if(l==="fr"||l==="en")return l;
+ try{var s=JSON.parse(localStorage.getItem("noorLang")||'"ar"');
+     if(s==="fr"||s==="en")return s;}catch(e){}
+ return "ar";
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+ return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function canon(b){return String(b||"").trim().toLowerCase()}
+function minPrice(p){
+ var vals=[];
+ if(p&&p.storagePrices)Object.keys(p.storagePrices).forEach(function(k){
+  var v=+p.storagePrices[k];if(!isNaN(v)&&v>0)vals.push(v)});
+ if(vals.length)return Math.min.apply(null,vals);
+ if(p&&p.price!=null&&p.price!==""&&!isNaN(+p.price)&&+p.price>0)return +p.price;
+ return null;
+}
+function isUsed(p){
+ return !!p&&(((p.groups||[]).indexOf("used")>-1)||
+   (p.badge&&String(p.badge).indexOf("مستعمل")>-1));
+}
+
+/* ---- hide invented used placeholders; keep Habib's real used ---- */
+var ovEdits={};
+try{var ov=JSON.parse(localStorage.getItem("noorAdminOverridesV1")||"{}");
+    if(ov&&ov.edits)ovEdits=ov.edits;}catch(e){}
+if(typeof PRODUCTS!=="undefined"){
+ [101,102,103].forEach(function(id){
+  if(ovEdits[id]||ovEdits[String(id)])return; /* Habib's own edit wins */
+  var p=PRODUCTS.filter(function(x){return x.id===id})[0];
+  if(p)p.hidden=true;
+ });
+ [301,4].forEach(function(id){
+  var p=PRODUCTS.filter(function(x){return x.id===id})[0];
+  if(!p)return;
+  if(!p.groups)p.groups=["phones","apple"];
+  if(p.groups.indexOf("used")===-1)p.groups.push("used");
+  if(!p.badge&&!(ovEdits[id]&&ovEdits[id].badge))p.badge="مستعمل مفحوص ومضمون";
+ });
+}
+
+/* ---- the one filter state, applied last ---- */
+if(typeof visibleProducts==="function"){
+ var _vis35=visibleProducts;
+ visibleProducts=function(){
+  var list=_vis35().slice();
+  if(state.brand)list=list.filter(function(p){
+   return canon(p.brand)===canon(state.brand)});
+  if(state.filter==="used")list=list.filter(isUsed);
+  else if(state.filter==="offers")list=list.filter(function(p){
+   return p.badge&&String(p.badge).indexOf("عروض")>-1});
+  list.sort(function(a,b){
+   if(state.sort==="asc"||state.sort==="desc"){
+    var pa=minPrice(a),pb=minPrice(b);
+    if(pa==null&&pb==null)return String(a.name).localeCompare(String(b.name));
+    if(pa==null)return 1;   /* unpriced last in both directions */
+    if(pb==null)return -1;
+    return (state.sort==="asc"?pa-pb:pb-pa)||
+      String(a.name).localeCompare(String(b.name));
+   }
+   return String(a.name).localeCompare(String(b.name));
+  });
+  return list;
+ };
+}
+function rerender(){try{if(typeof renderGrid==="function")renderGrid()}catch(e){}}
+
+/* ---- brand list from the live catalog ---- */
+var PREF=["Apple","Samsung","HONOR","Xiaomi","TECNO","Anker","Mcdodo",
+          "WHOOP","JBQ","oraimo","HP","unipha","CREATIVE","CREATIVE PULOKA",
+          "FASHION CASE","CERAMIC FILM","TEMPERED GLASS","ESD ARMOR","NOOR"];
+function brandList(){
+ var seen={},out=[];
+ if(typeof PRODUCTS!=="undefined")PRODUCTS.forEach(function(p){
+  if(p.soon||p.hidden||p.deleted||!p.brand)return;
+  var k=canon(p.brand);
+  if(!seen[k]){seen[k]=String(p.brand).trim();out.push(seen[k])}
+ });
+ out.sort(function(a,b){
+  var ia=PREF.findIndex(function(x){return canon(x)===canon(a)});
+  var ib=PREF.findIndex(function(x){return canon(x)===canon(b)});
+  if(ia===-1)ia=99;if(ib===-1)ib=99;
+  return ia-ib||a.localeCompare(b);
+ });
+ return out;
+}
+function paintButtons(){
+ var t=T[lang()];
+ var sb=document.querySelector("#sortBtn");
+ if(sb)sb.textContent=t.sort+t[state.sort];
+ var fb=document.querySelector("#filterBtn");
+ if(fb)fb.textContent=t.filter+t[state.filter];
+}
+function syncUI(){
+ var sel=document.querySelector("#v29BrandSel");
+ if(sel&&sel.value!==state.brand)sel.value=state.brand;
+ var ssel=document.querySelector("#v29SortSel");
+ if(ssel&&ssel.value!==state.sort)ssel.value=state.sort;
+ document.querySelectorAll("#v30BrandChips [data-v30brand]").forEach(function(b){
+  b.classList.toggle("on",canon(b.dataset.v30brand)===canon(state.brand))});
+ paintButtons();
+}
+function rebuildBrands(){
+ var brands=brandList(),t=T[lang()];
+ var sel=document.querySelector("#v29BrandSel");
+ if(sel){
+  var want=[""].concat(brands).join("|");
+  if(sel.dataset.v35!==want){
+   sel.dataset.v35=want;
+   sel.innerHTML='<option value="">'+esc(t.brandAll==="الكل"?"كل العلامات":t.brandAll)+"</option>"
+    +brands.map(function(b){
+      return '<option value="'+esc(b)+'">'+esc(b)+"</option>"}).join("");
+  }
+ }
+ var chips=document.querySelector("#v30BrandChips");
+ if(chips){
+  var want2=[""].concat(brands).join("|");
+  if(chips.dataset.v35!==want2){
+   chips.dataset.v35=want2;
+   chips.innerHTML='<button type="button" data-v30brand="">'+esc(t.brandAll)+"</button>"
+    +brands.map(function(b){
+      return '<button type="button" data-v30brand="'+esc(b)+'">'+esc(b)+"</button>"}).join("");
+  }
+ }
+ syncUI();
+}
+function setBrand(b){
+ state.brand=b||"";
+ /* keep the v29 layer's internal brand in sync too */
+ var sel=document.querySelector("#v29BrandSel");
+ if(sel&&sel.value!==state.brand){
+  sel.value=state.brand;
+  sel.dispatchEvent(new Event("change"));
+ }
+ syncUI();rerender();
+}
+function setSort(s){
+ state.sort=s;
+ var ssel=document.querySelector("#v29SortSel");
+ if(ssel&&ssel.value!==s){
+  ssel.value=s;
+  ssel.dispatchEvent(new Event("change"));
+ }
+ syncUI();rerender();
+}
+function setFilter(f){state.filter=f;syncUI();rerender()}
+
+/* dropdowns (v29 handlers also fire; state stays identical) */
+document.addEventListener("change",function(e){
+ if(e.target.id==="v29BrandSel"){state.brand=e.target.value;syncUI();rerender()}
+ if(e.target.id==="v29SortSel"){state.sort=e.target.value;syncUI();rerender()}
+});
+/* brand chips + homepage brand row + old sort/filter buttons */
+document.addEventListener("click",function(e){
+ var chip=e.target.closest("[data-v30brand]");
+ if(chip){e.stopPropagation();setBrand(chip.dataset.v30brand);return}
+ var br=e.target.closest("[data-brand]");
+ if(br){
+  e.stopPropagation();
+  try{query="";}catch(err){}
+  var si=document.querySelector("#search");if(si)si.value="";
+  try{activeCat=null;}catch(err){}
+  var title=document.querySelector("#productsTitle");
+  if(title)title.textContent=br.dataset.brand;
+  setBrand(br.dataset.brand);
+  return;
+ }
+ if(e.target.closest("#sortBtn")){
+  e.stopPropagation();
+  setSort(state.sort==="name"?"asc":state.sort==="asc"?"desc":"name");
+  return;
+ }
+ if(e.target.closest("#filterBtn")){
+  e.stopPropagation();
+  setFilter(state.filter==="all"?"offers":state.filter==="offers"?"used":"all");
+  return;
+ }
+},true);
+
+/* ---- homepage used sections: real phones + tap-through ---- */
+function fixUsedSections(){
+ var t=T[lang()];
+ var old=document.querySelector("#usedSec .hrow");
+ if(old&&typeof cardHTML==="function"&&typeof PRODUCTS!=="undefined"){
+  var html=[301,4].map(function(id){
+   var p=PRODUCTS.filter(function(x){return x.id===id})[0];
+   return(p&&!p.hidden&&!p.deleted)?cardHTML(p):""}).join("");
+  if(html&&old.dataset.v35!==html.length+""){
+   old.dataset.v35=html.length+"";old.innerHTML=html;
+  }
+ }
+ [["#v30Used"],["#usedSec"]].forEach(function(selArr){
+  var sec=document.querySelector(selArr[0]);if(!sec)return;
+  var head=sec.querySelector(".sec-head")||sec.querySelector("h2");
+  if(!head||sec.querySelector("[data-v35used]"))return;
+  var btn=document.createElement("button");
+  btn.type="button";btn.dataset.v35used="1";btn.dataset.wcat2="used";
+  btn.textContent=t.viewUsed+" ›";
+  btn.style.cssText="border:1px solid var(--line);background:var(--panel);"+
+   "color:var(--blue2);border-radius:99px;padding:7px 15px;font:inherit;"+
+   "font-weight:800;font-size:13px;cursor:pointer;margin-inline-start:10px";
+  head.appendChild(btn);
+ });
+}
+
+/* ---- keep everything rebuilt/synced across re-renders ---- */
+function maintain(){
+ rebuildBrands();fixUsedSections();paintButtons();
+ /* direct listeners too, in case a re-render replaced the selects */
+ var sel=document.querySelector("#v29BrandSel");
+ if(sel&&!sel.dataset.v35bound){sel.dataset.v35bound="1";
+  sel.addEventListener("change",function(){
+   state.brand=sel.value;syncUI();rerender()});}
+ var ssel=document.querySelector("#v29SortSel");
+ if(ssel&&!ssel.dataset.v35bound){ssel.dataset.v35bound="1";
+  ssel.addEventListener("change",function(){
+   state.sort=ssel.value;syncUI();rerender()});}
+}
+maintain();
+setTimeout(maintain,700);setTimeout(maintain,1800);
+setInterval(maintain,2500);
+new MutationObserver(function(){setTimeout(maintain,60)})
+ .observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+rerender();
+
+/* ---- version 35 ---- */
+var busy=false;
+function bump(){
+ if(busy||!document.body)return;busy=true;
+ try{
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+  while((n=w.nextNode())){
+   if(/الإصدار 34|Version 34/.test(n.nodeValue))
+    n.nodeValue=n.nodeValue.replace(/الإصدار 34/g,"الإصدار 35")
+     .replace(/Version 34/g,"Version 35");
+  }
+ }catch(e){}
+ busy=false;
+}
+bump();
+var bt=null;
+new MutationObserver(function(){
+ if(busy)return;clearTimeout(bt);bt=setTimeout(bump,60);
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
+setTimeout(bump,600);setTimeout(bump,1800);
+window.__noorV35={state:state,setBrand:setBrand,setSort:setSort,
+ setFilter:setFilter,brandList:brandList};
+})();
+</script>
