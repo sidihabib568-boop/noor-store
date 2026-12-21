@@ -1,0 +1,175 @@
+<script>
+/* ===== NOOR v25 (2026-12-21): Habib's real price list applied.
+   Source: price-list-received-2026-12-21.md (sent by Habib 2026-12-21).
+   Only products he priced get a price; everything he left blank stays
+   «اتصل لمعرفة السعر». Quantities shown only where he gave them.
+   New/used marked only where he stated it (A55 new; 16/15 Pro Max used).
+   Used 16 Pro Max (id 301, his exact photo kept): 30,000 -> 33,000 MRU,
+   all colors, 256GB; quantity not stated, so stock cleared (was 1 for
+   the single gold unit) instead of inventing a number.
+   Shop address added where customers look: screen phone — سوق ماتل.
+   Delivery fee and time depend on the customer's distance.
+   WhatsApp order number and Bankily/Sedad payment unchanged.
+   Hidden admin, themes, languages, notifications, favorites/compare and
+   all localStorage keys preserved. If Habib edited a field himself in
+   the admin panel (local overrides), his edit wins over this list. */
+(function(){
+"use strict";
+var UPDATES={
+ 2:{price:60000,stock:10,storages:["256GB"],
+    desc:"ذاكرة 256GB، شريحة SIM. الكمية المتوفرة: 10. اطلب عبر واتساب أو أضف إلى السلة."},
+ 301:{name:"iPhone 16 Pro Max مستعمل",price:33000,stock:null,colors:[],
+    storages:["256GB"],badge:"مستعمل مفحوص ومضمون",
+    desc:"مستعمل مفحوص، كل الألوان متوفرة، ذاكرة 256GB. بطارية القطعة الذهبية في الصورة 92/100، وضمان أسبوع."},
+ 4:{price:30000,stock:10,storages:["256GB"],badge:"مستعمل مفحوص ومضمون",
+    desc:"مستعمل مفحوص، ذاكرة 256GB. الكمية المتوفرة: 10."},
+ 5:{price:24000,stock:7,storages:["128GB"],
+    desc:"ذاكرة 128GB، كل الألوان متوفرة. الكمية المتوفرة: 7."},
+ 6:{price:12500,storages:["128GB"],
+    desc:"ذاكرة 128GB، كل الألوان متوفرة."},
+ 7:{price:10000,stock:10,storages:["128GB"],
+    desc:"ذاكرة 128GB، كل الألوان متوفرة. الكمية المتوفرة: 10."},
+ 8:{price:8700,stock:10,storages:["128GB","64GB"],
+    desc:"متوفر بذاكرة 128GB و64GB. الكمية المتوفرة: 10."},
+ 11:{price:15000,stock:10,storages:["128GB"],badge:"جديد",
+    desc:"جديد، ذاكرة 128GB. الكمية المتوفرة: 10."},
+ 15:{price:19000,
+    desc:"كاميرا بورتريه احترافية وشحن سريع. أكّد الذاكرة المتوفرة معنا على واتساب قبل الطلب."},
+ 22:{name:"Apple iPad A16",price:21000,stock:5,storages:["128GB"],
+    desc:"iPad A16، ذاكرة 128GB، للدراسة والعمل والترفيه. الكمية المتوفرة: 5."},
+ 26:{name:"شاحن Anker كامل",brand:"Anker",price:1000,
+    desc:"شاحن Anker كامل للهواتف والأجهزة اللوحية."},
+ 25:{name:"كابل Anker",brand:"Anker",price:500,
+    desc:"كابل Anker، كل الأنواع متوفرة. أكّد النوع الذي تحتاجه على واتساب."},
+ 27:{price:50,
+    desc:"كل الأنواع متوفرة: العادي 50 أوقية، والجودة العالية 100 أوقية. أكّد نوع هاتفك والجودة التي تريدها على واتساب."},
+ 30:{name:"حاسوب HP محمول",brand:"HP",price:16000,
+    desc:"حاسوب HP محمول: ذاكرة RAM 16GB وتخزين SSD 512GB، للدراسة والعمل."}
+};
+var ovEdits={};
+try{
+ var ov=JSON.parse(localStorage.getItem("noorAdminOverridesV1")||"{}");
+ if(ov&&ov.edits)ovEdits=ov.edits;
+}catch(e){}
+function applyUpdates(){
+ if(typeof PRODUCTS==="undefined")return;
+ Object.keys(UPDATES).forEach(function(id){
+  var p=PRODUCTS.filter(function(x){return String(x.id)===String(id)})[0];
+  if(!p||p.deleted)return;
+  var mine=ovEdits[id]||{};
+  Object.keys(UPDATES[id]).forEach(function(k){
+   if(Object.prototype.hasOwnProperty.call(mine,k))return; /* Habib's own admin edit wins */
+   p[k]=UPDATES[id][k];
+  });
+ });
+ var used15=PRODUCTS.filter(function(x){return x.id===4})[0];
+ if(used15){
+  if(!used15.groups)used15.groups=["phones","apple"];
+  if(used15.groups.indexOf("used")===-1)used15.groups.push("used");
+ }
+}
+applyUpdates();
+function rerender(){
+ try{if(typeof renderGrid==="function")renderGrid()}catch(e){}
+ if(typeof cardHTML!=="function"||typeof PRODUCTS==="undefined")return;
+ var bg=document.querySelector("#bestGrid");
+ if(bg)bg.innerHTML=PRODUCTS.filter(function(p){return p.best&&!p.hidden&&!p.deleted}).map(cardHTML).join("");
+ var lg=document.querySelector("#latestGrid");
+ if(lg)lg.innerHTML=PRODUCTS.filter(function(p){return p.brand==="Apple"&&!p.soon&&!p.hidden&&!p.deleted}).map(cardHTML).join("");
+}
+rerender();
+
+/* ---------- shop address + delivery-by-distance wording (ar/fr/en) ----------
+   Exact text-node replacements, re-applied when pages render or the
+   language changes. Address: screen phone — سوق ماتل (Souk Mattel).
+   Delivery fee and time depend on the customer's distance. */
+var ADDR_AR="screen phone — سوق ماتل";
+var ADDR_LAT="screen phone — Souk Mattel";
+var TEXT={
+"فرع نواكشوط":ADDR_AR,
+"📍 فرع نواكشوط":"📍 "+ADDR_AR,
+"📍 Magasin de Nouakchott":"📍 "+ADDR_LAT,
+"📍 Nouakchott branch":"📍 "+ADDR_LAT,
+"Magasin de Nouakchott":ADDR_LAT,
+"Nouakchott branch":ADDR_LAT,
+"نواكشوط":"سوق ماتل",
+"Nouakchott":"Souk Mattel",
+"📍 فروعنا: نواكشوط":"📍 "+ADDR_AR,
+"📍 Notre magasin : Nouakchott":"📍 "+ADDR_LAT,
+"📍 Our branch: Nouakchott":"📍 "+ADDR_LAT,
+"فروعنا: نواكشوط، موريتانيا. راسلنا على واتساب لمعرفة أقرب فرع وساعات العمل.":
+ "محلنا screen phone في سوق ماتل، نواكشوط: بيع وإصلاح آيفون. راسلنا على واتساب لمعرفة ساعات العمل.",
+"متجر نور NOOR — الحليس في نواكشوط، موريتانيا. للطلب أو الاستفسار عن العنوان الدقيق وساعات العمل، راسلنا على واتساب وسنرد عليك مباشرة.":
+ "محل screen phone في سوق ماتل، نواكشوط — بيع وإصلاح آيفون، وتطبيق نور NOOR للطلب. للطلب أو الاستفسار عن ساعات العمل، راسلنا على واتساب وسنرد عليك مباشرة.",
+"NOOR — Al Holais, à Nouakchott, Mauritanie. Pour commander ou connaître l'adresse exacte et les horaires, écrivez-nous sur WhatsApp et nous vous répondrons directement.":
+ "Magasin screen phone au Souk Mattel, Nouakchott — vente et réparation d'iPhone, et l'application NOOR pour commander. Pour commander ou connaître les horaires, écrivez-nous sur WhatsApp.",
+"NOOR — Al Holais store in Nouakchott, Mauritania. To order, or to ask for the exact address and opening hours, message us on WhatsApp and we will reply directly.":
+ "screen phone shop at Souk Mattel, Nouakchott — iPhone sales and repair, with the NOOR app for ordering. To order, or to ask about opening hours, message us on WhatsApp.",
+"الدفع عند الاستلام متاح للطلبات داخل نواكشوط، والتوصيل يُرتَّب عند تأكيد الطلب عبر واتساب.":
+ "الاستلام من محل screen phone في سوق ماتل، أو التوصيل إلى عنوانك: رسوم التوصيل ومدته حسب بُعدك عنا، ويُتفق عليهما عند تأكيد الطلب عبر واتساب.",
+"Paiement à la livraison disponible à Nouakchott ; la livraison est organisée lors de la confirmation de la commande sur WhatsApp.":
+ "Retrait au magasin screen phone au Souk Mattel, ou livraison à votre adresse : les frais et le délai de livraison dépendent de votre distance, convenus lors de la confirmation sur WhatsApp.",
+"Cash on delivery is available in Nouakchott; delivery is arranged when your order is confirmed on WhatsApp.":
+ "Pick up from the screen phone shop at Souk Mattel, or delivery to your address: the delivery fee and time depend on your distance, agreed when the order is confirmed on WhatsApp.",
+"نور NOOR هو متجر الحليس Al Holais للهواتف والإلكترونيات في نواكشوط. نوفر هواتف جديدة ومستعملة مفحوصة وإكسسوارات وإلكترونيات متنوعة.":
+ "نور NOOR هو تطبيق محل screen phone في سوق ماتل، نواكشوط، للهواتف والإلكترونيات وبيع وإصلاح آيفون. نوفر هواتف جديدة ومستعملة مفحوصة وإكسسوارات وإلكترونيات متنوعة.",
+"NOOR est le magasin Al Holais de téléphones et d'électronique à Nouakchott : téléphones neufs et d'occasion vérifiés, accessoires et électronique variée.":
+ "NOOR est l'application du magasin screen phone au Souk Mattel, Nouakchott : téléphones neufs et d'occasion vérifiés, accessoires, électronique, vente et réparation d'iPhone.",
+"NOOR is the Al Holais phones and electronics store in Nouakchott: new and inspected used phones, accessories and a range of electronics.":
+ "NOOR is the app of the screen phone shop at Souk Mattel, Nouakchott: new and inspected used phones, accessories, electronics, and iPhone sales and repair.",
+"تطبيق نور NOOR — الحليس هو متجر الهواتف والإلكترونيات في نواكشوط على هاتفك: تصفّح المنتجات، قارن، احفظ المفضلة، واطلب عبر واتساب مع الدفع عند الاستلام.":
+ "تطبيق نور NOOR هو متجر محل screen phone في سوق ماتل على هاتفك: تصفّح المنتجات بأسعارها، قارن، احفظ المفضلة، واطلب عبر واتساب.",
+"L'application NOOR — Al Holais est le magasin de téléphones et d'électronique de Nouakchott sur votre téléphone : parcourez les produits, comparez, gardez vos favoris et commandez via WhatsApp, paiement à la livraison.":
+ "L'application NOOR est le magasin screen phone (Souk Mattel) sur votre téléphone : parcourez les produits avec leurs prix, comparez, gardez vos favoris et commandez via WhatsApp.",
+"The NOOR — Al Holais app is the Nouakchott phones and electronics store on your phone: browse products, compare, save favorites, and order via WhatsApp with cash on delivery.":
+ "The NOOR app is the screen phone shop (Souk Mattel) on your phone: browse products with their prices, compare, save favorites, and order via WhatsApp.",
+"التوصيل والاستلام: يُرتَّب التوصيل أو الاستلام من المتجر عند تأكيد الطلب عبر واتساب، حسب عنوانك والمتوفر.":
+ "التوصيل والاستلام: الاستلام من محل screen phone في سوق ماتل، أو التوصيل إلى عنوانك برسوم ومدة حسب بُعدك عنا، يُتفق عليهما عند تأكيد الطلب عبر واتساب.",
+"Livraison et retrait : organisés lors de la confirmation sur WhatsApp, selon votre adresse et la disponibilité.":
+ "Livraison et retrait : retrait au magasin screen phone au Souk Mattel, ou livraison à votre adresse avec des frais et un délai selon votre distance, convenus lors de la confirmation sur WhatsApp.",
+"Delivery & pickup: arranged when the order is confirmed on WhatsApp, depending on your address and availability.":
+ "Delivery & pickup: pick up from the screen phone shop at Souk Mattel, or delivery to your address with fee and time depending on your distance, agreed when the order is confirmed on WhatsApp.",
+"اختر ما يناسبك: التوصيل إلى عنوانك داخل نواكشوط، أو الاستلام من متجر نور — الحليس. يُرتَّب الموعد عند تأكيد الطلب عبر واتساب.":
+ "اختر ما يناسبك: التوصيل إلى عنوانك، أو الاستلام من محل screen phone في سوق ماتل. رسوم التوصيل ومدته حسب بُعدك عنا، ويُتفق عليهما عند تأكيد الطلب عبر واتساب.",
+"Choisissez ce qui vous convient : la livraison à votre adresse à Nouakchott, ou le retrait au magasin NOOR — Al Holais. L'horaire est organisé lors de la confirmation sur WhatsApp.":
+ "Choisissez ce qui vous convient : la livraison à votre adresse, ou le retrait au magasin screen phone au Souk Mattel. Les frais et le délai de livraison dépendent de votre distance, convenus lors de la confirmation sur WhatsApp.",
+"Choose what suits you: delivery to your address in Nouakchott, or pickup from the NOOR — Al Holais store. The time is arranged when the order is confirmed on WhatsApp.":
+ "Choose what suits you: delivery to your address, or pickup from the screen phone shop at Souk Mattel. The delivery fee and time depend on your distance, agreed when the order is confirmed on WhatsApp.",
+"التوصيل: املأ اسمك ورقم هاتفك وعنوانك في إتمام الطلب، وسنؤكد معك موعد التوصيل على واتساب.":
+ "التوصيل: املأ اسمك ورقم هاتفك وعنوانك في إتمام الطلب، وسنؤكد معك رسوم التوصيل وموعدها على واتساب حسب بُعدك عنا.",
+"Livraison : remplissez votre nom, téléphone et adresse à la commande ; nous confirmerons l'horaire de livraison sur WhatsApp.":
+ "Livraison : remplissez votre nom, téléphone et adresse à la commande ; nous confirmerons les frais et l'horaire de livraison sur WhatsApp, selon votre distance.",
+"Delivery: fill in your name, phone and address at checkout; we will confirm the delivery time on WhatsApp.":
+ "Delivery: fill in your name, phone and address at checkout; we will confirm the delivery fee and time on WhatsApp, depending on your distance.",
+"الاستلام من المتجر: اختر «استلام من المتجر» وسنخبرك على واتساب عندما يكون طلبك جاهزاً.":
+ "الاستلام من المتجر: اختر «استلام من المتجر» واستلم طلبك من محل screen phone في سوق ماتل، وسنخبرك على واتساب عندما يكون جاهزاً.",
+"Retrait au magasin : choisissez « Retrait au magasin » et nous vous préviendrons sur WhatsApp quand votre commande sera prête.":
+ "Retrait au magasin : choisissez « Retrait au magasin » et récupérez votre commande au magasin screen phone au Souk Mattel ; nous vous préviendrons sur WhatsApp quand elle sera prête.",
+"Store pickup: choose “Store pickup” and we will message you on WhatsApp when your order is ready.":
+ "Store pickup: choose “Store pickup” and collect your order from the screen phone shop at Souk Mattel; we will message you on WhatsApp when it is ready."
+};
+var busy=false;
+function fixText(){
+ if(busy||!document.body)return;
+ busy=true;
+ try{
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+  while((n=w.nextNode())){
+   var v=n.nodeValue,trim=v.trim();
+   if(TEXT[trim]){n.nodeValue=v.replace(trim,TEXT[trim]);continue}
+   if(/الإصدار 24|Version 24/.test(v))
+    n.nodeValue=v.replace(/الإصدار 24/g,"الإصدار 25").replace(/Version 24/g,"Version 25");
+  }
+ }catch(e){}
+ busy=false;
+}
+fixText();
+var timer=null;
+new MutationObserver(function(){
+ if(busy)return;
+ clearTimeout(timer);timer=setTimeout(fixText,60);
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
+setTimeout(fixText,600);setTimeout(fixText,1800);
+window.__noorV25={updates:UPDATES,address:ADDR_AR};
+})();
+</script>
