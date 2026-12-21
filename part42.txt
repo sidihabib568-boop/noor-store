@@ -282,7 +282,7 @@ function renderBest(){
   var p=prod(id);
   return(p&&!p.hidden&&!p.deleted&&!p.soon)?bestCard(p,t):""}).join("");
 }
-var BRANDS=["Apple","Samsung","HONOR","Xiaomi","TECNO","Anker","HP"];
+var BRANDS=["Apple","Samsung","HONOR","Xiaomi","TECNO","Anker","Mcdodo","HP"];
 function renderBrands(){
  var row=document.querySelector("#brands .brandrow");if(!row)return;
  if(row.dataset.v29===BRANDS.join(","))return;
@@ -325,6 +325,8 @@ var BUNDLE=[
  {id:27,key:"accStd",price:50,label:"عادي"},
  {id:27,key:"accHi",price:100,label:"جودة عالية"},
  {id:25,key:null,price:650,label:""},
+ {id:302,key:null,price:400,label:""},
+ {id:303,key:null,price:400,label:""},
  {id:26,key:null,price:1000,label:""}
 ];
 function detailPrice(p){
@@ -345,7 +347,7 @@ if(typeof openProduct==="function"){
   var html='<div class="v29-block"><h3>'+esc(t.deliverTitle)+"</h3>"
    +"<p>🏪 "+esc(t.pickup)+"</p><p>🚚 "+esc(t.delivery)+"</p>"
    +"<p>💳 "+esc(t.payLine)+"</p></div>";
-  var showBundle=[25,26,27].indexOf(+p.id)===-1&&!p.soon;
+  var showBundle=[25,26,27,302,303].indexOf(+p.id)===-1&&!p.soon;
   if(showBundle){
    html+='<div class="v29-block"><h3>'+esc(t.bundleTitle)+"</h3>"
     +"<p>"+esc(t.bundleNote)+"</p>"
