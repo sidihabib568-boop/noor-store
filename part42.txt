@@ -282,7 +282,7 @@ function renderBest(){
   var p=prod(id);
   return(p&&!p.hidden&&!p.deleted&&!p.soon)?bestCard(p,t):""}).join("");
 }
-var BRANDS=["Apple","Samsung","HONOR","Xiaomi","TECNO","Anker","Mcdodo","HP"];
+var BRANDS=["Apple","Samsung","HONOR","Xiaomi","TECNO","Anker","Mcdodo","WHOOP","JBQ","oraimo","HP"];
 function renderBrands(){
  var row=document.querySelector("#brands .brandrow");if(!row)return;
  if(row.dataset.v29===BRANDS.join(","))return;
