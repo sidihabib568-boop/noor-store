@@ -1,0 +1,147 @@
+<script>
+/* NOOR v39: install banner on entry.
+   Chrome/Android: uses the captured beforeinstallprompt (part1 head)
+   so tapping «تثبيت» opens the browser's native install dialog.
+   iOS Safari has no prompt API: show share-sheet steps instead.
+   Dismissal remembered 7 days; hidden when already installed. */
+(function(){
+"use strict";
+var KEY_DISMISS="noorInstallDismissedAt",KEY_DONE="noorInstallDone";
+var RESHOW_MS=7*24*60*60*1000;
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function setLs(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function standalone(){
+ return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||
+  window.navigator.standalone===true;
+}
+var ua=navigator.userAgent||"";
+var isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var inApp=/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Telegram|TikTok|musical_ly|Snapchat|; wv\)/i.test(ua);
+var lang=(ls("noorLang")||document.documentElement.lang||"ar").slice(0,2);
+var T={
+ ar:{title:"ثبّت تطبيق نور على هاتفك",sub:"وصول سريع للمتجر من الشاشة الرئيسية، دون فتح الرابط كل مرة.",
+     install:"تثبيت",later:"لاحقاً",ok:"فهمت",
+     ios:"للتثبيت على آيفون: اضغط زر المشاركة ⬆ ثم «إضافة إلى الشاشة الرئيسية».",
+     manual:"للتثبيت: افتح قائمة المتصفح ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».",
+     inapp:"للتثبيت افتح الرابط في متصفح Chrome أو Safari أولاً، ثم اختر «تثبيت التطبيق»."},
+ fr:{title:"Installez l'application NOOR",sub:"Accès rapide à la boutique depuis l'écran d'accueil.",
+     install:"Installer",later:"Plus tard",ok:"Compris",
+     ios:"Sur iPhone : touchez Partager ⬆ puis « Sur l'écran d'accueil ».",
+     manual:"Ouvrez le menu ⋮ du navigateur puis « Installer l'application ».",
+     inapp:"Ouvrez d'abord le lien dans Chrome ou Safari, puis « Installer l'application »."},
+ en:{title:"Install the NOOR app",sub:"Quick access to the store from your home screen.",
+     install:"Install",later:"Later",ok:"Got it",
+     ios:"On iPhone: tap Share ⬆ then “Add to Home Screen”.",
+     manual:"Open the browser menu ⋮ then “Install app” / “Add to Home screen”.",
+     inapp:"Open the link in Chrome or Safari first, then choose “Install app”."}
+}[lang]||null;
+if(!T)T={title:"ثبّت تطبيق نور على هاتفك",sub:"وصول سريع للمتجر من الشاشة الرئيسية.",install:"تثبيت",later:"لاحقاً",ok:"فهمت",ios:"للتثبيت على آيفون: اضغط زر المشاركة ⬆ ثم «إضافة إلى الشاشة الرئيسية».",manual:"للتثبيت: افتح قائمة المتصفح ⋮ ثم «تثبيت التطبيق».",inapp:"للتثبيت افتح الرابط في Chrome أو Safari أولاً."};
+
+var deferred=(window.__noorInstall&&window.__noorInstall.prompt)||null;
+window.addEventListener("beforeinstallprompt",function(e){
+ e.preventDefault();deferred=e;
+ if(window.__noorInstall)window.__noorInstall.prompt=e;
+ maybeShow();
+});
+window.addEventListener("appinstalled",function(){
+ setLs(KEY_DONE,"1");hide();
+});
+document.addEventListener("noor-install-ready",function(){
+ deferred=(window.__noorInstall&&window.__noorInstall.prompt)||deferred;maybeShow();
+});
+document.addEventListener("noor-installed",function(){setLs(KEY_DONE,"1");hide();});
+
+var banner=null,shown=false;
+function eligible(){
+ if(standalone())return false;
+ if(ls(KEY_DONE)==="1")return false;
+ if(window.__noorInstall&&window.__noorInstall.installed)return false;
+ var d=+ls(KEY_DISMISS)||0;
+ if(d&&Date.now()-d<RESHOW_MS)return false;
+ return true;
+}
+function hide(){if(banner)banner.remove();banner=null;shown=false;}
+function dismiss(){setLs(KEY_DISMISS,String(Date.now()));hide();}
+function build(){
+ if(banner||!document.body)return;
+ var rtl=(document.documentElement.dir||"rtl")==="rtl";
+ banner=document.createElement("div");
+ banner.id="noorInstallBanner";
+ banner.setAttribute("role","dialog");
+ banner.setAttribute("aria-label",T.title);
+ banner.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:80;"+
+  "background:var(--panel,#143526);color:var(--ink,#EDF7F0);border:1px solid var(--line,rgba(140,220,175,.35));"+
+  "border-radius:18px;padding:14px;box-shadow:0 12px 34px rgba(0,0,0,.38);display:flex;gap:12px;align-items:center;"+
+  "font-family:inherit;direction:"+(rtl?"rtl":"ltr");
+ var sub=isIOS?T.ios:(inApp?T.inapp:T.sub);
+ banner.innerHTML=
+  '<img src="icon-192.png" alt="" width="52" height="52" style="width:52px;height:52px;border-radius:13px;flex:0 0 auto;background:#101C35">'+
+  '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:16px;line-height:1.35">'+T.title+'</div>'+
+  '<div id="noorInstallSub" style="font-size:13px;line-height:1.5;opacity:.85;margin-top:2px">'+sub+'</div></div>'+
+  '<div style="display:flex;flex-direction:column;gap:8px;flex:0 0 auto">'+
+  (isIOS||inApp
+    ? '<button id="noorInstallLater" type="button" style="min-height:40px;padding:8px 16px;border-radius:12px;border:0;background:var(--blue,#1E7A4C);color:#fff;font-weight:800;font-size:14px">'+T.ok+'</button>'
+    : '<button id="noorInstallGo" type="button" style="min-height:40px;padding:8px 18px;border-radius:12px;border:0;background:var(--blue,#1E7A4C);color:#fff;font-weight:800;font-size:14px">'+T.install+'</button>'+
+      '<button id="noorInstallLater" type="button" style="min-height:36px;padding:6px 14px;border-radius:12px;border:1px solid var(--line,rgba(140,220,175,.4));background:transparent;color:inherit;font-weight:700;font-size:13px">'+T.later+'</button>')+
+  '</div>';
+ document.body.appendChild(banner);
+ shown=true;
+ var later=banner.querySelector("#noorInstallLater");
+ if(later)later.addEventListener("click",dismiss);
+ var go=banner.querySelector("#noorInstallGo");
+ if(go)go.addEventListener("click",function(){
+  var p=deferred||(window.__noorInstall&&window.__noorInstall.prompt);
+  if(p&&p.prompt){
+   deferred=null;if(window.__noorInstall)window.__noorInstall.prompt=null;
+   try{
+    var r=p.prompt();
+    var done=function(choice){
+     if(choice&&choice.outcome==="accepted"){setLs(KEY_DONE,"1");hide();}
+     else dismiss();
+    };
+    if(p.userChoice&&p.userChoice.then)p.userChoice.then(done).catch(dismiss);
+    else if(r&&r.then)r.then(function(){done(null)}).catch(dismiss);
+   }catch(e){showManual();}
+  }else showManual();
+ });
+ function showManual(){
+  var s=banner&&banner.querySelector("#noorInstallSub");
+  if(s)s.textContent=T.manual;
+  if(go)go.style.display="none";
+ }
+}
+function maybeShow(){
+ if(banner&&document.body&&document.body.contains(banner))return;
+ banner=null;shown=false; /* app re-renders can wipe the banner */
+ if(!eligible())return;
+ build();
+}
+setInterval(maybeShow,2000);
+window.__noorV39={showInstallBanner:maybeShow,dismissInstallBanner:dismiss,
+ installBannerShown:function(){return !!document.getElementById("noorInstallBanner")}};
+if(document.readyState==="loading")
+ document.addEventListener("DOMContentLoaded",function(){setTimeout(maybeShow,1200)});
+else setTimeout(maybeShow,1200);
+
+/* version 39 */
+var busy=false;
+function bump(){
+ if(busy||!document.body)return;busy=true;
+ try{
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+  while((n=w.nextNode())){
+   if(/الإصدار 38|Version 38/.test(n.nodeValue))
+    n.nodeValue=n.nodeValue.replace(/الإصدار 38/g,"الإصدار 39")
+     .replace(/Version 38/g,"Version 39");
+  }
+ }catch(e){}
+ busy=false;
+}
+bump();
+var bt=null;
+new MutationObserver(function(){
+ if(busy)return;clearTimeout(bt);bt=setTimeout(bump,60);
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
+setTimeout(bump,600);setTimeout(bump,1800);
+})();
+</script>
