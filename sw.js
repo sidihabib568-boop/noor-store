@@ -1,4 +1,4 @@
-/* NOOR v37 service worker.
+/* NOOR v38 service worker.
    v21 fix: the old worker installed with cache.addAll(), which fails the
    WHOLE install if any single part is still 404 while GitHub Pages is
    deploying — so phones stayed on the old version. Now each asset is
@@ -6,9 +6,9 @@
    same-origin requests are network-first with HTTP revalidation
    (cache:'no-cache') so a stale index/parts are never served while
    online. Only successful (ok) responses are cached. */
-const C='noor-v37';
+const C='noor-v38';
 const A=['./','./index.html','./manifest.json','./icon.svg',
-'./part1.txt?v=37','./part2.txt?v=37','./part3.txt?v=37','./part4.txt?v=37','./part5.txt?v=37','./part6.txt?v=37','./part7.txt?v=37','./part8.txt?v=37','./part9.txt?v=37','./part10.txt?v=37','./part11.txt?v=37','./part12.txt?v=37','./part13.txt?v=37','./part14.txt?v=37','./part15.txt?v=37','./part16.txt?v=37','./part17.txt?v=37','./part18.txt?v=37','./part19.txt?v=37','./part20.txt?v=37','./part21.txt?v=37','./part22.txt?v=37','./part23.txt?v=37','./part24.txt?v=37','./part25.txt?v=37','./part26.txt?v=37','./part27.txt?v=37','./part28.txt?v=37','./part29.txt?v=37','./part30.txt?v=37','./part31.txt?v=37','./part32.txt?v=37','./part33.txt?v=37','./part34.txt?v=37','./part35.txt?v=37','./part36.txt?v=37','./part37.txt?v=37','./part38.txt?v=37','./part39.txt?v=37','./part40.txt?v=37','./part41.txt?v=37','./part42.txt?v=37','./part43.txt?v=37','./part44.txt?v=37','./part45.txt?v=37','./part46.txt?v=37','./part47.txt?v=37','./part48.txt?v=37','./part49.txt?v=37','./part50.txt?v=37','./part51.txt?v=37','./part52.txt?v=37','./part53.txt?v=37','./part54.txt?v=37','./part55.txt?v=37','./part56.txt?v=37','./part57.txt?v=37','./part58.txt?v=37','./part59.txt?v=37','./part60.txt?v=37'];
+'./part1.txt?v=38','./part2.txt?v=38','./part3.txt?v=38','./part4.txt?v=38','./part5.txt?v=38','./part6.txt?v=38','./part7.txt?v=38','./part8.txt?v=38','./part9.txt?v=38','./part10.txt?v=38','./part11.txt?v=38','./part12.txt?v=38','./part13.txt?v=38','./part14.txt?v=38','./part15.txt?v=38','./part16.txt?v=38','./part17.txt?v=38','./part18.txt?v=38','./part19.txt?v=38','./part20.txt?v=38','./part21.txt?v=38','./part22.txt?v=38','./part23.txt?v=38','./part24.txt?v=38','./part25.txt?v=38','./part26.txt?v=38','./part27.txt?v=38','./part28.txt?v=38','./part29.txt?v=38','./part30.txt?v=38','./part31.txt?v=38','./part32.txt?v=38','./part33.txt?v=38','./part34.txt?v=38','./part35.txt?v=38','./part36.txt?v=38','./part37.txt?v=38','./part38.txt?v=38','./part39.txt?v=38','./part40.txt?v=38','./part41.txt?v=38','./part42.txt?v=38','./part43.txt?v=38','./part44.txt?v=38','./part45.txt?v=38','./part46.txt?v=38','./part47.txt?v=38','./part48.txt?v=38','./part49.txt?v=38','./part50.txt?v=38','./part51.txt?v=38','./part52.txt?v=38','./part53.txt?v=38','./part54.txt?v=38','./part55.txt?v=38','./part56.txt?v=38','./part57.txt?v=38','./part58.txt?v=38','./part59.txt?v=38','./part60.txt?v=38','./part61.txt?v=38'];
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(C).then(c=>Promise.allSettled(A.map(u=>
     fetch(u,{cache:'reload'}).then(r=>{if(r.ok)return c.put(u,r)}).catch(()=>{})
