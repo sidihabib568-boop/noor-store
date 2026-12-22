@@ -1,0 +1,208 @@
+<script>
+/* ===== NOOR v37 (2026-12-22): sync 2 main-app products + fix notifications.
+   Habib added in main app (smart-store) and approved sync + prices:
+   - Ankar tête charger head 688 MRU (17.2 USD x40), stock 20,
+     white/black, warranty 3 days, old 600 omitted (below price,
+     no fake discount). New customer id 326, brand Anker.
+     Main-app image blob not retrievable as a file, so a clean
+     white+black charger-head image is used (no wattage claim).
+   - Charger mcdodo 20W Nano = same product as existing id 302
+     (Mcdodo PD20W charger): updated in place, no duplicate:
+     price 732 MRU (18.29x40, confirmed by Habib), stock 20,
+     warranty 3 days, old 750 omitted. His admin edits still win.
+   Notifications fix: part27 computed unseen BEFORE products added
+   by later layers (302-325), and its notifications page/badge read
+   that stale closure; opening the page markSeen() overwrote the
+   localStorage unseen list the later layers had built. So new
+   products often never showed. This layer recomputes unseen from
+   the FULL catalog at the end, paints badge+banner itself, and
+   renders the notifications page from current data. Existing
+   users (seen list present) get genuinely new ids as unseen;
+   first visit baselines except the newest products. The two
+   synced products (326 new, 302 updated) are flagged once via
+   noorV37Notif marker so existing users see them. In-app notice
+   needs no permission; phone push still needs permission+open. */
+(function(){
+"use strict";
+var IMG326="data:image/webp;base64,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";
+var DESC={
+ 326:{ar:"رأس شاحن Ankar tête، أحسن شاحن لشحن iPhone 17 Pro Max وiPhone 18 Pro Max. اللون: أبيض وأسود. ضمان 3 أيام. الكمية المتوفرة: 20.",
+  fr:"Tête de chargeur Ankar, excellent chargeur pour iPhone 17 Pro Max et iPhone 18 Pro Max. Couleurs : blanc et noir. Garantie 3 jours. Quantité disponible : 20.",
+  en:"Ankar charger head, excellent charger for iPhone 17 Pro Max and iPhone 18 Pro Max. Colors: white and black. 3-day warranty. Available quantity: 20."},
+ 302:{ar:"شاحن Mcdodo سريع 20W Nano بمنفذ USB-C واحد، شحن سريع وحجم صغير. ضمان 3 أيام. الكمية المتوفرة: 20.",
+  fr:"Chargeur rapide Mcdodo 20W Nano, un port USB-C, petit format. Garantie 3 jours. Quantité disponible : 20.",
+  en:"Mcdodo 20W Nano fast charger, one USB-C port, small size. 3-day warranty. Available quantity: 20."}
+};
+function lang(){var l=(document.documentElement.getAttribute("lang")||"ar").slice(0,2);
+ return (l==="fr"||l==="en")?l:"ar"}
+var ovEdits={};
+try{var ov=JSON.parse(localStorage.getItem("noorAdminOverridesV1")||"{}");
+ if(ov&&ov.edits)ovEdits=ov.edits;}catch(e){}
+function mine(id){return ovEdits[id]||ovEdits[String(id)]||{}}
+if(typeof PRODUCTS!=="undefined"){
+ if(!PRODUCTS.some(function(x){return String(x.id)==="326"})){
+  PRODUCTS.push({id:326,name:"رأس شاحن Ankar tête — أبيض وأسود",brand:"Anker",
+   cat:"chargers",groups:["chargers","accessories"],img:IMG326,gallery:[IMG326],
+   badge:"جديد",price:688,stock:20,warranty:"ضمان 3 أيام",desc:DESC[326].ar,
+   colors:[{name:"أبيض",css:"#ffffff",img:IMG326},{name:"أسود",css:"#111111",img:IMG326}],
+   storages:[],best:false,isNew:true,addedAt:"2026-12-22T21:36:00.000Z"});
+ }
+ var p302=PRODUCTS.filter(function(x){return x.id===302})[0];
+ if(p302&&!p302.deleted){
+  var m=mine(302);
+  function set(k,v){if(!Object.prototype.hasOwnProperty.call(m,k))p302[k]=v}
+  set("price",732);set("stock",20);set("warranty","ضمان 3 أيام");
+  set("desc",DESC[302].ar);set("badge","جديد");
+  p302.isNew=true;p302.addedAt="2026-12-22T21:36:00.000Z";
+  if(p302.oldPrice&&+p302.oldPrice<=732)delete p302.oldPrice;
+ }
+ var p326=PRODUCTS.filter(function(x){return x.id===326})[0];
+ if(p326){var m6=mine(326);Object.keys(m6).forEach(function(k){if(k!=="gallery")p326[k]=m6[k]})}
+ try{if(typeof renderGrid==="function")renderGrid()}catch(e){}
+}
+/* translated descriptions on detail */
+if(typeof openProduct==="function"){
+ var _open37=openProduct;
+ openProduct=function(id){
+  _open37(id);
+  var pid=+id;if(pid!==326&&pid!==302)return;
+  var host=document.querySelector("#productIn");if(!host)return;
+  var d=host.querySelector(".pd-desc");if(d)d.textContent=DESC[pid][lang()];
+ };
+}
+/* ---------- notifications, recomputed on full catalog ---------- */
+function lsArr(k){try{var v=JSON.parse(localStorage.getItem(k)||"[]");
+ return Array.isArray(v)?v.map(String):[]}catch(e){return[]}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function catalog(){
+ if(typeof PRODUCTS==="undefined")return[];
+ return PRODUCTS.filter(function(p){return !p.soon&&!p.hidden&&!p.deleted});
+}
+var seen=lsArr("noorSeenIds"),unseen=lsArr("noorUnseenIds");
+var init=false;try{init=JSON.parse(localStorage.getItem("noorNotifInit")||"false")===true}catch(e){}
+var ids=catalog().map(function(p){return String(p.id)});
+if(!init&&!seen.length&&!unseen.length){
+ /* true first visit: baseline all but newest 3 */
+ var recent=catalog().filter(function(p){return p.isNew||p.addedAt})
+  .sort(function(a,b){return String(b.addedAt||"").localeCompare(String(a.addedAt||""))})
+  .slice(0,3).map(function(p){return String(p.id)});
+ unseen=recent;seen=ids.filter(function(id){return recent.indexOf(id)===-1});
+ lsSet("noorNotifInit",true);
+}else{
+ unseen=unseen.filter(function(id){return ids.indexOf(id)>-1});
+ ids.forEach(function(id){
+  if(seen.indexOf(id)===-1&&unseen.indexOf(id)===-1)unseen.push(id);
+ });
+ /* flag the two synced products once for existing users */
+ var flagged=false;try{flagged=localStorage.getItem("noorV37Notif")==="1"}catch(e){}
+ if(!flagged){
+  ["326","302"].forEach(function(id){
+   seen=seen.filter(function(x){return x!==id});
+   if(unseen.indexOf(id)===-1)unseen.push(id);
+  });
+  try{localStorage.setItem("noorV37Notif","1")}catch(e){}
+ }
+ lsSet("noorNotifInit",true);
+}
+lsSet("noorSeenIds",seen);lsSet("noorUnseenIds",unseen);
+var NT={ar:["🔔 وصلت منتجات جديدة إلى متجر نور","عرض","الإشعارات","منتجات جديدة منذ زيارتك الأخيرة","لا إشعارات جديدة","أوقية","عرض المنتج","أضف إلى السلة"],
+ fr:["🔔 De nouveaux produits sont arrivés chez NOOR","Voir","Notifications","Nouveaux produits depuis votre dernière visite","Aucune nouvelle notification","MRU","Voir","Ajouter"],
+ en:["🔔 New products have arrived at NOOR","View","Notifications","New products since your last visit","No new notifications","MRU","View","Add to cart"]};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+ return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function paint(){
+ document.querySelectorAll("#noorBell .nbadge,.acct-nbadge").forEach(function(b){
+  b.textContent=unseen.length;b.hidden=!unseen.length;
+  b.style.display=unseen.length?"grid":"none";
+ });
+ var banner=document.querySelector("#noorBanner");
+ var dismissed=false;try{dismissed=sessionStorage.getItem("noorV37BannerX")==="1"}catch(e){}
+ if(banner){
+  banner.style.zIndex="90";
+  if(unseen.length&&!dismissed){
+   var t=NT[lang()];
+   banner.innerHTML="<p>"+esc(t[0])+" ("+unseen.length+")</p>"
+    +'<button type="button" data-noor="banner-open">'+esc(t[1])+"</button>"
+    +'<button type="button" class="bx" data-noor="banner-close" aria-label="✕">✕</button>';
+   banner.hidden=false;
+  }else banner.hidden=true;
+ }
+}
+function unseenProducts(){
+ return unseen.map(function(id){
+  return catalog().filter(function(p){return String(p.id)===id})[0];
+ }).filter(Boolean).sort(function(a,b){
+  return String(b.addedAt||"").localeCompare(String(a.addedAt||""))});
+}
+function openNotif(){
+ var sub=document.querySelector("#noorSubPage");if(!sub)return;
+ var t=NT[lang()],fresh=unseenProducts();
+ var title=sub.querySelector("#noorSubTitle"),body=sub.querySelector("#noorSubBody");
+ var back=sub.querySelector("#noorSubBack");
+ if(title)title.textContent=t[2];
+ if(back)back.textContent=lang()==="ar"?"‹ رجوع":(lang()==="fr"?"← Retour":"← Back");
+ var h="<h3>🔔 "+esc(t[3])+"</h3>";
+ if(fresh.length){
+  h+=fresh.map(function(p){
+   var price=(p.price!=null&&+p.price>0)?Number(p.price).toLocaleString("en-US")+" "+t[5]:"";
+   return '<div class="nrow">'+(p.img?'<img src="'+p.img+'" alt="" data-v37open="'+p.id+'">':"")
+    +'<div class="t"><h4 data-v37open="'+p.id+'">'+esc(p.name)
+    +'<span class="newtag">'+(lang()==="ar"?"جديد":lang()==="fr"?"Nouveau":"New")+"</span></h4>"
+    +'<div class="pr">'+esc(price)+"</div>"
+    +'<div class="acts"><button type="button" data-v37open="'+p.id+'">'+esc(t[6])+"</button>"
+    +'<button type="button" class="add" data-v37add="'+p.id+'">'+esc(t[7])+"</button></div></div></div>";
+  }).join("");
+ }else h+='<div class="nempty"><span class="big">🔔</span><h3>'+esc(t[4])+"</h3></div>";
+ if(body)body.innerHTML=h;
+ sub.hidden=false;sub.scrollTop=0;
+ try{history.pushState({noorSub:"notif"},"")}catch(e){}
+ /* mark seen only after rendering current list */
+ unseen.forEach(function(id){if(seen.indexOf(id)===-1)seen.push(id)});
+ unseen=[];lsSet("noorSeenIds",seen);lsSet("noorUnseenIds",unseen);
+ setTimeout(paint,50);
+}
+document.addEventListener("click",function(e){
+ var open=e.target.closest("[data-v37open]");
+ if(open){e.preventDefault();e.stopPropagation();
+  var sub=document.querySelector("#noorSubPage");if(sub)sub.hidden=true;
+  if(typeof openProduct==="function")openProduct(+open.dataset.v37open);return}
+ var add=e.target.closest("[data-v37add]");
+ if(add){e.preventDefault();e.stopPropagation();
+  var p=catalog().filter(function(x){return String(x.id)===add.dataset.v37add})[0];
+  if(p&&typeof addToCart==="function")addToCart(p,(p.colors&&p.colors[0])?p.colors[0].name:"","",1,true);
+  return}
+ if(e.target.closest("#noorBell")||e.target.closest('[data-acct="notif"]')
+    ||e.target.closest('[data-noor="banner-open"]')){
+  e.preventDefault();e.stopPropagation();openNotif();return}
+ if(e.target.closest('[data-noor="banner-close"]')){
+  e.preventDefault();e.stopPropagation();
+  try{sessionStorage.setItem("noorV37BannerX","1")}catch(err){}
+  paint();return}
+},true);
+paint();setTimeout(paint,700);setTimeout(paint,1800);
+new MutationObserver(function(){setTimeout(paint,80)})
+ .observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+window.__noorV37={unseen:function(){return unseen.slice()},
+ unseenProducts:unseenProducts,openNotif:openNotif,paint:paint};
+/* version 37 */
+var busy=false;
+function bump(){
+ if(busy||!document.body)return;busy=true;
+ try{
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+  while((n=w.nextNode())){
+   if(/الإصدار 36|Version 36/.test(n.nodeValue))
+    n.nodeValue=n.nodeValue.replace(/الإصدار 36/g,"الإصدار 37")
+     .replace(/Version 36/g,"Version 37");
+  }
+ }catch(e){}
+ busy=false;
+}
+bump();
+var bt=null;
+new MutationObserver(function(){
+ if(busy)return;clearTimeout(bt);bt=setTimeout(bump,60);
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
+setTimeout(bump,600);setTimeout(bump,1800);
+})();
+</script>
