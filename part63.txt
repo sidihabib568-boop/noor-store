@@ -1,0 +1,106 @@
+<script>
+/* NOOR v40: one-tap install.
+   Root cause of the drag-to-place shortcut Habib filmed: the manifest
+   listed PNG icons that 404 on GitHub Pages, and one unfetchable icon
+   sinks Chrome Android's whole install verdict. v40 manifest lists only
+   real fetchable SVG icons (192 + 512 + maskable), so Chrome can offer
+   the native install prompt and mint a real WebAPK.
+   This layer also: banner icon -> icon.svg (always 200), install tap
+   waits briefly for beforeinstallprompt instead of jumping straight to
+   manual steps, and in-app browsers (TikTok/Facebook) get a one-tap
+   "open in Chrome" button. Version bump 39 -> 40. */
+(function(){
+"use strict";
+var ua=navigator.userAgent||"";
+var inApp=/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Telegram|TikTok|musical_ly|Snapchat|; wv\)/i.test(ua);
+var isAndroid=/Android/i.test(ua);
+var lang="ar";try{lang=(localStorage.getItem("noorLang")||"ar").slice(0,2)}catch(e){}
+var T={
+ ar:{openChrome:"فتح في Chrome",preparing:"جارٍ تجهيز التثبيت… لحظة واحدة"},
+ fr:{openChrome:"Ouvrir dans Chrome",preparing:"Préparation de l'installation…"},
+ en:{openChrome:"Open in Chrome",preparing:"Preparing install… one moment"}
+}[lang]||{openChrome:"فتح في Chrome",preparing:"جارٍ تجهيز التثبيت… لحظة واحدة"};
+
+function patchBanner(){
+ var b=document.getElementById("noorInstallBanner");
+ if(!b)return;
+ var img=b.querySelector("img");
+ if(img&&/icon-192\.png/.test(img.getAttribute("src")||""))img.setAttribute("src","icon.svg");
+ if(inApp&&isAndroid&&!b.querySelector("#noorOpenChrome")){
+  var col=b.querySelector("div:last-child");
+  if(col){
+   var btn=document.createElement("button");
+   btn.id="noorOpenChrome";btn.type="button";btn.textContent=T.openChrome;
+   btn.style.cssText="min-height:40px;padding:8px 16px;border-radius:12px;border:0;background:var(--blue,#1E7A4C);color:#fff;font-weight:800;font-size:14px";
+   btn.addEventListener("click",function(){
+    location.href="intent://sidihabib568-boop.github.io/noor-store/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent("https://is.gd/noorstore_mr")+";end";
+   });
+   col.insertBefore(btn,col.firstChild);
+  }
+ }
+}
+setInterval(patchBanner,800);
+
+/* Install tap: if the native prompt has not fired yet, wait for it
+   briefly instead of immediately showing manual menu steps. */
+var waiting=false;
+document.addEventListener("click",function(e){
+ var go=e.target&&e.target.closest?e.target.closest("#noorInstallGo"):null;
+ if(!go)return;
+ var p=window.__noorInstall&&window.__noorInstall.prompt;
+ if(p&&p.prompt)return; /* part62 handler opens the native dialog */
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ if(waiting)return;waiting=true;
+ var sub=document.getElementById("noorInstallSub");
+ var old=sub?sub.textContent:"";
+ if(sub)sub.textContent=T.preparing;
+ var done=false;
+ function finish(promptEvent){
+  if(done)return;done=true;waiting=false;
+  window.removeEventListener("beforeinstallprompt",onPrompt);
+  if(promptEvent&&promptEvent.prompt){
+   try{promptEvent.prompt()}catch(err){}
+   if(promptEvent.userChoice&&promptEvent.userChoice.then)
+    promptEvent.userChoice.then(function(c){
+     if(c&&c.outcome==="accepted"){
+      try{localStorage.setItem("noorInstallDone","1")}catch(err){}
+      var b=document.getElementById("noorInstallBanner");if(b)b.remove();
+     }
+    }).catch(function(){});
+  }else if(sub){
+   /* Browser truly cannot prompt: restore manual guidance. */
+   sub.textContent=old;go.style.display="none";
+   var manual={ar:"للتثبيت: افتح قائمة المتصفح ⋮ ثم «تثبيت التطبيق».",
+    fr:"Ouvrez le menu ⋮ puis « Installer l'application ».",
+    en:"Open the browser menu ⋮ then “Install app”."}[lang];
+   if(manual)sub.textContent=manual;
+  }
+ }
+ function onPrompt(ev){ev.preventDefault();finish(ev)}
+ window.addEventListener("beforeinstallprompt",onPrompt);
+ setTimeout(function(){finish(window.__noorInstall&&window.__noorInstall.prompt)},8000);
+},true);
+
+/* version 40 */
+var busy=false;
+function bump(){
+ if(busy||!document.body)return;busy=true;
+ try{
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+  while((n=w.nextNode())){
+   if(/الإصدار 39|Version 39/.test(n.nodeValue))
+    n.nodeValue=n.nodeValue.replace(/الإصدار 39/g,"الإصدار 40")
+     .replace(/Version 39/g,"Version 40");
+  }
+ }catch(e){}
+ busy=false;
+}
+bump();
+var bt=null;
+new MutationObserver(function(){
+ if(busy)return;clearTimeout(bt);bt=setTimeout(bump,60);
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
+setTimeout(bump,600);setTimeout(bump,1800);
+window.__noorV40={patchBanner:patchBanner};
+})();
+</script>
