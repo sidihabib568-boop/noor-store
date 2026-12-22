@@ -1,0 +1,212 @@
+<script>
+/* NOOR v43: top install notice reliably shows on iOS Safari.
+   ROOT CAUSE of Habib seeing NO banner on Safari in v42: the old
+   v39-v41 iOS banner's only button was «فهمت» wired to dismiss(),
+   which wrote noorInstallDismissedAt and hid install for 7 days.
+   Tapping فهمت (not an explicit refusal) therefore suppressed the
+   v42 top banner. v43 ignores ALL legacy dismissal/done keys and
+   uses fresh v43 keys: only an explicit ✕ tap in v43+ hides the
+   banner (7 days); install-button taps and declined native prompts
+   never write a dismissal. Legacy keys are neutralised so the old
+   part62/65 layers cannot rebuild a competing banner.
+   Habib: no extra buttons, no sheets, no subscription-like prompts.
+   Only: «ثبّت تطبيق نور على الشاشة» + one تثبيت button + small ✕
+   (dismiss remembered 7 days). Android Chrome tap -> native install
+   prompt immediately (brief wait if needed; one short line only if
+   the browser truly cannot prompt). iOS Safari tap -> only the 3
+   simple steps inline under the banner. The old bottom banner, the
+   gold install trigger, the install sheet and any other install /
+   subscribe buttons are hidden from the customer view. The new-
+   products bell/banner stay as they are (capped in v41). */
+(function(){
+"use strict";
+var ua=navigator.userAgent||"";
+var isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var isAndroid=/Android/i.test(ua);
+var inApp=/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Telegram|TikTok|musical_ly|Snapchat|; wv\)/i.test(ua);
+var lang="ar";try{lang=(localStorage.getItem("noorLang")||"ar").slice(0,2)}catch(e){}
+if(["ar","fr","en"].indexOf(lang)===-1)lang="ar";
+var T={
+ ar:{title:"ثبّت تطبيق نور على الشاشة",install:"تثبيت",
+  steps:"مشاركة ⬆ ← «إضافة إلى الشاشة الرئيسية» ← «إضافة»",
+  manual:"من قائمة المتصفح ⋮ اختر «تثبيت التطبيق».",
+  preparing:"لحظة…"},
+ fr:{title:"Installez NOOR sur l'écran",install:"Installer",
+  steps:"Partager ⬆ ← « Sur l'écran d'accueil » ← « Ajouter »",
+  manual:"Menu ⋮ du navigateur ← « Installer l'application ».",
+  preparing:"Un instant…"},
+ en:{title:"Install NOOR on your screen",install:"Install",
+  steps:"Share ⬆ ← “Add to Home Screen” ← “Add”",
+  manual:"Browser menu ⋮ ← “Install app”.",
+  preparing:"One moment…"}
+}[lang];
+var KEY_DISMISS="noorInstallDismissedAtV43",KEY_DONE="noorInstallDoneV43";
+var RESHOW_MS=7*24*60*60*1000;
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function setLs(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+/* one-time migration: legacy فهمت/لاحقاً taps must not hide v43.
+   Setting legacy done=1 also stops part62/65 rebuilding their own
+   banner; v43 reads only the fresh keys above. */
+try{localStorage.removeItem("noorInstallDismissedAt");
+ localStorage.setItem("noorInstallDone","1");}catch(e){}
+function standalone(){
+ return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||
+  window.navigator.standalone===true;
+}
+function eligible(){
+ if(standalone())return false;
+ if(ls(KEY_DONE)==="1")return false;
+ if(window.__noorInstall&&window.__noorInstall.installed)return false;
+ var d=+ls(KEY_DISMISS)||0;
+ if(d&&Date.now()-d<RESHOW_MS)return false;
+ return true;
+}
+
+/* ---- hide every other install / subscribe surface ---- */
+var style=document.createElement("style");
+style.id="noorV43Style";
+style.textContent=
+ "#noorInstallBanner{display:none!important}"+
+ "#installSheet{display:none!important}"+
+ "#installBtn,.install-trigger,.btn-install{display:none!important}"+
+ "[data-noor=\"enable-notif\"]{display:none!important}"+
+ "[data-noor-v42-hide]{display:none!important}";
+(document.head||document.documentElement).appendChild(style);
+var HIDE_RE=/ثبّت تطبيق|تثبيت التطبيق|ثبّت نور|Installer l'application NOOR|Installer NOOR|Install the NOOR|Install NOOR|اشترك|الاشتراكات|فعّل الإشعارات|تفعيل الإشعارات|تفعيل إشعارات|Activer les notifications|Enable notifications|Enable phone notifications/i;
+function hideOthers(){
+ var sheet=document.getElementById("installSheet");
+ if(sheet)sheet.classList.remove("show");
+ document.querySelectorAll("button,a,[role=button]").forEach(function(el){
+  if(el.closest&&el.closest("#noorTopInstall"))return;
+  if(el.id==="noorBell"||(el.closest&&el.closest("#noorBell")))return;
+  if(el.closest&&el.closest("#noorBanner"))return;
+  var txt=(el.textContent||"").trim();
+  if(txt&&txt.length<90&&HIDE_RE.test(txt))
+   el.setAttribute("data-noor-v42-hide","1");
+ });
+}
+
+/* ---- the one top banner ---- */
+var banner=null,extra=null,waiting=false;
+function removeBanner(){
+ if(banner)banner.remove();banner=null;extra=null;
+ document.documentElement.style.removeProperty("--noor-top-install-h");
+}
+function dismiss(){setLs(KEY_DISMISS,String(Date.now()));removeBanner();}
+function showExtra(text){
+ if(!banner)return;
+ if(!extra){
+  extra=document.createElement("div");
+  extra.id="noorTopInstallExtra";
+  extra.style.cssText="padding:0 14px 10px;font-size:13.5px;font-weight:700;line-height:1.6;text-align:center";
+  banner.appendChild(extra);
+ }
+ extra.textContent=text;
+}
+function promptNow(p){
+ try{p.prompt()}catch(e){showExtra(T.manual);return}
+ if(p.userChoice&&p.userChoice.then)p.userChoice.then(function(c){
+  if(c&&c.outcome==="accepted"){setLs(KEY_DONE,"1");removeBanner();}
+  else{/* declined native prompt is not an explicit ✕: keep banner */}
+ }).catch(function(){});
+}
+function onInstall(){
+ if(isIOS){showExtra(T.steps);return;}
+ if(inApp&&isAndroid){
+  location.href="intent://sidihabib568-boop.github.io/noor-store/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+
+   encodeURIComponent("https://is.gd/noorstore_mr")+";end";
+  return;
+ }
+ var p=window.__noorInstall&&window.__noorInstall.prompt;
+ if(p&&p.prompt){promptNow(p);return;}
+ if(waiting)return;waiting=true;
+ showExtra(T.preparing);
+ var done=false;
+ function finish(ev){
+  if(done)return;done=true;waiting=false;
+  window.removeEventListener("beforeinstallprompt",onPrompt);
+  var q=ev||(window.__noorInstall&&window.__noorInstall.prompt);
+  if(q&&q.prompt){if(extra)extra.remove(),extra=null;promptNow(q);}
+  else showExtra(T.manual);
+ }
+ function onPrompt(ev){ev.preventDefault();finish(ev);}
+ window.addEventListener("beforeinstallprompt",onPrompt);
+ setTimeout(function(){finish(null)},8000);
+}
+function build(){
+ if(banner&&document.body&&document.body.contains(banner))return;
+ banner=null;
+ if(!eligible()||!document.body)return;
+ var rtl=(document.documentElement.dir||"rtl")==="rtl";
+ banner=document.createElement("div");
+ banner.id="noorTopInstall";
+ banner.setAttribute("role","region");
+ banner.setAttribute("aria-label",T.title);
+ banner.style.cssText="position:fixed;top:0;left:0;right:0;z-index:2147483000;display:block!important;visibility:visible!important;opacity:1!important;"+
+  "background:var(--panel,#143526);color:var(--ink,#EDF7F0);"+
+  "border-bottom:1px solid var(--line,rgba(140,220,175,.35));"+
+  "box-shadow:0 6px 20px rgba(0,0,0,.28);font-family:inherit;"+
+  "direction:"+(rtl?"rtl":"ltr")+";padding-top:env(safe-area-inset-top,0px)";
+ banner.innerHTML=
+  '<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:48px;box-sizing:border-box">'+
+  '<img src="icon.svg" alt="" width="34" height="34" style="width:34px;height:34px;border-radius:9px;flex:0 0 auto;background:#101C35">'+
+  '<div style="flex:1;min-width:0;font-weight:800;font-size:15px;line-height:1.3">'+T.title+'</div>'+
+  '<button id="noorTopInstallGo" type="button" style="min-height:38px;padding:7px 20px;border-radius:11px;border:0;background:var(--blue,#1E7A4C);color:#fff;font-weight:800;font-size:14.5px;flex:0 0 auto">'+T.install+'</button>'+
+  '<button id="noorTopInstallX" type="button" aria-label="✕" style="width:34px;height:38px;padding:0;border-radius:10px;border:0;background:transparent;color:inherit;font-size:16px;opacity:.75;flex:0 0 auto">✕</button>'+
+  '</div>';
+ document.body.appendChild(banner);
+ banner.querySelector("#noorTopInstallGo").addEventListener("click",onInstall);
+ banner.querySelector("#noorTopInstallX").addEventListener("click",dismiss);
+}
+window.addEventListener("beforeinstallprompt",function(e){
+ e.preventDefault();
+ if(window.__noorInstall)window.__noorInstall.prompt=e;
+ build();
+});
+window.addEventListener("appinstalled",function(){setLs(KEY_DONE,"1");removeBanner();});
+document.addEventListener("noor-installed",function(){setLs(KEY_DONE,"1");removeBanner();});
+
+/* old surfaces must never open a sheet again */
+document.addEventListener("click",function(e){
+ var t=e.target;
+ if(t.closest&&t.closest("#noorTopInstall"))return;
+ if(t.closest&&(t.closest("#noorInstallBanner")||t.closest(".install-trigger")||t.closest("[data-noor-v42-hide]"))){
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ }
+},true);
+
+function tick(){hideOthers();build();}
+var _old=document.getElementById("noorTopInstall");
+if(_old)_old.remove();
+tick();
+setInterval(tick,1200);
+new MutationObserver(function(){hideOthers();})
+ .observe(document.documentElement,{childList:true,subtree:true});
+if(document.readyState==="loading")
+ document.addEventListener("DOMContentLoaded",function(){setTimeout(tick,300)});
+else setTimeout(tick,300);
+
+/* version 43 */
+var busy=false;
+function bump(){
+ if(busy||!document.body)return;busy=true;
+ try{
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+  while((n=w.nextNode())){
+   if(/الإصدار 4[12]|Version 4[12]/.test(n.nodeValue))
+    n.nodeValue=n.nodeValue.replace(/الإصدار 4[12]/g,"الإصدار 43")
+     .replace(/Version 4[12]/g,"Version 43");
+  }
+ }catch(e){}
+ busy=false;
+}
+bump();
+var bt=null;
+new MutationObserver(function(){
+ if(busy)return;clearTimeout(bt);bt=setTimeout(bump,60);
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
+setTimeout(bump,600);setTimeout(bump,1800);
+window.__noorV43={build:build,dismiss:dismiss,hideOthers:hideOthers,
+ shown:function(){return !!document.getElementById("noorTopInstall")}};
+})();
+</script>
