@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101C35"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>نور NOOR — الحليس | متجر الهواتف والإلكترونيات</title><style>body{background:#101C35;color:#fff;font-family:system-ui;text-align:center;padding:40vh 20px}</style></head><body>نور NOOR<script>
-/* v36 loader. Fixes vs v20 (Habib's phone stayed on the old hero):
+/* v37 loader. Fixes vs v20 (Habib's phone stayed on the old hero):
    - parts fetched with cache:'no-cache' (HTTP revalidation, never a stale
      copy while online) and response status checked; a failed part is
      retried once with a fresh cache-busting query instead of silently
@@ -34,17 +34,17 @@ if("serviceWorker" in navigator){
   }).catch(function(){});
 }
 function __fetchPart(i){
-  return fetch("part"+i+".txt?v=36",{cache:"no-cache"}).then(function(r){
+  return fetch("part"+i+".txt?v=37",{cache:"no-cache"}).then(function(r){
     if(!r.ok)throw new Error("part"+i+" "+r.status);
     return r.text();
   }).catch(function(){
-    return fetch("part"+i+".txt?v=36&t="+Date.now(),{cache:"reload"}).then(function(r){
+    return fetch("part"+i+".txt?v=37&t="+Date.now(),{cache:"reload"}).then(function(r){
       if(!r.ok)throw new Error("part"+i+" retry "+r.status);
       return r.text();
     });
   });
 }
-Promise.all([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59].map(__fetchPart)).then(p=>{
+Promise.all([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60].map(__fetchPart)).then(p=>{
 var html=p.join("");
 /* inject theme vars + attribute into <head> so first paint is already themed */
 var early="<style>html[data-noor-theme=\"day\"]{color-scheme:light;--navy:#F2F6FC;--navy2:#FFFFFF;--panel:#FFFFFF;--panel2:#EEF3FA;--blue:#1B5FC4;--blue2:#2878E5;--ink:#14213B;--muted:#54657F;--line:rgba(20,40,80,.16);--gold:#9A7418}html[data-noor-theme=\"night\"]{color-scheme:dark;--navy:#0E2A1E;--navy2:#0A2117;--panel:#143526;--panel2:#1A4230;--blue:#1E7A4C;--blue2:#4CC38A;--ink:#EDF7F0;--muted:#A9CBB6;--line:rgba(140,220,175,.20);--gold:#E7C87E}</style>"
