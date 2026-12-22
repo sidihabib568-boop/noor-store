@@ -1,0 +1,83 @@
+<script>
+/* ===== NOOR v36 (2026-12-22): fix «أحدث آيفون» cards not opening.
+   Habib's test video: tapping a phone on the latest-iPhone page did
+   nothing visible. Root cause: the detail sheet DID open (global
+   [data-open] handler, correct product), but .pageov (latest/account
+   pages) has z-index 70 while .sheet has 61 and .overlay 60, so the
+   product detail rendered BEHIND the latest-iPhone page. Same for
+   detail opened from account/sub-pages (z 70-73) and toasts (70).
+   Fix: sheets/overlay/toast above every page overlay; closing the
+   detail (back button, overlay tap or phone back) returns to the
+   latest-iPhone page instead of hiding it (popstate to the
+   {noorLatest:1} history entry re-shows it); latest grid re-rendered
+   once so placeholders hidden in v35 (101/102) leave this page too.
+   Prices, products, admin PIN, localStorage keys, WhatsApp and
+   Bankily/Sedad untouched. */
+(function(){
+"use strict";
+var st=document.createElement("style");st.id="noor-v36-style";
+st.textContent=
+ ".overlay{z-index:84}"
+ +".sheet{z-index:85}"
+ +".toast{z-index:96}";
+document.head.appendChild(st);
+
+/* back from detail -> back to latest-iPhone page, not home.
+   But if Habib already closed latest with its own back button, a
+   later detail-close popping to that old history entry must not
+   resurrect the page over home: suppress until nav tapped again. */
+var latestClosed=false;
+document.addEventListener("click",function(e){
+ if(e.target.closest("#latestBack"))latestClosed=true;
+ if(e.target.closest("#navLatest"))latestClosed=false;
+},true);
+window.addEventListener("popstate",function(e){
+ if(e.state&&e.state.noorLatest&&!latestClosed){
+  var l=document.querySelector("#latestPage");
+  if(l)l.hidden=false;
+ }
+});
+
+/* latest grid: drop hidden/deleted (v35 placeholders 101/102 were
+   rendered before they were hidden and never re-rendered here) */
+function renderLatestGrid(){
+ var lg=document.querySelector("#latestGrid");
+ if(!lg||typeof PRODUCTS==="undefined"||typeof cardHTML!=="function")return;
+ var on=document.querySelector("#latestPage [data-lstorage].on");
+ var stg=on?on.dataset.lstorage:"الكل";
+ var list=PRODUCTS.filter(function(p){
+  return p.brand==="Apple"&&!p.soon&&!p.hidden&&!p.deleted
+   &&(!stg||stg==="الكل"||(p.storages||[]).indexOf(stg)>-1);
+ });
+ lg.innerHTML=list.length?list.map(cardHTML).join("")
+  :'<div class="empty">لا توجد نتائج لهذا التخزين.</div>';
+}
+renderLatestGrid();
+setTimeout(renderLatestGrid,700);
+setTimeout(renderLatestGrid,1800);
+var nav=document.querySelector("#navLatest");
+if(nav)nav.addEventListener("click",function(){renderLatestGrid()});
+
+/* ---- version 36 ---- */
+var busy=false;
+function bump(){
+ if(busy||!document.body)return;busy=true;
+ try{
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+  while((n=w.nextNode())){
+   if(/الإصدار 35|Version 35/.test(n.nodeValue))
+    n.nodeValue=n.nodeValue.replace(/الإصدار 35/g,"الإصدار 36")
+     .replace(/Version 35/g,"Version 36");
+  }
+ }catch(e){}
+ busy=false;
+}
+bump();
+var bt=null;
+new MutationObserver(function(){
+ if(busy)return;clearTimeout(bt);bt=setTimeout(bump,60);
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
+setTimeout(bump,600);setTimeout(bump,1800);
+window.__noorV36={renderLatestGrid:renderLatestGrid};
+})();
+</script>
