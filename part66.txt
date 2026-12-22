@@ -44,6 +44,13 @@ var KEY_DISMISS="noorInstallDismissedAtV43",KEY_DONE="noorInstallDoneV43";
 var RESHOW_MS=7*24*60*60*1000;
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function setLs(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+/* apple-touch: point at the real PNG now in the repo root
+   (part64 set a data-URI; the real file wins). */
+try{var _at=document.querySelector('link[rel="apple-touch-icon"]');
+ if(!_at){_at=document.createElement("link");_at.rel="apple-touch-icon";
+  (document.head||document.documentElement).appendChild(_at);}
+ _at.setAttribute("sizes","180x180");
+ _at.setAttribute("href","apple-touch-icon.png");}catch(e){}
 /* one-time migration: legacy فهمت/لاحقاً taps must not hide v43.
    Setting legacy done=1 also stops part62/65 rebuilding their own
    banner; v43 reads only the fresh keys above. */
