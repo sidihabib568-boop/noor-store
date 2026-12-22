@@ -1,0 +1,256 @@
+<script>
+/* NOOR v41: simple install for iPhone Safari + notification cap.
+   Root cause of the confusing sheet Habib filmed: the old install
+   sheet (part3/part15) always showed a technical diagnostics list,
+   and its manifest check fetched a hard-coded data: manifest whose
+   start_url "app.html" cannot be parsed against a data: URL, so
+   customers saw a raw error. v41 replaces the sheet content with
+   simple steps only (diagnostics removed from the customer view),
+   points the manifest link at the real manifest.json, ensures a
+   real apple-touch-icon (embedded PNG, no 404), and caps the
+   new-products notification flood: existing users whose unseen
+   list ballooned (27) are re-baselined to the newest 3, and counts
+   display at most 9+. Android Chrome one-tap install is untouched:
+   the gold trigger / banner still call the native prompt. */
+(function(){
+"use strict";
+var ua=navigator.userAgent||"";
+var isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var lang="ar";try{lang=(localStorage.getItem("noorLang")||"ar").slice(0,2)}catch(e){}
+if(["ar","fr","en"].indexOf(lang)===-1)lang="ar";
+var APPLE_ICON="data:image/png;base64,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";
+
+/* ---- head fixes: real manifest + real apple-touch-icon ---- */
+function fixHead(){
+ try{
+  var head=document.head;if(!head)return;
+  var man=head.querySelector('link[rel="manifest"]');
+  if(!man){man=document.createElement("link");man.rel="manifest";head.appendChild(man)}
+  if(/^https?:$/.test(location.protocol)){
+   var want=new URL("manifest.json",location.href).href;
+   if(man.href!==want)man.href=want;
+  }
+  var at=head.querySelector('link[rel="apple-touch-icon"]');
+  if(!at){at=document.createElement("link");at.rel="apple-touch-icon";at.sizes="180x180";head.appendChild(at)}
+  if(!/^data:image\/png/.test(at.getAttribute("href")||""))at.href=APPLE_ICON;
+  if(!head.querySelector('meta[name="apple-mobile-web-app-title"]')){
+   var m=document.createElement("meta");m.name="apple-mobile-web-app-title";m.content="نور";head.appendChild(m);
+  }
+ }catch(e){}
+}
+fixHead();
+
+/* ---- simple install sheet, no diagnostics ---- */
+var T={
+ ar:{title:"ثبّت تطبيق نور على هاتفك",
+  iosSteps:["اضغط زر المشاركة ⬆ أسفل الشاشة","اختر «إضافة إلى الشاشة الرئيسية» 📲","اضغط «إضافة» ➕"],
+  iosNote:"ستظهر أيقونة نور على شاشتك مثل أي تطبيق، ويفتح المتجر بضغطة واحدة.",
+  iosOther:"افتح رابط نور في متصفح Safari أولاً، ثم اتبع هذه الخطوات.",
+  andSteps:["اضغط زر «ثبّت تطبيق نور الآن» بالأسفل","اضغط «تثبيت» في نافذة المتصفح"],
+  andManual:["اضغط النقاط الثلاث ⋮ في أعلى المتصفح","اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»","اضغط «تثبيت»"],
+  installNow:"ثبّت تطبيق نور الآن",ok:"فهمت",
+  note:"ستظهر أيقونة نور على شاشتك مثل أي تطبيق، ويفتح المتجر بضغطة واحدة."},
+ fr:{title:"Installez l'application NOOR",
+  iosSteps:["Touchez le bouton Partager ⬆ en bas de l'écran","Choisissez « Sur l'écran d'accueil » 📲","Touchez « Ajouter » ➕"],
+  iosNote:"L'icône NOOR apparaîtra sur votre écran comme une application.",
+  iosOther:"Ouvrez d'abord le lien NOOR dans Safari, puis suivez ces étapes.",
+  andSteps:["Touchez « Installer NOOR maintenant » ci-dessous","Touchez « Installer » dans la fenêtre du navigateur"],
+  andManual:["Touchez les trois points ⋮ en haut du navigateur","Choisissez « Installer l'application »","Touchez « Installer »"],
+  installNow:"Installer NOOR maintenant",ok:"Compris",
+  note:"L'icône NOOR apparaîtra sur votre écran comme une application."},
+ en:{title:"Install the NOOR app",
+  iosSteps:["Tap the Share button ⬆ at the bottom of the screen","Choose “Add to Home Screen” 📲","Tap “Add” ➕"],
+  iosNote:"The NOOR icon will appear on your screen like an app, opening the store in one tap.",
+  iosOther:"Open the NOOR link in Safari first, then follow these steps.",
+  andSteps:["Tap “Install NOOR now” below","Tap “Install” in the browser dialog"],
+  andManual:["Tap the three dots ⋮ at the top of the browser","Choose “Install app” or “Add to Home screen”","Tap “Install”"],
+  installNow:"Install NOOR now",ok:"Got it",
+  note:"The NOOR icon will appear on your screen like an app."}
+}[lang];
+var isSafariIOS=isIOS&&/Safari/i.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+function stepsHTML(steps){
+ return '<ol class="install-steps">'+steps.map(function(s){return "<li>"+s+"</li>"}).join("")+"</ol>";
+}
+function simplifySheet(){
+ var sheet=document.getElementById("installSheet");
+ if(!sheet||sheet.dataset.noorV41)return;
+ var inner=sheet.querySelector(".in");if(!inner)return;
+ sheet.dataset.noorV41="1";
+ var h='<div class="install-head"><img src="'+APPLE_ICON+'" alt="">'
+  +'<div><h2>'+T.title+"</h2></div></div>";
+ if(isIOS){
+  if(!isSafariIOS)h+='<p class="install-note">'+T.iosOther+"</p>";
+  h+=stepsHTML(T.iosSteps)+'<p class="install-note">'+T.iosNote+"</p>";
+ }else{
+  h+=stepsHTML(T.andSteps)
+   +'<button class="btn btn-install full" id="noorV41InstallNow" type="button">'+T.installNow+"</button>"
+   +stepsHTML(T.andManual)+'<p class="install-note">'+T.note+"</p>";
+ }
+ h+='<button class="btn btn-blue full" type="button" data-close style="margin-top:14px">'+T.ok+"</button>";
+ inner.innerHTML=h;
+ var btn=inner.querySelector("#noorV41InstallNow");
+ if(btn)btn.addEventListener("click",function(){
+  var p=window.__noorInstall&&window.__noorInstall.prompt;
+  if(p&&p.prompt){
+   try{p.prompt()}catch(e){}
+   if(p.userChoice&&p.userChoice.then)p.userChoice.then(function(c){
+    if(c&&c.outcome==="accepted"){
+     try{localStorage.setItem("noorInstallDone","1")}catch(e){}
+     sheet.classList.remove("show");
+    }
+   }).catch(function(){});
+  }
+ });
+}
+simplifySheet();
+/* diagnostics must never reappear for customers */
+function purgeDiag(){
+ ["installDiag","installVerdict","installNotice"].forEach(function(id){
+  var el=document.getElementById(id);if(el)el.remove();
+ });
+ document.querySelectorAll("#installSheet .opt-label").forEach(function(el){
+  if(/فحص جاهزية|Check install|Vérifier l'installation/.test(el.textContent||""))el.remove();
+ });
+}
+purgeDiag();
+new MutationObserver(function(){simplifySheet();purgeDiag()})
+ .observe(document.documentElement,{childList:true,subtree:true});
+
+/* iOS: tapping the install banner (not its dismiss button) opens
+   the simple steps sheet instead of only dismissing. */
+document.addEventListener("click",function(e){
+ if(!isIOS)return;
+ var banner=e.target.closest?e.target.closest("#noorInstallBanner"):null;
+ if(!banner)return;
+ if(e.target.closest("#noorInstallLater"))return;
+ var sheet=document.getElementById("installSheet");
+ if(sheet){simplifySheet();sheet.classList.add("show")}
+},true);
+
+/* ---- notifications: re-baseline flood + cap display at 9+ ---- */
+function lsArr(k){try{var v=JSON.parse(localStorage.getItem(k)||"[]");
+ return Array.isArray(v)?v.map(String):[]}catch(e){return[]}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+try{
+ var seen=lsArr("noorSeenIds"),unseen=lsArr("noorUnseenIds");
+ var done=false;try{done=localStorage.getItem("noorV41NotifBaseline")==="1"}catch(e){}
+ if(!done&&unseen.length>3){
+  var byId={};
+  if(typeof PRODUCTS!=="undefined")PRODUCTS.forEach(function(p){byId[String(p.id)]=p});
+  var sorted=unseen.slice().sort(function(a,b){
+   var pa=byId[a]||{},pb=byId[b]||{};
+   var d=String(pb.addedAt||"").localeCompare(String(pa.addedAt||""));
+   return d||((+b||0)-(+a||0));
+  });
+  var keep=sorted.slice(0,3),rest=sorted.slice(3);
+  rest.forEach(function(id){if(seen.indexOf(id)===-1)seen.push(id)});
+  unseen=keep;
+  lsSet("noorSeenIds",seen);lsSet("noorUnseenIds",unseen);
+  if(window.__noorV37&&window.__noorV37.paint){
+   /* part60 closure still holds the old list; reload-free fix:
+      repaint counts from storage below via capCounts interval,
+      and its openNotif renders from its closure, so also trim
+      by marking storage; next open recomputes from storage. */
+  }
+ }
+ try{localStorage.setItem("noorV41NotifBaseline","1")}catch(e){}
+}catch(e){}
+function capCounts(){
+ var unseen=lsArr("noorUnseenIds"),n=unseen.length;
+ var label=n>9?"9+":String(n);
+ document.querySelectorAll("#noorBell .nbadge,.acct-nbadge").forEach(function(b){
+  if(n){b.textContent=label;b.hidden=false;b.style.display="grid"}
+  else{b.hidden=true;b.style.display="none"}
+ });
+ var banner=document.querySelector("#noorBanner");
+ if(banner&&!banner.hidden){
+  var p=banner.querySelector("p");
+  if(p){
+   if(!n){banner.hidden=true}
+   else{
+    var txt=p.textContent.replace(/\(\d+\+?\)\s*$/,"("+label+")");
+    if(txt!==p.textContent)p.textContent=txt;
+   }
+  }
+ }
+}
+capCounts();setInterval(capCounts,600);
+
+
+/* Notifications page rendered from trimmed storage, intercepting
+   before part60's stale closure can list the old flood. */
+function esc41(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+ return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function openNotif41(){
+ var sub=document.querySelector("#noorSubPage");if(!sub)return false;
+ var unseen=lsArr("noorUnseenIds"),seen=lsArr("noorSeenIds");
+ var byId={};
+ if(typeof PRODUCTS!=="undefined")PRODUCTS.forEach(function(p){byId[String(p.id)]=p});
+ var fresh=unseen.map(function(id){return byId[id]}).filter(Boolean)
+  .sort(function(a,b){return String(b.addedAt||"").localeCompare(String(a.addedAt||""))});
+ var NT={ar:["الإشعارات","منتجات جديدة منذ زيارتك الأخيرة","لا إشعارات جديدة","أوقية","عرض المنتج","أضف إلى السلة","جديد","‹ رجوع"],
+  fr:["Notifications","Nouveaux produits depuis votre dernière visite","Aucune nouvelle notification","MRU","Voir","Ajouter","Nouveau","← Retour"],
+  en:["Notifications","New products since your last visit","No new notifications","MRU","View","Add to cart","New","← Back"]}[lang];
+ var title=sub.querySelector("#noorSubTitle"),body=sub.querySelector("#noorSubBody");
+ var back=sub.querySelector("#noorSubBack");
+ if(title)title.textContent=NT[0];
+ if(back)back.textContent=NT[7];
+ var h="<h3>🔔 "+esc41(NT[1])+"</h3>";
+ if(fresh.length){
+  h+=fresh.map(function(p){
+   var price=(p.price!=null&&+p.price>0)?Number(p.price).toLocaleString("en-US")+" "+NT[3]:"";
+   return '<div class="nrow">'+(p.img?'<img src="'+p.img+'" alt="" data-v37open="'+p.id+'">':"")
+    +'<div class="t"><h4 data-v37open="'+p.id+'">'+esc41(p.name)
+    +'<span class="newtag">'+NT[6]+"</span></h4>"
+    +'<div class="pr">'+esc41(price)+"</div>"
+    +'<div class="acts"><button type="button" data-v37open="'+p.id+'">'+NT[4]+"</button>"
+    +'<button type="button" class="add" data-v37add="'+p.id+'">'+NT[5]+"</button></div></div></div>";
+  }).join("");
+ }else h+='<div class="nempty"><span class="big">🔔</span><h3>'+esc41(NT[2])+"</h3></div>";
+ if(body)body.innerHTML=h;
+ sub.hidden=false;sub.scrollTop=0;
+ try{history.pushState({noorSub:"notif"},"")}catch(e){}
+ unseen.forEach(function(id){if(seen.indexOf(id)===-1)seen.push(id)});
+ lsSet("noorSeenIds",seen);lsSet("noorUnseenIds",[]);
+ setTimeout(capCounts,50);
+ return true;
+}
+window.addEventListener("click",function(e){
+ var t=e.target;
+ if(t.closest&&t.closest('[data-noor="banner-close"]')){
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  try{sessionStorage.setItem("noorV37BannerX","1")}catch(err){}
+  var b=document.querySelector("#noorBanner");if(b)b.hidden=true;
+  return;
+ }
+ if(t.closest&&(t.closest("#noorBell")||t.closest('[data-acct="notif"]')
+    ||t.closest('[data-noor="banner-open"]'))){
+  if(openNotif41()){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  }
+ }
+},true);
+
+/* version 41 */
+var busy=false;
+function bump(){
+ if(busy||!document.body)return;busy=true;
+ try{
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+  while((n=w.nextNode())){
+   if(/الإصدار 40|Version 40/.test(n.nodeValue))
+    n.nodeValue=n.nodeValue.replace(/الإصدار 40/g,"الإصدار 41")
+     .replace(/Version 40/g,"Version 41");
+  }
+ }catch(e){}
+ busy=false;
+}
+bump();
+var bt=null;
+new MutationObserver(function(){
+ if(busy)return;clearTimeout(bt);bt=setTimeout(bump,60);
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
+setTimeout(bump,600);setTimeout(bump,1800);
+window.__noorV41={simplifySheet:simplifySheet,capCounts:capCounts,fixHead:fixHead};
+})();
+</script>
