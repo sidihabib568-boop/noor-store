@@ -1,4 +1,4 @@
-/* NOOR v40 service worker.
+/* NOOR v41 service worker.
    v21 fix: the old worker installed with cache.addAll(), which fails the
    WHOLE install if any single part is still 404 while GitHub Pages is
    deploying — so phones stayed on the old version. Now each asset is
@@ -6,9 +6,9 @@
    same-origin requests are network-first with HTTP revalidation
    (cache:'no-cache') so a stale index/parts are never served while
    online. Only successful (ok) responses are cached. */
-const C='noor-v40';
+const C='noor-v41';
 const A=['./','./index.html','./manifest.json','./icon.svg','./icon-maskable.svg',
-'./part1.txt?v=40','./part2.txt?v=40','./part3.txt?v=40','./part4.txt?v=40','./part5.txt?v=40','./part6.txt?v=40','./part7.txt?v=40','./part8.txt?v=40','./part9.txt?v=40','./part10.txt?v=40','./part11.txt?v=40','./part12.txt?v=40','./part13.txt?v=40','./part14.txt?v=40','./part15.txt?v=40','./part16.txt?v=40','./part17.txt?v=40','./part18.txt?v=40','./part19.txt?v=40','./part20.txt?v=40','./part21.txt?v=40','./part22.txt?v=40','./part23.txt?v=40','./part24.txt?v=40','./part25.txt?v=40','./part26.txt?v=40','./part27.txt?v=40','./part28.txt?v=40','./part29.txt?v=40','./part30.txt?v=40','./part31.txt?v=40','./part32.txt?v=40','./part33.txt?v=40','./part34.txt?v=40','./part35.txt?v=40','./part36.txt?v=40','./part37.txt?v=40','./part38.txt?v=40','./part39.txt?v=40','./part40.txt?v=40','./part41.txt?v=40','./part42.txt?v=40','./part43.txt?v=40','./part44.txt?v=40','./part45.txt?v=40','./part46.txt?v=40','./part47.txt?v=40','./part48.txt?v=40','./part49.txt?v=40','./part50.txt?v=40','./part51.txt?v=40','./part52.txt?v=40','./part53.txt?v=40','./part54.txt?v=40','./part55.txt?v=40','./part56.txt?v=40','./part57.txt?v=40','./part58.txt?v=40','./part59.txt?v=40','./part60.txt?v=40','./part61.txt?v=40','./part62.txt?v=40','./part63.txt?v=40','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
+'./part1.txt?v=41','./part2.txt?v=41','./part3.txt?v=41','./part4.txt?v=41','./part5.txt?v=41','./part6.txt?v=41','./part7.txt?v=41','./part8.txt?v=41','./part9.txt?v=41','./part10.txt?v=41','./part11.txt?v=41','./part12.txt?v=41','./part13.txt?v=41','./part14.txt?v=41','./part15.txt?v=41','./part16.txt?v=41','./part17.txt?v=41','./part18.txt?v=41','./part19.txt?v=41','./part20.txt?v=41','./part21.txt?v=41','./part22.txt?v=41','./part23.txt?v=41','./part24.txt?v=41','./part25.txt?v=41','./part26.txt?v=41','./part27.txt?v=41','./part28.txt?v=41','./part29.txt?v=41','./part30.txt?v=41','./part31.txt?v=41','./part32.txt?v=41','./part33.txt?v=41','./part34.txt?v=41','./part35.txt?v=41','./part36.txt?v=41','./part37.txt?v=41','./part38.txt?v=41','./part39.txt?v=41','./part40.txt?v=41','./part41.txt?v=41','./part42.txt?v=41','./part43.txt?v=41','./part44.txt?v=41','./part45.txt?v=41','./part46.txt?v=41','./part47.txt?v=41','./part48.txt?v=41','./part49.txt?v=41','./part50.txt?v=41','./part51.txt?v=41','./part52.txt?v=41','./part53.txt?v=41','./part54.txt?v=41','./part55.txt?v=41','./part56.txt?v=41','./part57.txt?v=41','./part58.txt?v=41','./part59.txt?v=41','./part60.txt?v=41','./part61.txt?v=41','./part62.txt?v=41','./part63.txt?v=41','./part64.txt?v=41','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(C).then(c=>Promise.allSettled(A.map(u=>
     fetch(u,{cache:'reload'}).then(r=>{if(r.ok)return c.put(u,r)}).catch(()=>{})
