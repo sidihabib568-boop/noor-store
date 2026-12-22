@@ -4,27 +4,27 @@
  "description": "متجر نور للهواتف والإلكترونيات",
  "lang": "ar",
  "dir": "rtl",
- "start_url": "./index.html",
- "scope": "./",
- "id": "./index.html",
+ "start_url": "https://sidihabib568-boop.github.io/noor-store/index.html",
+ "scope": "https://sidihabib568-boop.github.io/noor-store/",
+ "id": "https://sidihabib568-boop.github.io/noor-store/index.html",
  "display": "standalone",
  "theme_color": "#101C35",
  "background_color": "#101C35",
  "icons": [
   {
-   "src": "icon.svg",
+   "src": "https://sidihabib568-boop.github.io/noor-store/icon.svg",
    "sizes": "192x192",
    "type": "image/svg+xml",
    "purpose": "any"
   },
   {
-   "src": "icon.svg",
+   "src": "https://sidihabib568-boop.github.io/noor-store/icon.svg",
    "sizes": "512x512",
    "type": "image/svg+xml",
    "purpose": "any"
   },
   {
-   "src": "icon-maskable.svg",
+   "src": "https://sidihabib568-boop.github.io/noor-store/icon-maskable.svg",
    "sizes": "512x512",
    "type": "image/svg+xml",
    "purpose": "maskable"
