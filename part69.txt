@@ -1,38 +1,31 @@
 <script>
-/* NOOR cinematic layer 2026-12-27 (Habib approved): MotionSites-style depth,
-   light and scroll motion applied to the customer link only.
-   Original preserved; products/prices/photos/colors, WhatsApp/Bankily/Sedad,
-   secret admin, filters/cart and the v43 install banner are untouched. */
+/* NOOR motion only 2026-12-27 (Habib: أضيفي الحركة فقط واتركي التصميم كما هو).
+   Animation only: no color, layout, radius, shadow or design change.
+   Products/prices/photos, WhatsApp/Bankily/Sedad, secret admin,
+   filters/cart and v43 install banner untouched. Original preserved. */
 (function(){
 "use strict";
 var css=[
 "html{scroll-behavior:smooth}",
-"body{background-image:radial-gradient(900px 480px at 85% -120px,rgba(231,200,126,.20),transparent 60%),radial-gradient(800px 520px at 8% 12%,rgba(40,120,229,.16),transparent 62%)}",
-".hero,.sec-banner{position:relative;overflow:hidden;border-radius:26px;box-shadow:0 24px 60px rgba(6,16,38,.28),inset 0 1px 0 rgba(255,255,255,.18)}",
-".hero::after,.sec-banner::after{content:'';position:absolute;inset:-40% -20%;pointer-events:none;background:radial-gradient(420px 220px at 78% 22%,rgba(231,200,126,.34),transparent 65%);animation:ncGlow 7s ease-in-out infinite alternate}",
-"@keyframes ncGlow{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-26px,18px,0) scale(1.08)}}",
-"h1,h2,.sec-head{letter-spacing:-.01em}",
-".card,.tile,.v29-card,.v30-card,.v30-tile{border-radius:22px!important;box-shadow:0 14px 36px rgba(6,16,38,.16);transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}",
-".card:hover,.tile:hover,.v29-card:hover,.v30-card:hover,.v30-tile:hover{transform:translateY(-5px) scale(1.012);box-shadow:0 26px 54px rgba(6,16,38,.26)}",
+".card,.tile,.v29-card,.v30-card,.v30-tile{transition:transform .45s cubic-bezier(.2,.8,.2,1)}",
+".card:hover,.tile:hover,.v29-card:hover,.v30-card:hover,.v30-tile:hover{transform:translateY(-4px)}",
 ".card img,.tile img{transition:transform .6s cubic-bezier(.2,.8,.2,1)}",
-".card:hover img,.tile:hover img{transform:scale(1.045)}",
-".btn,.add,button{transition:transform .25s,box-shadow .25s}",
-".btn:active,.add:active,button:active{transform:scale(.97)}",
-".badge,.newtag,.v29-tag{box-shadow:0 6px 18px rgba(154,116,24,.35)}",
-".nc-reveal{opacity:0;transform:translateY(26px)}",
+".card:hover img,.tile:hover img{transform:scale(1.03)}",
+"button,.btn,.add{transition:transform .25s}",
+"button:active,.btn:active,.add:active{transform:scale(.97)}",
+".nc-reveal{opacity:0;transform:translateY(22px)}",
 ".nc-reveal.nc-in{opacity:1;transform:none;transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}",
-"#noorTopInstall{animation:none!important;transform:none!important;opacity:1!important}",
-"@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero::after,.sec-banner::after{animation:none}.nc-reveal{opacity:1;transform:none;transition:none}.card,.tile,.card img,.tile img{transition:none}}"
+"#noorTopInstall{animation:none!important;transform:none!important;opacity:1!important;transition:none!important}",
+"@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.nc-reveal{opacity:1;transform:none;transition:none}.card,.tile,.card img,.tile img,button{transition:none}}"
 ].join("\n");
-var st=document.createElement("style");st.id="noorCinematic";st.textContent=css;
+var st=document.createElement("style");st.id="noorMotionOnly";st.textContent=css;
 (document.head||document.documentElement).appendChild(st);
 function arm(){
-  var els=document.querySelectorAll(".card,.tile,.v29-card,.v30-card,.sec-banner");
-  if(!("IntersectionObserver" in window)){return}
+  if(!("IntersectionObserver" in window))return;
   var io=new IntersectionObserver(function(es){
     es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("nc-in");io.unobserve(e.target)}});
   },{threshold:.08});
-  els.forEach(function(el){
+  document.querySelectorAll(".card,.tile,.v29-card,.v30-card,.sec-banner").forEach(function(el){
     if(el.closest&&el.closest("#noorTopInstall"))return;
     if(!el.classList.contains("nc-reveal")){el.classList.add("nc-reveal");io.observe(el)}
   });
@@ -40,6 +33,6 @@ function arm(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(arm,400)});
 else setTimeout(arm,400);
 setTimeout(arm,1800);setTimeout(arm,3600);
-window.__noorCinematic={arm:arm};
+window.__noorMotionOnly={arm:arm};
 })();
 </script>
