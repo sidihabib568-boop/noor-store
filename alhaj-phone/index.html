@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>متتبع الحاج فون</title><meta name="theme-color" content="#071426"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحاج فون">
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>متتبع الحاج فون</title><meta name="theme-color" content="#071426"><link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحاج فون">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#071426;color:#eef2fb;min-height:100vh;overflow-x:hidden}
@@ -160,7 +160,7 @@ cat.innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
 let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;install.style.display='block'});
 install.onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;install.style.display='none'}};
 if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)iosHint.style.display='block';
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'});
 
 const LIC_DAYS=90,LIC_HASHES=["7b22326fdc1013d855efbe9dd1dfd3981cdd8b2659467b94b970aaa272f9d60f", "de3742f6ab03395fbcb2abcf82ab8df00b8f2c3d88ed7bfe9e73ea8744f9e0f4", "0ff75bef067af66288fc78048eace7e8bbbddf61458bfd4f45198dbe58d4b4cb", "c6381b82fa000d05e2ce5ee847d4b9ca56aea9a32e600349aff99df2ec4bdd22", "7bc415487dfbcf6bbddb727838300213cd2378dad446c533ac7cde6bf64f4364", "7921bbd4a4f96d6e1163b997624814d0551c619931bb59566f76f6bd514c0728", "26f730ea83af627ff04a327d2ee4b0e0e3d970a910144f23ef87902cc7f774b8", "23760c9367b8df01dfbc7885d7b80351225775037427ae782516fd359b5d1543", "cc8164d70d92142c6ee5c5f65bd504db3abbc8817ac8da016cad805a180990f7", "2fa6f6b284cb20bf7af4bce6f125df768e4a176ac4c96563bf9714467dc759b9", "68154a93606f2704758ba2bebab326e653f344432c5f4535b3fbb3789e80332e", "211e3ff0abfe178f05ab487eaa3bceeb6cdd13fc74baeb2495175eecf3b5a660"];
 let LIC;try{LIC=JSON.parse(localStorage.getItem('alhajLicense')||'null')}catch(e){LIC=null}
