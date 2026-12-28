@@ -1,71 +1,147 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>متتبع الحاج فون</title><meta name="theme-color" content="#061230"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحاج فون">
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>متتبع الحاج فون</title><meta name="theme-color" content="#071426"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحاج فون">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#040b24;color:#f5ecd2;min-height:100vh;overflow-x:hidden}
-.bg{position:fixed;inset:0;background:radial-gradient(60% 40% at 80% 0%,rgba(212,175,55,.35),transparent 60%),radial-gradient(70% 50% at 10% 100%,rgba(20,60,160,.55),transparent 60%),linear-gradient(160deg,#081a44,#040b24 70%);z-index:-2}
-.ring{position:fixed;border:1px solid rgba(212,175,55,.35);border-radius:50%;z-index:-1;animation:float 9s ease-in-out infinite}
-.r1{width:340px;height:340px;top:-120px;left:-80px}.r2{width:220px;height:220px;bottom:-60px;right:-40px;animation-delay:-4s}
-@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(22px) rotate(8deg)}}
-@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
-header{padding:34px 20px 10px;text-align:center;animation:rise .8s both}
-.logo{width:84px;height:84px;margin:auto;border-radius:50%;border:2px solid #d4af37;display:grid;place-items:center;font-size:40px;color:#f0d26e;background:rgba(212,175,55,.08);box-shadow:0 0 44px rgba(212,175,55,.35)}
-h1{font-size:42px;margin:12px 0 4px;background:linear-gradient(90deg,#fff3c4,#d4af37,#fff3c4);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:#c9d4f2}.wrap{max-width:760px;margin:auto;padding:16px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
-.card{background:rgba(10,26,68,.72);border:1px solid rgba(212,175,55,.35);border-radius:20px;padding:16px;backdrop-filter:blur(8px);animation:rise .7s both;box-shadow:0 14px 34px rgba(0,0,0,.35)}
-.stat b{font-size:24px;color:#f0d26e;display:block}.stat span{color:#c9d4f2;font-size:13px}
-input,select,button{font:inherit;border-radius:14px;padding:12px;border:1px solid rgba(212,175,55,.4);background:rgba(4,11,36,.8);color:#f5ecd2;width:100%}
-button{background:linear-gradient(135deg,#d4af37,#9a7b1e);color:#08122e;font-weight:800;border:0;cursor:pointer;transition:transform .15s}button:active{transform:scale(.96)}
-button.ghost{background:rgba(212,175,55,.12);color:#f0d26e;border:1px solid rgba(212,175,55,.45)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.tabs{display:flex;gap:8px;margin:16px 0}.tabs button{flex:1}
-.item{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:10px 0;animation:rise .5s both}
-.price{color:#f0d26e;font-weight:800;font-size:20px}.muted{color:#aebadd;font-size:13px}.low{color:#ff9d9d;font-weight:700}
-.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{width:auto;padding:8px 10px;font-size:13px}
-.empty{text-align:center;padding:38px 16px;color:#c9d4f2}
-#install{display:none;margin:12px 0}.hint{font-size:13px;color:#c9d4f2;text-align:center}
-@media(max-width:520px){h1{font-size:34px}.stats{grid-template-columns:1fr 1fr 1fr}.stat b{font-size:18px}}
-</style></head><body><div class="bg"></div><div class="ring r1"></div><div class="ring r2"></div>
-<header><div class="logo">ح</div><h1>الحاج فون</h1><div class="sub">متتبع الأسعار والمخزون</div></header>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#071426;color:#eef2fb;min-height:100vh;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(70% 42% at 85% -5%,rgba(232,199,102,.28),transparent 60%),radial-gradient(80% 55% at 5% 105%,rgba(28,74,180,.5),transparent 62%),linear-gradient(165deg,#0a1f3f,#071426 55%,#040d1d);animation:bgdrift 14s ease-in-out infinite alternate}
+@keyframes bgdrift{from{background-position:0 0,0 0,0 0}to{background-position:-40px 30px,50px -30px,0 0}}
+.ring{position:fixed;border:1px solid rgba(232,199,102,.30);border-radius:50%;z-index:-1;pointer-events:none;animation:float 10s ease-in-out infinite}
+.r1{width:380px;height:380px;top:-160px;left:-110px}.r2{width:240px;height:240px;bottom:-90px;right:-60px;animation-delay:-5s}.r3{width:150px;height:150px;top:42%;right:-70px;animation-delay:-2.5s;border-color:rgba(120,170,255,.25)}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(24px) rotate(9deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(28px) scale(.985)}to{opacity:1;transform:none}}
+.wrap{max-width:760px;margin:auto;padding:14px 14px 40px}
+.rise{animation:rise .75s cubic-bezier(.2,.8,.25,1) both}
+.d1{animation-delay:.05s}.d2{animation-delay:.14s}.d3{animation-delay:.23s}.d4{animation-delay:.32s}.d5{animation-delay:.41s}.d6{animation-delay:.5s}.d7{animation-delay:.59s}
+button{font:inherit;cursor:pointer;border:0;transition:transform .15s,box-shadow .25s,background .25s}
+button:active{transform:scale(.965)}
+input,select,textarea{font:inherit;width:100%;border-radius:16px;padding:14px;border:1px solid rgba(140,175,235,.28);background:rgba(16,38,74,.82);color:#eef2fb;outline:none}
+input::placeholder,textarea::placeholder{color:#93a7c9}
+input:focus,select:focus,textarea:focus{border-color:rgba(232,199,102,.75);box-shadow:0 0 0 3px rgba(232,199,102,.16)}
+.tabs{display:flex;gap:6px;background:rgba(13,34,66,.92);border:1px solid rgba(140,175,235,.16);border-radius:20px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.tabs button{flex:1;border-radius:15px;padding:15px 8px;background:transparent;color:#c9d6f2;font-weight:700;font-size:17px}
+.tabs button.on{background:linear-gradient(135deg,#f0d47c,#dcba55);color:#1a1a12;box-shadow:0 8px 24px rgba(220,186,85,.35)}
+.value{position:relative;overflow:hidden;margin-top:16px;border-radius:30px;padding:24px 26px 22px;color:#26220f;background:linear-gradient(140deg,#f2d67e,#e3c15c 55%,#d4af45);box-shadow:0 26px 55px rgba(212,175,69,.28),inset 0 1px 0 rgba(255,255,255,.55);animation:rise .75s .14s cubic-bezier(.2,.8,.25,1) both,glow 4.5s ease-in-out 1s infinite}
+@keyframes glow{0%,100%{box-shadow:0 26px 55px rgba(212,175,69,.24),inset 0 1px 0 rgba(255,255,255,.55)}50%{box-shadow:0 30px 70px rgba(232,199,102,.45),inset 0 1px 0 rgba(255,255,255,.65)}}
+.value::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 48%,transparent 62%);transform:translateX(120%);animation:shine 5.5s ease-in-out infinite}
+@keyframes shine{0%,55%{transform:translateX(120%)}85%,100%{transform:translateX(-120%)}}
+.value .lbl{font-size:16px;color:#4a3f16}
+.value .big{display:flex;flex-wrap:nowrap;align-items:baseline;gap:12px;direction:ltr;justify-content:flex-start;margin:8px 0 14px}
+.value .big b{font-size:58px;line-height:1;font-weight:800;letter-spacing:-1px}
+.value .big span{font-size:24px;font-weight:700}
+.value .counts{display:flex;gap:34px;font-size:16px;color:#3d340f}
+.value .counts b{font-size:18px}
+.archiveBtn{width:100%;margin-top:16px;border-radius:22px;padding:18px 14px;background:linear-gradient(140deg,#756a3d,#5f562f);color:#15130a;box-shadow:0 16px 36px rgba(0,0,0,.35)}
+.archiveBtn b{font-size:16.5px;display:block}
+.archiveBtn span{font-size:14px;color:#2e2a15}
+.archiveBtn:disabled{opacity:.75}
+.row{display:grid;gap:10px;margin-top:14px}
+.row.search{grid-template-columns:1fr 150px}
+.row.two{grid-template-columns:1fr 1fr}
+.navyBtn{border-radius:18px;padding:16px 10px;background:rgba(16,38,74,.9);border:1px solid rgba(140,175,235,.25);color:#eef2fb;font-weight:700;font-size:17px;box-shadow:0 12px 28px rgba(0,0,0,.3)}
+.navyBtn.dim{color:#8fa3c6}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.chip{border-radius:999px;padding:11px 18px;background:rgba(16,38,74,.9);border:1px solid rgba(140,175,235,.3);color:#dbe6fa;font-size:16px;box-shadow:0 8px 20px rgba(0,0,0,.28)}
+.chip.on{background:linear-gradient(135deg,#f0d47c,#dcba55);color:#1a1a12;font-weight:800;border-color:#f0d47c;box-shadow:0 0 0 2px #071426,0 0 0 4px rgba(240,212,124,.8),0 10px 26px rgba(220,186,85,.4)}
+.hint{margin-top:18px;border:1.5px solid rgba(232,199,102,.65);background:rgba(74,63,22,.35);border-radius:20px;padding:16px 18px;font-size:16.5px;line-height:1.65;color:#f3e9c8;box-shadow:0 0 30px rgba(232,199,102,.12) inset}
+.empty{margin-top:18px;background:linear-gradient(165deg,rgba(20,46,88,.95),rgba(11,29,58,.95));border:1px solid rgba(140,175,235,.2);border-radius:30px;padding:34px 18px 20px;text-align:center;box-shadow:0 24px 50px rgba(0,0,0,.42)}
+.empty .phone{font-size:54px;animation:bob 3.6s ease-in-out infinite;display:inline-block;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5))}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+.empty h2{margin:16px 0 20px;font-size:27px}
+.goldBtn{width:100%;border-radius:20px;padding:19px;background:linear-gradient(135deg,#f0d47c,#dcba55);color:#1a1a12;font-weight:800;font-size:20px;box-shadow:0 16px 36px rgba(220,186,85,.35)}
+.installNote{color:#93a7c9;font-size:14px;margin-top:14px;line-height:1.7}
+#install{display:none;margin-top:14px}
+.card{margin-top:14px;background:rgba(13,34,66,.9);border:1px solid rgba(140,175,235,.22);border-radius:22px;padding:16px;box-shadow:0 16px 36px rgba(0,0,0,.35);animation:rise .55s both}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.price{color:#f0d47c;font-weight:800;font-size:21px;white-space:nowrap;text-align:left}
+.muted{color:#93a7c9;font-size:14px;margin-top:4px}
+.low{color:#ff9d9d;font-weight:700}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.actions button{border-radius:12px;padding:8px 12px;background:rgba(232,199,102,.12);border:1px solid rgba(232,199,102,.4);color:#f0d47c;font-size:14px}
+.form{display:none;margin-top:14px;background:rgba(13,34,66,.94);border:1px solid rgba(232,199,102,.35);border-radius:24px;padding:16px;box-shadow:0 20px 44px rgba(0,0,0,.4)}
+.form.open{display:block;animation:rise .45s both}
+.form .row{margin-top:10px}
+.history{margin-top:18px;color:#93a7c9;font-size:14px;line-height:1.9}
+.history b{color:#dbe6fa}
+@media(max-width:520px){.row.search{grid-template-columns:1fr 128px}.value .big b{font-size:48px}.chip{font-size:15px;padding:10px 15px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="bg"></div><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
 <div class="wrap">
-<button id="install">ثبّت تطبيق الحاج فون على هاتفك</button>
-<div class="hint" id="iosHint" style="display:none">على iPhone: اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية» ثم «إضافة».</div>
-<div class="stats"><div class="card stat"><b id="count">0</b><span>منتج</span></div><div class="card stat"><b id="units">0</b><span>قطعة</span></div><div class="card stat"><b id="value">0</b><span>أوقية قيمة المخزون</span></div></div>
-<div class="tabs"><button onclick="show('current')">الحساب الحالي</button><button class="ghost" onclick="show('archive')">الأرشيف</button></div>
+<div class="tabs rise d1"><button id="tabCurrent" class="on" onclick="show('current')">📋 الحساب الحالي</button><button id="tabArchive" onclick="show('archive')">🗄️ الأرشيف <span id="arcCount">0</span></button></div>
+
 <section id="current">
-<div class="card"><b>إضافة منتج</b><div class="row"><input id="name" placeholder="اسم المنتج"><input id="cat" placeholder="الفئة (مثال: iPhone)"></div><div class="row"><input id="price" type="number" inputmode="numeric" placeholder="السعر بالأوقية"><input id="qty" type="number" inputmode="numeric" placeholder="الكمية"></div><button onclick="add()">إضافة</button></div>
-<div class="row" style="margin-top:14px"><input id="q" placeholder="بحث..." oninput="render()"><select id="sort" onchange="render()"><option value="new">الأحدث</option><option value="priceAsc">السعر: الأقل</option><option value="priceDesc">السعر: الأعلى</option><option value="qtyAsc">الكمية: الأقل</option></select></div>
-<select id="filter" onchange="render()"><option value="">كل الفئات</option></select>
+<div class="value"><div class="lbl">قيمة مخزون الحاج فون الحالية</div><div class="big"><b id="value">0</b><span>أوقية</span></div><div class="counts"><span><b id="count">0</b> منتج</span><span><b id="units">0</b> قطعة معروفة الكمية</span></div></div>
+
+<button class="archiveBtn rise d3" id="archiveBtn" onclick="archivePeriod()"><b>📦 حفظ هذا الحساب في الأرشيف وبدء صفحة جديدة</b><span id="archiveSub">أضف منتجات الحساب الحالي أولاً</span></button>
+
+<div class="row search rise d4"><input id="q" placeholder="ابحث: iPhone 11، كابل، كفر..." oninput="render()"><select id="sort" onchange="render()"><option value="cat">حسب الفئة</option><option value="new">الأحدث</option><option value="priceAsc">السعر: الأقل</option><option value="priceDesc">السعر: الأعلى</option><option value="qtyAsc">الكمية: الأقل</option></select></div>
+
+<div class="row two rise d5"><button class="navyBtn" onclick="toggleForm('bulk')">+ إضافة عدة منتجات</button><button class="navyBtn dim" onclick="csv()">تنزيل نسخة CSV</button></div>
+
+<div class="form" id="bulkForm"><b>إضافة عدة منتجات</b><div class="muted">كل منتج في سطر: الاسم، السعر، الكمية، الفئة</div><div class="row"><textarea id="bulk" rows="5" placeholder="iPhone 11، 7500، 3، هواتف"></textarea></div><button class="goldBtn" onclick="addBulk()">إضافة الكل</button></div>
+
+<div class="chips rise d6" id="catChips"></div>
+<div class="chips rise d6" id="statusChips"></div>
+
+<div class="hint rise d7">اضغط أي فئة — مثل هواتف — لتراها وحدها ويُحسب لك كم عندك منها وقيمتها.</div>
+
 <div id="list"></div>
-<div class="row"><button class="ghost" onclick="csv()">تصدير CSV</button><button class="ghost" onclick="archivePeriod()">إغلاق الفترة وأرشفتها</button></div>
-<div class="card" style="margin-top:14px"><b>آخر التغييرات</b><div id="history" class="muted"></div></div>
+
+<div class="form" id="addForm"><b>إضافة منتج</b>
+<div class="row two"><input id="name" placeholder="اسم المنتج"><select id="cat"></select></div>
+<div class="row two"><input id="price" type="number" inputmode="numeric" placeholder="السعر بالأوقية"><input id="qty" type="number" inputmode="numeric" placeholder="الكمية"></div>
+<button class="goldBtn" onclick="add()">إضافة</button></div>
+
+<div class="empty rise d7" id="emptyCard"><span class="phone">📱</span><h2>متتبع الحاج فون جاهز</h2><button class="goldBtn" onclick="toggleForm('add')">+ إضافة منتج</button>
+<button class="goldBtn" id="install" style="margin-top:12px">ثبّت تطبيق الحاج فون على الشاشة</button>
+<div class="installNote" id="iosHint" style="display:none">على iPhone: اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية» ثم «إضافة».</div></div>
+
+<div class="history" id="history"></div>
 </section>
+
 <section id="archive" style="display:none"><div id="archives"></div></section>
 </div>
 <script>
+const CATS=['هواتف','أجهزة لوحية وحاسوب','شواحن وكابلات وبطاريات','صوتيات وساعات','كفرات وحماية'];
+const STATUS=[['all','كل الحالات'],['ok','متوفر'],['low','قرب النفاد'],['out','نفد'],['noprice','بدون سعر'],['noqty','كمية غير محددة']];
+let catFilter='الكل',statusFilter='all';
 let S=JSON.parse(localStorage.getItem('alhaj')||'{"products":[],"archives":[],"history":[]}');
 const save=()=>localStorage.setItem('alhaj',JSON.stringify(S));
 const fmt=n=>Number(n||0).toLocaleString('fr-FR');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function log(t){S.history.unshift(new Date().toLocaleString('ar')+' — '+t);S.history=S.history.slice(0,50)}
-function show(t){current.style.display=t=='current'?'':'none';archive.style.display=t=='archive'?'':'none';render()}
-function add(){if(!name.value.trim())return alert('اكتب اسم المنتج');S.products.unshift({id:Date.now(),name:name.value.trim(),cat:cat.value.trim()||'عام',price:+price.value||0,qty:+qty.value||0});log('أضيف '+name.value);name.value=cat.value=price.value=qty.value='';save();render()}
-function edit(id){let p=S.products.find(x=>x.id==id);let n=prompt('الاسم',p.name);if(n==null)return;let pr=prompt('السعر بالأوقية',p.price);if(pr==null)return;let q=prompt('الكمية',p.qty);if(q==null)return;p.name=n;p.price=+pr||0;p.qty=+q||0;log('عدّل '+n);save();render()}
-function adj(id,d){let p=S.products.find(x=>x.id==id);p.qty=Math.max(0,p.qty+d);log((d>0?'زادت':'نقصت')+' كمية '+p.name+' إلى '+p.qty);save();render()}
-function dup(id){let p=S.products.find(x=>x.id==id);S.products.unshift({...p,id:Date.now(),name:p.name+' (نسخة)'});save();render()}
+function show(t){current.style.display=t=='current'?'':'none';archive.style.display=t=='archive'?'':'none';tabCurrent.classList.toggle('on',t=='current');tabArchive.classList.toggle('on',t=='archive');render()}
+function toggleForm(w){addForm.classList.toggle('open',w=='add'&&!addForm.classList.contains('open'));bulkForm.classList.toggle('open',w=='bulk'&&!bulkForm.classList.contains('open'));if(addForm.classList.contains('open'))name.focus()}
+function add(){if(!name.value.trim())return alert('اكتب اسم المنتج');S.products.unshift({id:Date.now()+Math.random(),name:name.value.trim(),cat:cat.value,price:+price.value||0,qty:qty.value===''?null:+qty.value});log('أضيف '+name.value);name.value=price.value=qty.value='';save();render()}
+function addBulk(){let lines=bulk.value.split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.length)return alert('اكتب المنتجات أولاً');lines.forEach((l,i)=>{let p=l.split(/[,،]/).map(x=>x.trim());S.products.unshift({id:Date.now()+i+Math.random(),name:p[0],price:+p[1]||0,qty:p[2]==null||p[2]===''?null:+p[2],cat:CATS.includes(p[3])?p[3]:'هواتف'})});log('أضيفت '+lines.length+' منتجات');bulk.value='';bulkForm.classList.remove('open');save();render()}
+function edit(id){let p=S.products.find(x=>x.id==id);let n=prompt('الاسم',p.name);if(n==null)return;let pr=prompt('السعر بالأوقية',p.price);if(pr==null)return;let q=prompt('الكمية (فارغ = غير محددة)',p.qty??'');if(q==null)return;p.name=n;p.price=+pr||0;p.qty=q===''?null:+q;log('عدّل '+n);save();render()}
+function adj(id,d){let p=S.products.find(x=>x.id==id);p.qty=Math.max(0,(p.qty||0)+d);log((d>0?'زادت':'نقصت')+' كمية '+p.name+' إلى '+p.qty);save();render()}
+function dup(id){let p=S.products.find(x=>x.id==id);S.products.unshift({...p,id:Date.now()+Math.random(),name:p.name+' (نسخة)'});save();render()}
 function del(id){if(confirm('حذف المنتج؟')){S.products=S.products.filter(x=>x.id!=id);save();render()}}
+function matchStatus(p){if(statusFilter=='all')return true;if(statusFilter=='ok')return p.qty>2;if(statusFilter=='low')return p.qty!=null&&p.qty>0&&p.qty<=2;if(statusFilter=='out')return p.qty===0;if(statusFilter=='noprice')return !p.price;if(statusFilter=='noqty')return p.qty==null;return true}
+let shownValue=0;
+function countUp(el,to){let from=shownValue;shownValue=to;let t0=performance.now();function step(t){let k=Math.min(1,(t-t0)/700);el.textContent=fmt(Math.round(from+(to-from)*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(step)}requestAnimationFrame(step)}
 function render(){
- count.textContent=S.products.length;units.textContent=fmt(S.products.reduce((a,p)=>a+p.qty,0));value.textContent=fmt(S.products.reduce((a,p)=>a+p.price*p.qty,0));
- let cats=[...new Set(S.products.map(p=>p.cat))];let cur=filter.value;filter.innerHTML='<option value="">كل الفئات</option>'+cats.map(c=>`<option ${c==cur?'selected':''}>${esc(c)}</option>`).join('');
- let arr=S.products.filter(p=>(!filter.value||p.cat==filter.value)&&(p.name+p.cat).includes(q.value));
- if(sort.value=='priceAsc')arr.sort((a,b)=>a.price-b.price);if(sort.value=='priceDesc')arr.sort((a,b)=>b.price-a.price);if(sort.value=='qtyAsc')arr.sort((a,b)=>a.qty-b.qty);
- list.innerHTML=arr.length?arr.map(p=>`<div class="card item"><div><b>${esc(p.name)}</b><div class="muted">${esc(p.cat)} · الكمية: ${p.qty} ${p.qty<=2?'<span class=low>⚠ مخزون منخفض</span>':''}</div><div class="actions"><button class="ghost" onclick="adj(${p.id},1)">+1</button><button class="ghost" onclick="adj(${p.id},-1)">-1</button><button class="ghost" onclick="edit(${p.id})">تعديل</button><button class="ghost" onclick="dup(${p.id})">نسخ</button><button class="ghost" onclick="del(${p.id})">حذف</button></div></div><div class="price">${fmt(p.price)}<div class="muted">أوقية</div></div></div>`).join(''):'<div class="card empty">لا منتجات بعد.<br>أضف أول منتج من الأعلى.</div>';
- history.innerHTML=S.history.length?S.history.map(esc).join('<br>'):'لا تغييرات بعد.';
- archives.innerHTML=S.archives.length?S.archives.map((a,i)=>`<div class="card item"><div><b>${esc(a.title)}</b><div class="muted">${a.products.length} منتج · ${fmt(a.products.reduce((x,p)=>x+p.price*p.qty,0))} أوقية</div></div><div class="actions"><button class="ghost" onclick="restore(${i})">استعادة</button><button class="ghost" onclick="delArc(${i})">حذف</button></div></div>`).join(''):'<div class="card empty">الأرشيف فارغ.</div>';
+ arcCount.textContent=S.archives.length;
+ let scoped=S.products.filter(p=>catFilter=='الكل'||p.cat==catFilter);
+ count.textContent=scoped.length;
+ units.textContent=fmt(scoped.reduce((a,p)=>a+(p.qty||0),0));
+ countUp(value,scoped.reduce((a,p)=>a+p.price*(p.qty||0),0));
+ archiveBtn.disabled=!S.products.length;
+ archiveSub.textContent=S.products.length?'يُحفظ الحساب كاملاً وتبدأ صفحة جديدة فارغة':'أضف منتجات الحساب الحالي أولاً';
+ catChips.innerHTML=['الكل',...CATS].map(c=>`<button class="chip ${c==catFilter?'on':''}" onclick="catFilter='${c}';render()">${c} <span>${c=='الكل'?S.products.length:S.products.filter(p=>p.cat==c).length}</span></button>`).join('');
+ statusChips.innerHTML=STATUS.map(([k,l])=>`<button class="chip ${k==statusFilter?'on':''}" onclick="statusFilter='${k}';render()">${l}</button>`).join('');
+ let arr=scoped.filter(p=>matchStatus(p)&&(p.name+p.cat).toLowerCase().includes(q.value.toLowerCase()));
+ if(sort.value=='cat')arr.sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat));
+ if(sort.value=='priceAsc')arr.sort((a,b)=>a.price-b.price);if(sort.value=='priceDesc')arr.sort((a,b)=>b.price-a.price);if(sort.value=='qtyAsc')arr.sort((a,b)=>(a.qty||0)-(b.qty||0));
+ emptyCard.style.display=S.products.length?'none':'';
+ list.innerHTML=arr.map(p=>`<div class="card item"><div><b>${esc(p.name)}</b><div class="muted">${esc(p.cat)} · الكمية: ${p.qty==null?'غير محددة':p.qty} ${p.qty!=null&&p.qty<=2?'<span class=low>⚠ '+(p.qty===0?'نفد':'قرب النفاد')+'</span>':''}</div><div class="actions"><button onclick="adj(${p.id},1)">+1</button><button onclick="adj(${p.id},-1)">-1</button><button onclick="edit(${p.id})">تعديل</button><button onclick="dup(${p.id})">نسخ</button><button onclick="del(${p.id})">حذف</button></div></div><div class="price">${p.price?fmt(p.price):'بدون سعر'}<div class="muted">أوقية</div></div></div>`).join('');
+ history.innerHTML=S.history.length?'<b>آخر التغييرات</b><br>'+S.history.map(esc).join('<br>'):'';
+ archives.innerHTML=S.archives.length?S.archives.map((a,i)=>`<div class="card item"><div><b>${esc(a.title)}</b><div class="muted">${a.products.length} منتج · ${fmt(a.products.reduce((x,p)=>x+p.price*(p.qty||0),0))} أوقية</div></div><div class="actions"><button onclick="restore(${i})">استعادة</button><button onclick="delArc(${i})">حذف</button></div></div>`).join(''):'<div class="empty"><span class="phone">🗄️</span><h2>الأرشيف فارغ</h2></div>';
 }
-function archivePeriod(){if(!S.products.length)return alert('لا منتجات لأرشفتها');if(!confirm('إغلاق الفترة الحالية وأرشفتها وبدء صفحة جديدة فارغة؟'))return;S.archives.unshift({title:'حساب '+new Date().toLocaleDateString('ar'),products:S.products});S.products=[];log('أُغلقت فترة وأُرشفت');save();render()}
+function archivePeriod(){if(!S.products.length)return;if(!confirm('حفظ هذا الحساب في الأرشيف وبدء صفحة جديدة فارغة؟'))return;S.archives.unshift({title:'حساب '+new Date().toLocaleDateString('ar'),products:S.products});S.products=[];log('أُغلقت فترة وأُرشفت');save();render()}
 function restore(i){if(!confirm('استعادة هذا الأرشيف مكان الحساب الحالي؟'))return;S.products=JSON.parse(JSON.stringify(S.archives[i].products));save();show('current')}
 function delArc(i){if(confirm('حذف الأرشيف نهائياً؟')){S.archives.splice(i,1);save();render()}}
-function csv(){let rows=[['الاسم','الفئة','السعر','الكمية'],...S.products.map(p=>[p.name,p.cat,p.price,p.qty])];let blob=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='alhaj-phone.csv';a.click()}
+function csv(){let rows=[['الاسم','الفئة','السعر','الكمية'],...S.products.map(p=>[p.name,p.cat,p.price,p.qty??''])];let blob=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='alhaj-phone.csv';a.click()}
+cat.innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
 let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;install.style.display='block'});
 install.onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;install.style.display='none'}};
 if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)iosHint.style.display='block';
