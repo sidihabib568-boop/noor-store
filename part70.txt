@@ -1,0 +1,32 @@
+<script>
+/* NOOR cinematic update 2026-12-28 (Habib: قم بعمله سينمائي).
+   Navy+gold cinematic layer: depth, glow, orbital rings, motion.
+   Real products/prices/photos, WhatsApp/Bankily/Sedad, secret admin,
+   filters/cart untouched. Install banner v43 (#noorTopInstall) unchanged.
+   Original preserved in backup-before-cinematic-2026-12-28 + backup-original-2026-12-27. */
+(function(){
+"use strict";
+var css=[
+"html[data-noor-theme]{color-scheme:dark;--navy:#0A1830;--navy2:#071224;--panel:#102242;--panel2:#162C55;--blue:#C9A227;--blue2:#E7C87E;--ink:#F5EFE0;--muted:#B9C4D8;--line:rgba(231,200,126,.25);--gold:#E7C87E}",
+"body{background:radial-gradient(120% 60% at 50% -10%,#1B3565 0%,#0A1830 45%,#050D1D 100%)!important;color:#F5EFE0!important;overflow-x:hidden}",
+"body::before{content:'';position:fixed;inset:auto -30% -45% -30%;height:70vh;background:radial-gradient(50% 50% at 50% 50%,rgba(201,162,39,.28),transparent 70%);pointer-events:none;z-index:0;animation:ncGlow 7s ease-in-out infinite alternate}",
+"body::after{content:'';position:fixed;top:-180px;inset-inline-end:-180px;width:420px;height:420px;border:1px solid rgba(231,200,126,.35);border-radius:50%;box-shadow:0 0 0 42px rgba(231,200,126,.05),0 0 0 96px rgba(231,200,126,.04);pointer-events:none;z-index:0;animation:ncRing 14s ease-in-out infinite alternate}",
+"@keyframes ncGlow{from{opacity:.55;transform:translateY(0)}to{opacity:1;transform:translateY(-26px)}}",
+"@keyframes ncRing{from{transform:translateY(0) scale(1)}to{transform:translateY(34px) scale(1.06)}}",
+"header,.brandline,.sec-head{position:relative;z-index:1}",
+"h1,h2,.sec-head,.brandline{text-shadow:0 2px 24px rgba(201,162,39,.35)}",
+".card,.tile,.v29-card,.v30-card,.v30-tile,.ncard{background:linear-gradient(160deg,rgba(28,52,99,.92),rgba(10,24,48,.96))!important;border:1px solid rgba(231,200,126,.28)!important;border-radius:22px!important;box-shadow:0 18px 42px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)!important;position:relative;z-index:1}",
+".card:hover,.tile:hover,.v29-card:hover,.v30-card:hover,.v30-tile:hover{transform:translateY(-6px) scale(1.01);box-shadow:0 26px 54px rgba(0,0,0,.55),0 0 0 1px rgba(231,200,126,.45),0 10px 34px rgba(201,162,39,.22)!important}",
+".card img,.tile img,.v29-card img,.v30-card img{filter:saturate(1.06) contrast(1.03)}",
+".pr,.v29-price,[class*=price]{color:#E7C87E!important;text-shadow:0 1px 14px rgba(201,162,39,.4)}",
+".add,.btn,.wa{background:linear-gradient(135deg,#E7C87E,#C9A227)!important;color:#1A1405!important;border:0!important;box-shadow:0 10px 26px rgba(201,162,39,.35)!important;font-weight:800}",
+".add:active,.btn:active,.wa:active{transform:scale(.96)}",
+"input,select{background:rgba(16,34,66,.9)!important;color:#F5EFE0!important;border:1px solid rgba(231,200,126,.3)!important}",
+"#noorTopInstall,#noorTopInstall *{animation:none!important;transform:none!important;transition:none!important;text-shadow:none!important;box-shadow:none!important}",
+"@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}"
+].join("\n");
+var st=document.createElement("style");st.id="noorCinematic";st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+window.__noorCinematic=true;
+})();
+</script>
