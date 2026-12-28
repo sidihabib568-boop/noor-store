@@ -1,0 +1,74 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>متتبع الحاج فون</title><meta name="theme-color" content="#061230"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="الحاج فون">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#040b24;color:#f5ecd2;min-height:100vh;overflow-x:hidden}
+.bg{position:fixed;inset:0;background:radial-gradient(60% 40% at 80% 0%,rgba(212,175,55,.35),transparent 60%),radial-gradient(70% 50% at 10% 100%,rgba(20,60,160,.55),transparent 60%),linear-gradient(160deg,#081a44,#040b24 70%);z-index:-2}
+.ring{position:fixed;border:1px solid rgba(212,175,55,.35);border-radius:50%;z-index:-1;animation:float 9s ease-in-out infinite}
+.r1{width:340px;height:340px;top:-120px;left:-80px}.r2{width:220px;height:220px;bottom:-60px;right:-40px;animation-delay:-4s}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(22px) rotate(8deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+header{padding:34px 20px 10px;text-align:center;animation:rise .8s both}
+.logo{width:84px;height:84px;margin:auto;border-radius:50%;border:2px solid #d4af37;display:grid;place-items:center;font-size:40px;color:#f0d26e;background:rgba(212,175,55,.08);box-shadow:0 0 44px rgba(212,175,55,.35)}
+h1{font-size:42px;margin:12px 0 4px;background:linear-gradient(90deg,#fff3c4,#d4af37,#fff3c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#c9d4f2}.wrap{max-width:760px;margin:auto;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.card{background:rgba(10,26,68,.72);border:1px solid rgba(212,175,55,.35);border-radius:20px;padding:16px;backdrop-filter:blur(8px);animation:rise .7s both;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.stat b{font-size:24px;color:#f0d26e;display:block}.stat span{color:#c9d4f2;font-size:13px}
+input,select,button{font:inherit;border-radius:14px;padding:12px;border:1px solid rgba(212,175,55,.4);background:rgba(4,11,36,.8);color:#f5ecd2;width:100%}
+button{background:linear-gradient(135deg,#d4af37,#9a7b1e);color:#08122e;font-weight:800;border:0;cursor:pointer;transition:transform .15s}button:active{transform:scale(.96)}
+button.ghost{background:rgba(212,175,55,.12);color:#f0d26e;border:1px solid rgba(212,175,55,.45)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tabs{display:flex;gap:8px;margin:16px 0}.tabs button{flex:1}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:10px 0;animation:rise .5s both}
+.price{color:#f0d26e;font-weight:800;font-size:20px}.muted{color:#aebadd;font-size:13px}.low{color:#ff9d9d;font-weight:700}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{width:auto;padding:8px 10px;font-size:13px}
+.empty{text-align:center;padding:38px 16px;color:#c9d4f2}
+#install{display:none;margin:12px 0}.hint{font-size:13px;color:#c9d4f2;text-align:center}
+@media(max-width:520px){h1{font-size:34px}.stats{grid-template-columns:1fr 1fr 1fr}.stat b{font-size:18px}}
+</style></head><body><div class="bg"></div><div class="ring r1"></div><div class="ring r2"></div>
+<header><div class="logo">ح</div><h1>الحاج فون</h1><div class="sub">متتبع الأسعار والمخزون</div></header>
+<div class="wrap">
+<button id="install">ثبّت تطبيق الحاج فون على هاتفك</button>
+<div class="hint" id="iosHint" style="display:none">على iPhone: اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية» ثم «إضافة».</div>
+<div class="stats"><div class="card stat"><b id="count">0</b><span>منتج</span></div><div class="card stat"><b id="units">0</b><span>قطعة</span></div><div class="card stat"><b id="value">0</b><span>أوقية قيمة المخزون</span></div></div>
+<div class="tabs"><button onclick="show('current')">الحساب الحالي</button><button class="ghost" onclick="show('archive')">الأرشيف</button></div>
+<section id="current">
+<div class="card"><b>إضافة منتج</b><div class="row"><input id="name" placeholder="اسم المنتج"><input id="cat" placeholder="الفئة (مثال: iPhone)"></div><div class="row"><input id="price" type="number" inputmode="numeric" placeholder="السعر بالأوقية"><input id="qty" type="number" inputmode="numeric" placeholder="الكمية"></div><button onclick="add()">إضافة</button></div>
+<div class="row" style="margin-top:14px"><input id="q" placeholder="بحث..." oninput="render()"><select id="sort" onchange="render()"><option value="new">الأحدث</option><option value="priceAsc">السعر: الأقل</option><option value="priceDesc">السعر: الأعلى</option><option value="qtyAsc">الكمية: الأقل</option></select></div>
+<select id="filter" onchange="render()"><option value="">كل الفئات</option></select>
+<div id="list"></div>
+<div class="row"><button class="ghost" onclick="csv()">تصدير CSV</button><button class="ghost" onclick="archivePeriod()">إغلاق الفترة وأرشفتها</button></div>
+<div class="card" style="margin-top:14px"><b>آخر التغييرات</b><div id="history" class="muted"></div></div>
+</section>
+<section id="archive" style="display:none"><div id="archives"></div></section>
+</div>
+<script>
+let S=JSON.parse(localStorage.getItem('alhaj')||'{"products":[],"archives":[],"history":[]}');
+const save=()=>localStorage.setItem('alhaj',JSON.stringify(S));
+const fmt=n=>Number(n||0).toLocaleString('fr-FR');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function log(t){S.history.unshift(new Date().toLocaleString('ar')+' — '+t);S.history=S.history.slice(0,50)}
+function show(t){current.style.display=t=='current'?'':'none';archive.style.display=t=='archive'?'':'none';render()}
+function add(){if(!name.value.trim())return alert('اكتب اسم المنتج');S.products.unshift({id:Date.now(),name:name.value.trim(),cat:cat.value.trim()||'عام',price:+price.value||0,qty:+qty.value||0});log('أضيف '+name.value);name.value=cat.value=price.value=qty.value='';save();render()}
+function edit(id){let p=S.products.find(x=>x.id==id);let n=prompt('الاسم',p.name);if(n==null)return;let pr=prompt('السعر بالأوقية',p.price);if(pr==null)return;let q=prompt('الكمية',p.qty);if(q==null)return;p.name=n;p.price=+pr||0;p.qty=+q||0;log('عدّل '+n);save();render()}
+function adj(id,d){let p=S.products.find(x=>x.id==id);p.qty=Math.max(0,p.qty+d);log((d>0?'زادت':'نقصت')+' كمية '+p.name+' إلى '+p.qty);save();render()}
+function dup(id){let p=S.products.find(x=>x.id==id);S.products.unshift({...p,id:Date.now(),name:p.name+' (نسخة)'});save();render()}
+function del(id){if(confirm('حذف المنتج؟')){S.products=S.products.filter(x=>x.id!=id);save();render()}}
+function render(){
+ count.textContent=S.products.length;units.textContent=fmt(S.products.reduce((a,p)=>a+p.qty,0));value.textContent=fmt(S.products.reduce((a,p)=>a+p.price*p.qty,0));
+ let cats=[...new Set(S.products.map(p=>p.cat))];let cur=filter.value;filter.innerHTML='<option value="">كل الفئات</option>'+cats.map(c=>`<option ${c==cur?'selected':''}>${esc(c)}</option>`).join('');
+ let arr=S.products.filter(p=>(!filter.value||p.cat==filter.value)&&(p.name+p.cat).includes(q.value));
+ if(sort.value=='priceAsc')arr.sort((a,b)=>a.price-b.price);if(sort.value=='priceDesc')arr.sort((a,b)=>b.price-a.price);if(sort.value=='qtyAsc')arr.sort((a,b)=>a.qty-b.qty);
+ list.innerHTML=arr.length?arr.map(p=>`<div class="card item"><div><b>${esc(p.name)}</b><div class="muted">${esc(p.cat)} · الكمية: ${p.qty} ${p.qty<=2?'<span class=low>⚠ مخزون منخفض</span>':''}</div><div class="actions"><button class="ghost" onclick="adj(${p.id},1)">+1</button><button class="ghost" onclick="adj(${p.id},-1)">-1</button><button class="ghost" onclick="edit(${p.id})">تعديل</button><button class="ghost" onclick="dup(${p.id})">نسخ</button><button class="ghost" onclick="del(${p.id})">حذف</button></div></div><div class="price">${fmt(p.price)}<div class="muted">أوقية</div></div></div>`).join(''):'<div class="card empty">لا منتجات بعد.<br>أضف أول منتج من الأعلى.</div>';
+ history.innerHTML=S.history.length?S.history.map(esc).join('<br>'):'لا تغييرات بعد.';
+ archives.innerHTML=S.archives.length?S.archives.map((a,i)=>`<div class="card item"><div><b>${esc(a.title)}</b><div class="muted">${a.products.length} منتج · ${fmt(a.products.reduce((x,p)=>x+p.price*p.qty,0))} أوقية</div></div><div class="actions"><button class="ghost" onclick="restore(${i})">استعادة</button><button class="ghost" onclick="delArc(${i})">حذف</button></div></div>`).join(''):'<div class="card empty">الأرشيف فارغ.</div>';
+}
+function archivePeriod(){if(!S.products.length)return alert('لا منتجات لأرشفتها');if(!confirm('إغلاق الفترة الحالية وأرشفتها وبدء صفحة جديدة فارغة؟'))return;S.archives.unshift({title:'حساب '+new Date().toLocaleDateString('ar'),products:S.products});S.products=[];log('أُغلقت فترة وأُرشفت');save();render()}
+function restore(i){if(!confirm('استعادة هذا الأرشيف مكان الحساب الحالي؟'))return;S.products=JSON.parse(JSON.stringify(S.archives[i].products));save();show('current')}
+function delArc(i){if(confirm('حذف الأرشيف نهائياً؟')){S.archives.splice(i,1);save();render()}}
+function csv(){let rows=[['الاسم','الفئة','السعر','الكمية'],...S.products.map(p=>[p.name,p.cat,p.price,p.qty])];let blob=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='alhaj-phone.csv';a.click()}
+let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;install.style.display='block'});
+install.onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;install.style.display='none'}};
+if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)iosHint.style.display='block';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+render();
+</script></body></html>
