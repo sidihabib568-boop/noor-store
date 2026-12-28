@@ -1,4 +1,4 @@
-/* NOOR v43 service worker.
+/* NOOR v44 service worker.
    v21 fix: the old worker installed with cache.addAll(), which fails the
    WHOLE install if any single part is still 404 while GitHub Pages is
    deploying — so phones stayed on the old version. Now each asset is
@@ -6,16 +6,16 @@
    same-origin requests are network-first with HTTP revalidation
    (cache:'no-cache') so a stale index/parts are never served while
    online. Only successful (ok) responses are cached. */
-const C='noor-v43-p327';
+const C='noor-v44';
 const A=['./','./index.html','./manifest.json','./icon.svg','./icon-maskable.svg',
-'./part1.txt?v=43','./part2.txt?v=43','./part3.txt?v=43','./part4.txt?v=43','./part5.txt?v=43','./part6.txt?v=43','./part7.txt?v=43','./part8.txt?v=43','./part9.txt?v=43','./part10.txt?v=43','./part11.txt?v=43','./part12.txt?v=43','./part13.txt?v=43','./part14.txt?v=43','./part15.txt?v=43','./part16.txt?v=43','./part17.txt?v=43','./part18.txt?v=43','./part19.txt?v=43','./part20.txt?v=43','./part21.txt?v=43','./part22.txt?v=43','./part23.txt?v=43','./part24.txt?v=43','./part25.txt?v=43','./part26.txt?v=43','./part27.txt?v=43','./part28.txt?v=43','./part29.txt?v=43','./part30.txt?v=43','./part31.txt?v=43','./part32.txt?v=43','./part33.txt?v=43','./part34.txt?v=43','./part35.txt?v=43','./part36.txt?v=43','./part37.txt?v=43','./part38.txt?v=43','./part39.txt?v=43','./part40.txt?v=43','./part41.txt?v=43','./part42.txt?v=43','./part43.txt?v=43','./part44.txt?v=43','./part45.txt?v=43','./part46.txt?v=43','./part47.txt?v=43','./part48.txt?v=43','./part49.txt?v=43','./part50.txt?v=43','./part51.txt?v=43','./part52.txt?v=43','./part53.txt?v=43','./part54.txt?v=43','./part55.txt?v=43','./part56.txt?v=43','./part57.txt?v=43','./part58.txt?v=43','./part59.txt?v=43','./part60.txt?v=43','./part61.txt?v=43','./part62.txt?v=43','./part63.txt?v=43','./part64.txt?v=43','./part65.txt?v=43','./part66.txt?v=43','./part68.txt?v=43','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
+'./part1.txt?v=44','./part2.txt?v=44','./part3.txt?v=44','./part4.txt?v=44','./part5.txt?v=44','./part6.txt?v=44','./part7.txt?v=44','./part8.txt?v=44','./part9.txt?v=44','./part10.txt?v=44','./part11.txt?v=44','./part12.txt?v=44','./part13.txt?v=44','./part14.txt?v=44','./part15.txt?v=44','./part16.txt?v=44','./part17.txt?v=44','./part18.txt?v=44','./part19.txt?v=44','./part20.txt?v=44','./part21.txt?v=44','./part22.txt?v=44','./part23.txt?v=44','./part24.txt?v=44','./part25.txt?v=44','./part26.txt?v=44','./part27.txt?v=44','./part28.txt?v=44','./part29.txt?v=44','./part30.txt?v=44','./part31.txt?v=44','./part32.txt?v=44','./part33.txt?v=44','./part34.txt?v=44','./part35.txt?v=44','./part36.txt?v=44','./part37.txt?v=44','./part38.txt?v=44','./part39.txt?v=44','./part40.txt?v=44','./part41.txt?v=44','./part42.txt?v=44','./part43.txt?v=44','./part44.txt?v=44','./part45.txt?v=44','./part46.txt?v=44','./part47.txt?v=44','./part48.txt?v=44','./part49.txt?v=44','./part50.txt?v=44','./part51.txt?v=44','./part52.txt?v=44','./part53.txt?v=44','./part54.txt?v=44','./part55.txt?v=44','./part56.txt?v=44','./part57.txt?v=44','./part58.txt?v=44','./part59.txt?v=44','./part60.txt?v=44','./part61.txt?v=44','./part62.txt?v=44','./part63.txt?v=44','./part64.txt?v=44','./part65.txt?v=44','./part66.txt?v=44','./part67.txt?v=44','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>e.waitUntil(
   caches.open(C).then(c=>Promise.allSettled(A.map(u=>
     fetch(u,{cache:'reload'}).then(r=>{if(r.ok)return c.put(u,r)}).catch(()=>{})
   ))).then(()=>self.skipWaiting())
 ));
 self.addEventListener('activate',e=>e.waitUntil(
-  caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x))))
+  caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('noor-')&&x!==C).map(x=>caches.delete(x))))
   .then(()=>self.clients.claim())
 ));
 async function iconPng(size){try{const cv=new OffscreenCanvas(size,size),x=cv.getContext('2d');x.fillStyle='#101C35';x.fillRect(0,0,size,size);x.strokeStyle='#2878E5';x.lineWidth=size*0.045;x.beginPath();x.arc(size/2,size*0.42,size*0.23,0,7);x.stroke();x.fillStyle='#fff';x.textAlign='center';x.font='bold '+(size*0.23)+'px Arial';x.fillText('نور',size/2,size*0.51);x.fillStyle='#DCE3ED';x.font='bold '+(size*0.12)+'px Arial';x.fillText('NOOR',size/2,size*0.81);const b=await cv.convertToBlob({type:'image/png'});return new Response(b,{headers:{'Content-Type':'image/png'}})}catch(err){return fetch('./icon.svg')}}
@@ -25,6 +25,7 @@ self.addEventListener('fetch',e=>{
   const m=u.pathname.match(/icon-(192|512)\.png$|icon-maskable-512\.png$|apple-touch-icon\.png$/);
   if(m){e.respondWith(iconPng(u.pathname.includes('192')?192:u.pathname.includes('apple')?180:512));return}
   if(u.origin!==self.location.origin)return; /* cross-origin: browser default */
+  if(u.pathname.includes('/alhaj-phone/'))return; /* Al Haj app: its own SW/scope, never Noor */
   e.respondWith(
     fetch(e.request.url,{cache:'no-cache',credentials:'same-origin'})
     .then(r=>{
