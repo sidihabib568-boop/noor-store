@@ -1,6 +1,6 @@
 /* Al Haj Phone tracker service worker — scope: ./ (alhaj-phone/ only).
    Unique cache namespace: never deletes Noor or other apps' caches. */
-const C='alhaj-v6';
+const C='alhaj-v7';
 const SCOPE=new URL('./',self.location.href).pathname;
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(['./','index.html','manifest.json','icon.svg'].map(u=>fetch(u,{cache:'reload'}).then(r=>{if(r.ok)return c.put(u,r)})))) )});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('alhaj-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
