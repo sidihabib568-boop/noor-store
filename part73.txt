@@ -1,0 +1,217 @@
+<script>
+/* ===== NOOR DJI remaining fixes 2026-12-29 (part73) =====
+   Live-browser check after part72 found four remaining defects for the
+   DJI order-from-Dubai products (ids 328-341); this layer fixes only
+   those, ordinary products keep their existing behaviour:
+   1. «الدفع عند الاستلام» still showed under DJI cards, in the detail
+      delivery section and as a checkout option. DJI cards/detail now
+      say order-from-Dubai, shipping included to Nouakchott, confirm
+      availability/arrival before payment. The global site header
+      («توصيل سريع · الدفع عند الاستلام») is site-wide for ordinary
+      products and is left unchanged.
+   2. Checkout with a DJI product preselected Bankily with transfer /
+      receipt instructions before any WhatsApp confirmation. With a DJI
+      product in the cart the payment options and transfer note are
+      hidden and replaced by: payment after WhatsApp confirmation of
+      availability and arrival time.
+   3. Cart contrast: product name, quantity, Dubai note and the
+      payment-method label were pale yellow, near unreadable. Cart and
+      checkout text is now dark in day theme, light in night theme.
+   4. DJI detail «الاستلام والتوصيل» block suggested shop pickup and
+      distance-based delivery fees, and «يُشترى معاً» suggested screen
+      protectors/cables. For DJI the block is replaced by the Dubai
+      order/shipping text and the bundle block is removed.
+   DJI prices/images, other products, v43 install strip and hidden
+   admin untouched. */
+(function(){
+"use strict";
+var DJI_IDS={328:1,329:1,330:1,331:1,332:1,333:1,334:1,335:1,336:1,337:1,338:1,339:1,340:1,341:1};
+function isDJI(id){return !!DJI_IDS[+id]}
+function lang(){var l=(document.documentElement.getAttribute("lang")||"ar").slice(0,2);
+ return (l==="fr"||l==="en")?l:"ar"}
+var TXT={
+ ar:{cardLine:"بالطلب من دبي · الشحن مشمول إلى نواكشوط",
+     confirm:"يُؤكَّد التوفر ومدة الوصول قبل الدفع",
+     detailTitle:"الطلب من دبي والشحن",
+     detailLines:["✈️ هذا المنتج بالطلب: نطلبه لك من دبي ونشحنه إليك.",
+                  "🚚 السعر يشمل الشحن إلى نواكشوط.",
+                  "💬 يُؤكَّد التوفر ومدة الوصول عبر واتساب قبل الدفع."],
+     payLabel:"طريقة الدفع — بعد تأكيد التوفر ومدة الوصول",
+     payAfter:"الدفع يكون بعد تأكيد التوفر ومدة الوصول عبر واتساب. لا تحوّل أي مبلغ قبل تأكيدنا لك.",
+     totalsPay:"بعد تأكيد التوفر والمدة عبر واتساب"},
+ fr:{cardLine:"Sur commande depuis Dubaï · expédition incluse jusqu'à Nouakchott",
+     confirm:"Disponibilité et délai d'arrivée confirmés avant le paiement",
+     detailTitle:"Commande depuis Dubaï et expédition",
+     detailLines:["✈️ Ce produit est sur commande : nous le commandons pour vous depuis Dubaï et nous vous l'expédions.",
+                  "🚚 Le prix inclut l'expédition jusqu'à Nouakchott.",
+                  "💬 Disponibilité et délai d'arrivée confirmés sur WhatsApp avant le paiement."],
+     payLabel:"Moyen de paiement — après confirmation de la disponibilité et du délai",
+     payAfter:"Le paiement se fait après confirmation de la disponibilité et du délai d'arrivée sur WhatsApp. Ne transférez aucun montant avant notre confirmation.",
+     totalsPay:"Après confirmation sur WhatsApp"},
+ en:{cardLine:"Order-only from Dubai · shipping included to Nouakchott",
+     confirm:"Availability and arrival confirmed before payment",
+     detailTitle:"Order from Dubai and shipping",
+     detailLines:["✈️ This product is order-only: we order it for you from Dubai and ship it to you.",
+                  "🚚 The price includes shipping to Nouakchott.",
+                  "💬 Availability and arrival time are confirmed on WhatsApp before payment."],
+     payLabel:"Payment method — after availability and arrival are confirmed",
+     payAfter:"Payment is made after availability and arrival time are confirmed on WhatsApp. Do not transfer any amount before our confirmation.",
+     totalsPay:"After WhatsApp confirmation"}
+};
+var COD_RE=/الدفع عند الاستلام|Paiement à la livraison|Cash on delivery/g;
+
+/* ---------- 3: cart / checkout contrast ---------- */
+var css=[
+ "html[data-noor-theme=\"day\"] #cartSheet .line-item,html[data-noor-theme=\"day\"] #cartSheet .line-item b,html[data-noor-theme=\"day\"] #cartSheet .line-item .t,html[data-noor-theme=\"day\"] #cartSheet .line-item .qty,html[data-noor-theme=\"day\"] #cartSheet .line-item .qty b,html[data-noor-theme=\"day\"] #cartSheet .dji-cart-note,html[data-noor-theme=\"day\"] #cartSheet .dji-pay-after,html[data-noor-theme=\"day\"] #checkoutBox .totals .row,html[data-noor-theme=\"day\"] #checkoutBox .totals .row span,html[data-noor-theme=\"day\"] #noorPayField .field-label,html[data-noor-theme=\"day\"] #orderForm .field-label{color:#0A1830!important;text-shadow:none!important}",
+ "html[data-noor-theme=\"day\"] #cartSheet .line-item .t p,html[data-noor-theme=\"day\"] #cartSheet .line-item small,html[data-noor-theme=\"day\"] #noorPayNote{color:#24344D!important;text-shadow:none!important}",
+ "html[data-noor-theme=\"night\"] #cartSheet .line-item,html[data-noor-theme=\"night\"] #cartSheet .line-item b,html[data-noor-theme=\"night\"] #cartSheet .line-item .t,html[data-noor-theme=\"night\"] #cartSheet .line-item .qty,html[data-noor-theme=\"night\"] #cartSheet .line-item .qty b,html[data-noor-theme=\"night\"] #cartSheet .dji-cart-note,html[data-noor-theme=\"night\"] #cartSheet .dji-pay-after,html[data-noor-theme=\"night\"] #checkoutBox .totals .row,html[data-noor-theme=\"night\"] #checkoutBox .totals .row span,html[data-noor-theme=\"night\"] #noorPayField .field-label,html[data-noor-theme=\"night\"] #orderForm .field-label{color:#F5EFE0!important;text-shadow:none!important}",
+ "html[data-noor-theme=\"night\"] #cartSheet .line-item .t p,html[data-noor-theme=\"night\"] #cartSheet .line-item small,html[data-noor-theme=\"night\"] #noorPayNote{color:#D8E2F2!important;text-shadow:none!important}",
+ ".dji-pay-after{margin:10px 0 2px;padding:10px 12px;border:1px solid rgba(201,162,39,.55);border-radius:14px;font-size:13.5px;font-weight:700;line-height:1.8}"
+].join("\n");
+var st=document.createElement("style");st.id="noorDjiRemainingFixes";st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+
+/* ---------- 1: DJI cards carry no cash-on-delivery line ---------- */
+if(typeof cardHTML==="function"){
+ var _cardPrev73=cardHTML;
+ cardHTML=function(p){
+  var h=_cardPrev73(p);
+  if(h&&p&&isDJI(p.id))h=h.replace(COD_RE,TXT[lang()].cardLine);
+  return h;
+ };
+}
+function fixCards(){
+ document.querySelectorAll(".card.order-dubai").forEach(function(card){
+  var w=document.createTreeWalker(card,NodeFilter.SHOW_TEXT),n;
+  while((n=w.nextNode())){
+   if(COD_RE.test(n.nodeValue)){COD_RE.lastIndex=0;
+    n.nodeValue=n.nodeValue.replace(COD_RE,TXT[lang()].cardLine);}
+   COD_RE.lastIndex=0;
+  }
+ });
+}
+
+/* ---------- 1+4: DJI detail delivery block + bundle ---------- */
+function fixDetail(id){
+ if(!isDJI(id))return;
+ var host=document.querySelector("#productIn");if(!host)return;
+ var tx=TXT[lang()];
+ host.querySelectorAll(".v29-block").forEach(function(block){
+  var h=block.querySelector("h3");
+  var title=h?(h.textContent||"").trim():"";
+  if(/الاستلام والتوصيل|Retrait et livraison|Pickup and delivery/.test(title)){
+   block.innerHTML="<h3>"+tx.detailTitle+"</h3>"
+    +tx.detailLines.map(function(l){return "<p>"+l+"</p>"}).join("");
+  }else if(/يُشترى معاً|Souvent achetés ensemble|Bought together/.test(title)){
+   block.remove();
+  }
+ });
+ /* any other cash-on-delivery text left inside the DJI detail */
+ var w=document.createTreeWalker(host,NodeFilter.SHOW_TEXT),n;
+ while((n=w.nextNode())){
+  if(COD_RE.test(n.nodeValue)){COD_RE.lastIndex=0;
+   n.nodeValue=n.nodeValue.replace(COD_RE,tx.confirm);}
+  COD_RE.lastIndex=0;
+ }
+}
+var lastOpened73=null;
+if(typeof openProduct==="function"){
+ var _openPrev73=openProduct;
+ openProduct=function(id){
+  lastOpened73=id;
+  _openPrev73(id);
+  fixDetail(id);
+  /* detail blocks may be appended after us on some paths; only fix
+     while this product is still the last one opened */
+  setTimeout(function(){if(lastOpened73===id)fixDetail(id)},60);
+  setTimeout(function(){if(lastOpened73===id)fixDetail(id)},300);
+ };
+}
+
+/* ---------- 1+2: checkout with a DJI product in the cart ---------- */
+function cartHasDJI(){
+ try{return typeof cart!=="undefined"&&cart.some(function(i){return isDJI(i.id)})}
+ catch(e){return false}
+}
+var saved={label:null,noteHTML:null,totals:null};
+function setText(el,txt){if(el&&el.textContent!==txt)el.textContent=txt}
+function syncCheckout(){
+ var box=document.querySelector("#checkoutBox");
+ var field=document.querySelector("#noorPayField");
+ if(!box&&!field)return;
+ var tx=TXT[lang()];
+ if(cartHasDJI()){
+  if(field){
+   var opts=field.querySelector(".pay-opts");
+   if(opts&&opts.style.display!=="none")opts.style.display="none";
+   var note=field.querySelector("#noorPayNote");
+   if(note&&note.style.display!=="none"){
+    if(saved.noteHTML===null)saved.noteHTML=note.innerHTML;
+    note.style.display="none";
+   }
+   var label=field.querySelector(".field-label");
+   if(label){
+    if(saved.label===null)saved.label=label.textContent;
+    setText(label,tx.payLabel);
+   }
+   var after=field.querySelector(".dji-pay-after");
+   if(!after){
+    after=document.createElement("p");after.className="dji-pay-after";
+    field.appendChild(after);
+   }
+   setText(after,tx.payAfter);
+  }
+  if(box)box.querySelectorAll(".totals .row").forEach(function(r){
+   var spans=r.querySelectorAll("span");
+   if(spans.length<2)return;
+   if(/الدفع|Paiement|Payment/.test(spans[0].textContent)
+      &&!/طريقة|Moyen|method/.test(spans[0].textContent)){
+    if(saved.totals===null)saved.totals=spans[1].textContent;
+    setText(spans[1],tx.totalsPay);
+   }
+  });
+ }else{
+  if(field){
+   var opts2=field.querySelector(".pay-opts");
+   if(opts2&&opts2.style.display==="none")opts2.style.display="";
+   var note2=field.querySelector("#noorPayNote");
+   if(note2&&note2.style.display==="none"){
+    note2.style.display="";
+    if(saved.noteHTML!==null)note2.innerHTML=saved.noteHTML;
+   }
+   var label2=field.querySelector(".field-label");
+   if(label2&&saved.label!==null)setText(label2,saved.label);
+   var after2=field.querySelector(".dji-pay-after");
+   if(after2)after2.remove();
+  }
+  if(box&&saved.totals!==null)box.querySelectorAll(".totals .row").forEach(function(r){
+   var spans=r.querySelectorAll("span");
+   if(spans.length<2)return;
+   if(/الدفع|Paiement|Payment/.test(spans[0].textContent)
+      &&!/طريقة|Moyen|method/.test(spans[0].textContent)
+      &&spans[1].textContent===TXT.ar.totalsPay
+      ||spans.length>=2&&/الدفع|Paiement|Payment/.test(spans[0].textContent)
+      &&(spans[1].textContent===TXT.fr.totalsPay
+         ||spans[1].textContent===TXT.en.totalsPay)){
+    setText(spans[1],saved.totals);
+   }
+  });
+  saved={label:null,noteHTML:null,totals:null};
+ }
+}
+
+/* ---------- keep fixes applied as the app re-renders ---------- */
+var timer=null,busy=false;
+function sweep(){
+ if(busy)return;busy=true;
+ try{fixCards();syncCheckout()}catch(e){}
+ busy=false;
+}
+sweep();
+try{new MutationObserver(function(){
+ clearTimeout(timer);timer=setTimeout(sweep,80);
+}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+document.addEventListener("click",function(){setTimeout(sweep,60)},true);
+window.__noorDjiRemainingFixes=true;
+})();
+</script>
