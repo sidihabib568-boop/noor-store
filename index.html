@@ -34,11 +34,11 @@ if("serviceWorker" in navigator){
   }).catch(function(){});
 }
 function __fetchPart(i){
-  return fetch("part"+i+".txt?v=47",{cache:"no-cache"}).then(function(r){
+  return fetch("part"+i+".txt?v=48",{cache:"no-cache"}).then(function(r){
     if(!r.ok)throw new Error("part"+i+" "+r.status);
     return r.text();
   }).catch(function(){
-    return fetch("part"+i+".txt?v=47&t="+Date.now(),{cache:"reload"}).then(function(r){
+    return fetch("part"+i+".txt?v=48&t="+Date.now(),{cache:"reload"}).then(function(r){
       if(!r.ok)throw new Error("part"+i+" retry "+r.status);
       return r.text();
     });
