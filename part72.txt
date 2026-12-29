@@ -1,0 +1,164 @@
+<script>
+/* ===== NOOR DJI fixes 2026-12-29 (part72) =====
+   Live-browser check after publishing the 14 DJI order-from-Dubai
+   products found five defects; this layer fixes only those:
+   1. WhatsApp order message for a cart containing a DJI order product
+      (ids 328-341) now says order-from-Dubai, price includes shipping
+      to Nouakchott, confirm availability/arrival before payment, and
+      carries no Bankily/Sedad transfer-or-receipt instruction before
+      that confirmation. Ordinary carts keep the existing message.
+   2. «بالطلب من دبي» badge also shown on the DJI detail page, and the
+      detail price sub-line no longer says cash on delivery for DJI.
+   3. Blue new-products banner moved into normal flow right after the
+      header (static), so it pushes content down instead of covering
+      the home title, product pages or the cart. Notifications and the
+      v43 install strip are untouched.
+   4. Detail price/quantity and cart/checkout headings dark and
+      readable in day theme (light in night theme).
+   5. Order badge on cards sits at the photo bottom, clear of the
+      favourite/compare icons at the top.
+   DJI prices/images, other products and hidden admin untouched. */
+(function(){
+"use strict";
+var DJI_IDS={328:1,329:1,330:1,331:1,332:1,333:1,334:1,335:1,336:1,337:1,338:1,339:1,340:1,341:1};
+function isDJI(id){return !!DJI_IDS[+id]}
+function lang(){var l=(document.documentElement.getAttribute("lang")||"ar").slice(0,2);
+ return (l==="fr"||l==="en")?l:"ar"}
+var TXT={
+ ar:{badge:"بالطلب من دبي",
+     sub:"بالطلب من دبي · السعر يشمل الشحن إلى نواكشوط · يُؤكَّد التوفر ومدة الوصول قبل الدفع",
+     note:"ملاحظة: هذا المنتج بالطلب من دبي، والسعر يشمل الشحن إلى نواكشوط. نرجو تأكيد التوفر ومدة الوصول قبل الدفع، وسندفع بعد تأكيدكم.",
+     cartNote:"منتج بالطلب من دبي: السعر يشمل الشحن إلى نواكشوط، وسنؤكد التوفر ومدة الوصول عبر واتساب قبل الدفع."},
+ fr:{badge:"Sur commande depuis Dubaï",
+     sub:"Sur commande depuis Dubaï · prix incluant l'expédition jusqu'à Nouakchott · disponibilité et délai confirmés avant le paiement",
+     note:"Note : ce produit est sur commande depuis Dubaï et le prix inclut l'expédition jusqu'à Nouakchott. Merci de confirmer la disponibilité et le délai d'arrivée avant le paiement ; nous paierons après votre confirmation.",
+     cartNote:"Produit sur commande depuis Dubaï : le prix inclut l'expédition jusqu'à Nouakchott ; disponibilité et délai d'arrivée confirmés sur WhatsApp avant le paiement."},
+ en:{badge:"Order-only from Dubai",
+     sub:"Order-only from Dubai · price includes shipping to Nouakchott · availability and arrival confirmed before payment",
+     note:"Note: this product is order-only from Dubai and the price includes shipping to Nouakchott. Please confirm availability and arrival time before payment; we will pay after your confirmation.",
+     cartNote:"Order-only from Dubai: the price includes shipping to Nouakchott, and availability and arrival time are confirmed on WhatsApp before payment."}
+};
+
+/* ---------- CSS fixes (3, 4, 5 + detail badge) ---------- */
+var css=[
+ /* 3: banner in flow, never covering content */
+ "#noorBanner{position:static!important;top:auto!important;inset-inline:auto!important;width:min(640px,calc(100% - 24px));margin:10px auto 2px!important;z-index:auto!important}",
+ "#noorBanner[hidden]{display:none!important}",
+ /* 4: readable price / quantity / cart headings, theme-aware */
+ "html[data-noor-theme=\"day\"] #productIn .price,html[data-noor-theme=\"day\"] #productIn .qty,html[data-noor-theme=\"day\"] #productIn .qty b,html[data-noor-theme=\"day\"] #productIn .qty button,html[data-noor-theme=\"day\"] #cartSheet h2{color:#0A1830!important;text-shadow:none!important}",
+ "html[data-noor-theme=\"day\"] #productIn .price small{color:#24344D!important}",
+ "html[data-noor-theme=\"night\"] #productIn .price,html[data-noor-theme=\"night\"] #productIn .qty,html[data-noor-theme=\"night\"] #productIn .qty b,html[data-noor-theme=\"night\"] #productIn .qty button,html[data-noor-theme=\"night\"] #cartSheet h2{color:#F5EFE0!important;text-shadow:none!important}",
+ "html[data-noor-theme=\"night\"] #productIn .price small{color:#D8E2F2!important}",
+ /* 5: order badge at photo bottom, clear of fav/compare icons */
+ ".card.order-dubai .badge{top:auto!important;bottom:9px;inset-inline-start:9px;max-width:calc(100% - 18px);white-space:normal;line-height:1.5;text-align:center}",
+ /* 2: detail badge pill */
+ ".dji-order-badge{display:inline-block;margin:8px 0 2px;background:linear-gradient(135deg,#E7C87E,#C9A227);color:#1A1405;font-size:12.5px;font-weight:800;padding:5px 14px;border-radius:999px}",
+ ".dji-cart-note{margin:10px 0 2px;padding:10px 12px;border:1px solid rgba(201,162,39,.55);border-radius:14px;font-size:13.5px;font-weight:700;line-height:1.8}"
+].join("\n");
+var st=document.createElement("style");st.id="noorDjiFixes";st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+
+/* ---------- 3: move banner into flow after the header ---------- */
+function placeBanner(){
+ var b=document.querySelector("#noorBanner");if(!b)return;
+ var header=document.querySelector("header");
+ if(header&&header.parentNode&&b.previousElementSibling!==header){
+  header.parentNode.insertBefore(b,header.nextSibling);
+ }
+}
+placeBanner();
+try{new MutationObserver(function(){placeBanner()})
+ .observe(document.body,{childList:true})}catch(e){}
+
+/* ---------- 5: tag order cards so the badge clears the icons ---------- */
+function tagCards(){
+ document.querySelectorAll(".card .badge").forEach(function(bd){
+  var t=(bd.textContent||"").trim();
+  if(t.indexOf("بالطلب")>-1||/commande depuis Dubaï|Order-only from Dubai/i.test(t)){
+   var card=bd.closest(".card");if(card)card.classList.add("order-dubai");
+  }
+ });
+}
+tagCards();
+var tagTimer=null;
+try{new MutationObserver(function(){
+ clearTimeout(tagTimer);tagTimer=setTimeout(tagCards,80);
+}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+
+/* ---------- 2: badge + honest sub-line on DJI detail pages ---------- */
+if(typeof openProduct==="function"){
+ var _openPrev72=openProduct;
+ openProduct=function(id){
+  _openPrev72(id);
+  if(!isDJI(id))return;
+  var host=document.querySelector("#productIn");if(!host)return;
+  var tx=TXT[lang()];
+  if(!host.querySelector(".dji-order-badge")){
+   var pill=document.createElement("span");
+   pill.className="dji-order-badge";pill.textContent=tx.badge;
+   var h=host.querySelector("h2");
+   if(h&&h.parentNode)h.parentNode.insertBefore(pill,h.nextSibling);
+   else host.insertBefore(pill,host.firstChild);
+  }
+  var small=host.querySelector(".price small");
+  if(small)small.textContent=tx.sub;
+ };
+}
+
+/* ---------- cart note when a DJI order product is in the cart ---------- */
+function cartHasDJI(){
+ try{return typeof cart!=="undefined"&&cart.some(function(i){return isDJI(i.id)})}
+ catch(e){return false}
+}
+function syncCartNote(){
+ var box=document.querySelector("#checkoutBox");if(!box)return;
+ var note=box.querySelector(".dji-cart-note");
+ if(cartHasDJI()){
+  if(!note){
+   note=document.createElement("p");note.className="dji-cart-note";
+   var totals=box.querySelector(".totals");
+   if(totals&&totals.parentNode)totals.parentNode.insertBefore(note,totals.nextSibling);
+   else box.insertBefore(note,box.firstChild);
+  }
+  note.textContent=TXT[lang()].cartNote;
+ }else if(note){note.remove()}
+}
+syncCartNote();
+try{
+ var ci=document.querySelector("#cartItems");
+ if(ci)new MutationObserver(syncCartNote).observe(ci,{childList:true,subtree:true});
+}catch(e){}
+document.addEventListener("click",function(){setTimeout(syncCartNote,60)},true);
+
+/* ---------- 1: WhatsApp order message for DJI carts ---------- */
+if(!window.__noorDjiOrderPatched){
+ window.__noorDjiOrderPatched=true;
+ var origOpen72=window.open;
+ window.open=function(url){
+  try{
+   if(typeof url==="string"&&url.indexOf("https://wa.me/")===0&&
+      url.indexOf("?text=")>-1&&cartHasDJI()){
+    var parts=url.split("?text="),msg=decodeURIComponent(parts[1]);
+    if(msg.indexOf("أريد الطلب من متجر نور")>-1){
+     var lines=msg.split("\n"),out=[],noteDone=false;
+     lines.forEach(function(l){
+      /* drop any payment-transfer / receipt / cash-on-delivery line:
+         confirmation of availability and arrival comes first */
+      if(/^الدفع:|^Paiement :|^Payment:/.test(l)||
+         /سأحوّل إلى الرقم|صورة الإيصال|transférerai au numéro|capture du reçu|transfer to the number|receipt screenshot/i.test(l)){
+       if(!noteDone){out.push(TXT[lang()].note);noteDone=true}
+       return;
+      }
+      out.push(l);
+     });
+     if(!noteDone)out.push(TXT[lang()].note);
+     url=parts[0]+"?text="+encodeURIComponent(out.join("\n"));
+    }
+   }
+  }catch(e){}
+  return origOpen72.apply(window,[url].concat(Array.prototype.slice.call(arguments,1)));
+ };
+}
+window.__noorDjiFixes=true;
+})();
+</script>
