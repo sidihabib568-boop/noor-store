@@ -1,0 +1,28 @@
+<script>
+/* NOOR tap flash/shake fix 2026-12-31 (Habib video: small light on tap +
+   shake entering a phone). Cause on touch screens: :hover sticks after a
+   tap, so cards lifted (translateY/scale) with the gold glow shadow from
+   part69/part70, and buttons shrank via :active scale — seen as a light
+   flash + رجفة. Fix is touch-only: no hover lift/glow, no :active shrink,
+   no tap highlight / focus flash on tap. Desktop hover, design, products,
+   prices, WhatsApp/payment, secret admin and v43 install banner unchanged.
+   Original preserved in backup-before-tapfix-2026-12-31. */
+(function(){
+"use strict";
+var css=[
+"html{scrollbar-gutter:stable}",
+"*{-webkit-tap-highlight-color:transparent}",
+"*:focus:not(:focus-visible){outline:none!important}",
+"@media (hover:none),(pointer:coarse){",
+".card:hover,.tile:hover,.v29-card:hover,.v30-card:hover,.v30-tile:hover,.ncard:hover{transform:none!important;box-shadow:0 18px 42px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)!important}",
+".card:hover img,.tile:hover img,.v29-card:hover img,.v30-card:hover img{transform:none!important}",
+"button:active,.btn:active,.add:active,.wa:active{transform:none!important}",
+".card,.tile,.v29-card,.v30-card,.v30-tile,.ncard{-webkit-touch-callout:none}",
+".sheet,.overlay{animation:none!important}",
+"}"
+].join("\n");
+var st=document.createElement("style");st.id="noorTapFix";st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+window.__noorTapFix=true;
+})();
+</script>
